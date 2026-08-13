@@ -1,0 +1,97 @@
+#+TITLE:  MasterOfPuppets
+#+AUTHOR:  Pausa
+#+EMAIL:   antonio@pausa.dev
+#+DATE:    %<%Y-%m-%d>
+#+LANGUAGE: en
+#+OPTIONS: toc:nil num:nil
+
+* Overview
+A lightweight Android application that integrates with multiple messaging platforms (e.g., WhatsApp, Telegram, Teams) using bridging and puppeteering techniques.
+
+When possible, no credentials are stored by the app itself. For example, it connects to Whatsapp using its web client approach.
+
+This is YET ANOTHER project I appempt to understand the hype about AI and find ways of working that are compatible with my approach to software development
+
+* Features
+- Multi‑platform support (add/remove platforms via configuration)
+- Secure storage of credentials (Android Keystore)
+- Unified notification support
+- Call support, either directly or delegating it to the main app
+
+* Architecture
+A ~Puppet~ interface defines all of the behavior needed by the application. At the very least, each puppet should be able to send and receive messages.
+
+The architecture is broken down to the following components:
++-----------+-------------------------------------------------------------+
+|Name       |Purpose                                                      |
++-----------+-------------------------------------------------------------+
+|UI         |The main interaction point for the user, a simple and        |
+|           |familiar messaging interface                                 |
++-----------+-------------------------------------------------------------+
+|Puppet     |Integration layer responsible for user initiated actions, for|
+|           |example: sending a message, listing contacts                 |
++-----------+-------------------------------------------------------------+
+|Director   |Integration layer responsible for background services, for   |
+|           |example: receinivg messages, intercept notificatios          |
++-----------+-------------------------------------------------------------+
+
+A very ugly interaction chart:
+#+begin_src 
++------+     interacts        +----+    commands     +--------+
+| User | -------------------> | UI | --------------> | Puppet |
++------+                      +----+                 +--------+
+                                 ^                          
+                                 |                          
+                                 | notifies              
+                                 |                          
+                             +--------+                    
+                             |Director|
+                             +--------+
+#+end_src
+
+* Prerequisites
+- Android Studio 2022.3+ or command‑line SDK
+- Minimum API level: 26 (Android 8.0)
+- =adb= installed and in =PATH=
+
+* Installation
+** From source
+#+BEGIN_SRC sh
+git clone https://github.com/yourname/mop.git
+cd mop
+./gradlew assembleDebug   # builds APK
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+#+END_SRC
+
+** Release APK
+Download the latest release from the [[https://github.com/yourname/MyAndroidMessagingIntegrator/releases][GitHub Releases]] page and install via:
+
+#+BEGIN_SRC sh
+adb install -r MasterOfPuppets-vX.Y.Z.apk
+#+END_SRC
+
+* TODO Configuration
+Use the in‑app UI to enable/disable platforms and provide credentials.
+
+* Development
+** TODO Adding a new platform
+1. Create a new class under =app/src/main/java/com/example/integrator/plugins/= implementing =PlatformPlugin=.
+3. Register the plugin in =PluginRegistry.kt=.
+
+** TODO Running tests
+#+BEGIN_SRC sh
+./gradlew connectedAndroidTest   # device/emulator must be connected
+#+END_SRC
+
+* Contributing
+- Fork the repository.
+- Create a feature branch: =git checkout -b feat/your-feature=.
+- Follow the code style (`ktlint` for Kotlin, `detekt` for static analysis).
+- Submit a Pull Request with a clear description.
+
+* TODO License
+GPL, need to add more details and maybe a licence file
+
+* Acknowledgements
+- Emacs Org‑mode manual: [[https://orgmode.org/manual/][orgmode.org/manual]]
+
