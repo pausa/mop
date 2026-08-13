@@ -1,0 +1,57 @@
+package dev.pausa.mop.ui.screens
+
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import android.app.Application
+import dev.pausa.mop.MasterApp
+import dev.pausa.mop.core.Conversation
+import dev.pausa.mop.core.ConversationId
+import dev.pausa.mop.core.Message
+import dev.pausa.mop.core.Messenger
+import dev.pausa.mop.core.PlatformPlugin
+import dev.pausa.mop.core.PlatformId
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+class MessengerViewModel(app: Application) : AndroidViewModel(app) {
+    private val masterApp = app as MasterApp
+    private val messenger: Messenger = masterApp.container.messenger
+    private val registry = masterApp.container.registry
+    private val secureStore = masterApp.container.secureStore
+
+    val conversations: StateFlow<List<Conversation>> = messenger.conversationsFlow
+    val enabledPlugins: StateFlow<List<PlatformPlugin>> = messenger.enabledPlugins
+
+    private val _messagesByConv = MutableStateFlow<Map<ConversationId, List<Message>>>(emptyMap())
+    val messagesByConv: StateFlow<Map<ConversationId, List<Message>>> = _messagesByConv.asStateFlow()
+
+    private val _allPlugins = MutableStateFlow<List<PlatformPlugin>>(emptyList())
+    val allPlugins: StateFlow<List<PlatformPlugin>> = _allPlugins.asStateFlow()
+
+    private val _enabledMap = MutableStateFlow<Map<PlatformId, Boolean>>(emptyMap())
+    val enabledMap: StateFlow<Map<PlatformId, Boolean>> = _enabledMap.asStateFlow()
+
+    init {
+        _allPlugins.value = registry.all()
+        refreshEnabled()
+        // Mirror the messenger's message store into a VM-owned flow the UI observes.
+        viewModelScope.launch {
+            messenger.messagesFlow.collect { _messagesByConv.value = it }
+        }
+    }
+
+    private fun refreshEnabled() {
+        _enabledMap.value = registry.all().associate { it.id to secureStore.isEnabled(it.id) }
+    }
+
+    fun setPluginEnabled(id: PlatformId, enabled: Boolean) {
+        messenger.setPluginEnabled(id, enabled)
+        refreshEnabled()
+    }
+
+    fun send(conversationId: ConversationId, text: String) {
+        viewModelScope.launch { messenger.sendMessage(conversationId, text) }
+    }
+}
