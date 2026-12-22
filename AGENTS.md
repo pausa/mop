@@ -24,8 +24,12 @@ export ANDROID_HOME=/workspace/tools/android-sdk
 export GRADLE_USER_HOME=/workspace/.gradlehome
 
 gradle --console=plain compileDebugKotlin   # compile check (fast)
-gradle --console=plain assembleDebug        # full APK (only when asked)
+gradle --console=plain assembleDebug        # debug APK
 ```
+
+- When a compilation check passes, follow it up with `gradle --console=plain assembleDebug`
+  so a fresh `app/build/outputs/apk/debug/app-debug.apk` is always available for the human
+  to install and test. Incremental: only tasks whose inputs changed re-run.
 
 - Builds must be incremental: never run `gradle clean` (or delete `app/build/`,
   `GRADLE_USER_HOME`, the Kotlin daemon data) unless explicitly requested. Gradle's

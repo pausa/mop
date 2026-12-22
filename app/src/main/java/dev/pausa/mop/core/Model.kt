@@ -1,28 +1,37 @@
 package dev.pausa.mop.core
 
 import java.time.Instant
+import kotlinx.serialization.Serializable
 
 typealias PlatformId = String
 typealias ContactId = String
 typealias ConversationId = String
 typealias MessageId = String
 
+/** Local part of a conversation id ("platformId:localId" → "localId"). */
+fun ConversationId.localId(): String = substringAfter(':')
+
+@Serializable
 data class Contact(
     val id: ContactId,
     val platformId: PlatformId,
     val displayName: String,
 )
 
+@Serializable
 data class Conversation(
     val id: ConversationId,
     val platformId: PlatformId,
     val title: String,
     val lastMessage: String? = null,
     val lastTimestamp: Long? = null,
+    /** Package of the source app (bridged conversations); used by "open in app". */
+    val sourcePackage: String? = null,
 )
 
 enum class MessageDirection { INCOMING, OUTGOING }
 
+@Serializable
 data class Message(
     val id: MessageId,
     val conversationId: ConversationId,

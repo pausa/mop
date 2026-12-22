@@ -14,12 +14,20 @@ import dev.pausa.mop.ui.theme.MasterOfPuppetsTheme
 class MainActivity : ComponentActivity() {
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
+    /** Deep link sink for taps on our notifications while this activity is already on top. */
+    private var deepLinkHandler: ((android.content.Intent) -> Unit)? = null
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        deepLinkHandler?.invoke(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestNotificationPermission()
         setContent {
             MasterOfPuppetsTheme {
-                AppNav()
+                AppNav { deepLinkHandler = it }
             }
         }
     }

@@ -9,6 +9,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import android.net.Uri
+import android.content.Intent
+import androidx.compose.runtime.DisposableEffect
 import dev.pausa.mop.ui.screens.ChatScreen
 import dev.pausa.mop.ui.screens.ConversationsScreen
 import dev.pausa.mop.ui.screens.MessengerViewModel
@@ -31,8 +33,13 @@ object Routes {
 }
 
 @Composable
-fun AppNav() {
+fun AppNav(registerDeepLinkHandler: ((Intent) -> Unit) -> Unit = {}) {
     val nav = rememberNavController()
+    // Notification taps while the app is open arrive via onNewIntent; forward them.
+    DisposableEffect(nav) {
+        registerDeepLinkHandler { intent -> nav.handleDeepLink(intent) }
+        onDispose { }
+    }
     val vm: MessengerViewModel = viewModel()
     NavHost(nav, startDestination = Routes.CONVERSATIONS) {
         composable(Routes.CONVERSATIONS) {

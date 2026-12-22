@@ -11,7 +11,13 @@ import dev.pausa.mop.core.MessageDirection
 import dev.pausa.mop.core.Messenger
 import dev.pausa.mop.core.PlatformPlugin
 import dev.pausa.mop.core.PlatformId
+import dev.pausa.mop.core.localId
 import dev.pausa.mop.service.DirectorService
+import dev.pausa.mop.plugins.notification.NotificationBus
+import android.content.Intent
+import android.provider.Settings
+import android.widget.Toast
+import androidx.core.app.NotificationManagerCompat
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -81,5 +87,26 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
 
     fun send(conversationId: ConversationId, text: String) {
         viewModelScope.launch { messenger.sendMessage(conversationId, text) }
+    }
+
+    /** True when the system granted our NotificationListenerService special access. */
+    fun hasNotificationAccess(): Boolean {
+        val app = getApplication<Application>()
+        return NotificationManagerCompat.getEnabledListenerPackages(app).contains(app.packageName)
+    }
+
+    fun openNotificationAccessSettings() {
+        val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        getApplication<Application>().startActivity(intent)
+    }
+
+    /** "Open in app": exact chat via cached contentIntent, else the source app's launcher. */
+    fun openSourceApp(conversationId: ConversationId) {
+        val conv = messenger.conversationsFlow.value.firstOrNull { it.id == conversationId }
+        val failure = NotificationBus.openInApp(getApplication(), conversationId.localId(), conv?.sourcePackage)
+        failure?.let {
+            Toast.makeText(getApplication(), it, Toast.LENGTH_LONG).show()
+        }
     }
 }

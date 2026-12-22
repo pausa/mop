@@ -1,6 +1,8 @@
 package dev.pausa.mop.core
 
+import android.content.Context
 import dev.pausa.mop.plugins.PluginRegistry
+import dev.pausa.mop.plugins.notification.NotificationBusPlugin
 import dev.pausa.mop.plugins.stub.StubPlugin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,12 +23,14 @@ class AppContainer(
     val messenger: Messenger,
 ) {
     companion object {
-        fun create(secureStore: SecureStore): AppContainer {
+        fun create(context: Context, secureStore: SecureStore): AppContainer {
+            val chatStore = ChatStore(context)
             val registry = PluginRegistry().apply {
                 register(StubPlugin())
-                // Register real platform plugins here as they are implemented.
+                register(NotificationBusPlugin(context.applicationContext))
+                // Register real protocol plugins here as they are implemented.
             }
-            val messenger = Messenger(registry, secureStore)
+            val messenger = Messenger(registry, secureStore, chatStore)
             return AppContainer(registry, secureStore, messenger)
         }
     }
@@ -43,6 +47,7 @@ class AppContainer(
 class Messenger(
     private val registry: PluginRegistry,
     private val secureStore: SecureStore,
+    private val chatStore: ChatStore,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -73,17 +78,48 @@ class Messenger(
     /** Begin collecting incoming flows from every registered plugin. Call once on startup. */
     fun collectIncoming() {
         refreshEnabledPlugins()
+        // Restore persisted conversations/messages so state survives restarts.
+        val persisted = chatStore.snapshot.value
+        _conversations.value = mergeConversations(emptyList(), persisted.conversations)
+        _messages.value = persisted.messages
         scope.launch { rebuildConversations() }
+        // Started platforms begin emitting; enabled ones are (re)started here.
+        registry.all().filter { secureStore.isEnabled(it.id) }.forEach { plugin ->
+            scope.launch { runCatching { plugin.start() } }
+        }
         registry.all().forEach { plugin ->
             scope.launch {
-                plugin.incoming.collect { msg ->
-                    _messages.update { current ->
-                        val list = current[msg.conversationId].orEmpty()
-                        current + (msg.conversationId to (list + msg))
-                    }
-                }
+                plugin.incoming.collect { msg -> recordMessage(msg) }
             }
         }
+    }
+
+    private fun recordMessage(msg: Message) {
+        _messages.update { current ->
+            val list = current[msg.conversationId].orEmpty()
+            // Skip duplicates re-emitted on listener reconnect with the same style history.
+            if (list.takeLast(5).any { it.text == msg.text && it.timestamp == msg.timestamp && it.direction == msg.direction }) {
+                current
+            } else {
+                current + (msg.conversationId to (list + msg))
+            }
+        }
+        if (_conversations.value.none { it.id == msg.conversationId }) {
+            scope.launch { rebuildConversations() }
+        }
+        persist()
+    }
+
+    private fun persist() {
+        chatStore.replace(ChatSnapshot(_conversations.value, _messages.value))
+    }
+
+    /** Plugin-listed conversations take precedence; persisted ones fill the rest. */
+    private fun mergeConversations(listed: List<Conversation>, persisted: List<Conversation>): List<Conversation> {
+        val byId = LinkedHashMap<ConversationId, Conversation>()
+        persisted.forEach { byId[it.id] = it }
+        listed.forEach { byId[it.id] = it }
+        return byId.values.sortedByDescending { it.lastTimestamp ?: 0L }
     }
 
     suspend fun refreshConversations() {
@@ -91,13 +127,17 @@ class Messenger(
     }
 
     private suspend fun rebuildConversations() {
-        val all = mutableListOf<Conversation>()
+        val listed = mutableListOf<Conversation>()
         registry.all().forEach { plugin ->
             if (secureStore.isEnabled(plugin.id)) {
-                runCatching { plugin.listConversations() }.getOrNull()?.let { all += it }
+                runCatching { plugin.listConversations() }.getOrNull()?.let { listed += it }
             }
         }
-        _conversations.value = all
+        val merged = mergeConversations(listed, chatStore.snapshot.value.conversations)
+        if (merged != _conversations.value) {
+            _conversations.value = merged
+            persist()
+        }
     }
 
     suspend fun sendMessage(conversationId: ConversationId, text: String): MessageId? {
@@ -114,6 +154,7 @@ class Messenger(
             val list = current[conversationId].orEmpty()
             current + (conversationId to (list + outgoing))
         }
+        persist()
         return id
     }
 

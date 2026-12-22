@@ -1,5 +1,90 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-22 — Capture group-chat notifications (Telegram InboxStyle summaries)
+
+- Tester-reported: Telegram group chats were ignored.
+- Cause: the extractor only read MessagingStyle messages or plain EXTRA_TEXT/EXTRA_BIG_TEXT;
+  Telegram posts group (and multi-group) updates as bundled summaries in InboxStyle, which
+  has neither, so the router dropped them silently.
+- =styleMessages= now falls back through: MessagingStyle → =EXTRA_TEXT_LINES= (InboxStyle
+  lines, sender unknown → text kept as-is) → plain text. New log (tag =NotificationBridge=)
+  states extracted-nothing drops together with the present extras keys, so any remaining
+  unhandled shape is diagnosable from logcat.
+- Build: compile + tests + assembleDebug successful.
+
+* 2026-12-22 — Diagnose/harden "open source app" + refresh caches on listener connect
+
+- Tester-reported: tapping the open-in-app button on a Telegram conversation always failed.
+- =NotificationBus.openInApp= now logs the concrete failure of each fallback layer
+  (contentIntent send / launcher lookup / startActivity) under tag =NotificationBridge= and
+  returns a reason string shown in the toast, instead of a generic boolean.
+- New =NotificationBusService.onListenerConnected()=: re-runs extraction over currently active
+  notifications so the reply/openPendingIntent caches are repopulated right after (re)bind or
+  process restart (previously they stayed stale until the next repost — likely cause of the
+  reported failure).
+- Build: compile + tests + assembleDebug successful.
+
+* 2026-12-22 — Fix notification-tap deep link + repost dedup
+
+- Notification taps now open the right chat: MainActivity declares a VIEW intent-filter for
+  =mop://= (it was missing, so the tap PendingIntent never resolved and only auto-cancelled);
+  =launchMode= singleTop; =MainActivity.onNewIntent= forwards to the nav controller via a
+  handler registered by =AppNav= (=NavController.handleDeepLink=).
+- Repost dedup (tester proposal): source apps sometimes repost a notification whose style
+  re-emits the last message with a changed timestamp, which slipped through the
+  (sender,text,timestamp)-keyed seen-set; =NotificationBusPlugin.route()= now drops incoming
+  messages identical in text to the last routed message of that conversation. Accepted
+  trade-off: consecutive identical peer messages are stored once.
+- Build: compile + unit tests + assembleDebug all successful.
+
+* 2026-12-22 — Documented file-attachment feasibility per phase (README)
+
+- Phase 1 RemoteInput: text-only in practice (source apps declare no allowed data types);
+  phase 2: degraded attach via ACTION_SEND share sheet into the source app; phase 3: full
+  attachments via protocol plugins (TDLib / signal-cli / Baileys bridge). Update phrasing in
+  the README "Planned upgrades" line.
+
+* 2026-12-22 — Always produce the debug APK after a passing compile check
+
+- AGENTS.md: compile workflow now requires `gradle assembleDebug` (incremental) whenever the
+  compile check passes, so `app/build/outputs/apk/debug/app-debug.apk` stays fresh for the
+  human to install and test.
+- Applied the new rule: built `app-debug.apk` (BUILD SUCCESSFUL).
+
+* 2026-12-22 — Documented phase 1 approach in README.org
+
+- New "Phase 1 — Notification bridge" section: capture/reply mechanism (NotificationListenerService
+  + RemoteInput), setup steps (platform toggle + special access grant), persistence (chats.json),
+  conversation identity heuristic, open-in-app fallback, accepted phase-1 limits, and the
+  planned upgrade path (deep links, TDLib, external WhatsApp bridge).
+
+* 2026-12-22 — Phase 1 chat integration: notification bridge + persistence
+
+- New =plugins/notification/NotificationBus.kt= (three pieces in one file):
+  - =NotificationBusService= (NotificationListenerService, manifest-registered with the
+    BIND_NOTIFICATION_LISTENER_SERVICE permission): extracts MessagingStyle messages from
+    WhatsApp/Telegram/Signal notifications, dedups by (sender, text, timestamp), caches the
+    RemoteInput reply action + contentIntent per conversation (PendingIntents survive our restarts).
+  - =NotificationBusPlugin= (platform id =notification=): converts deltas to =Message= events,
+    maintains its conversation list, sends via RemoteInput on the cached action.
+  - =NotificationBus.openInApp= — fallback chain: cached contentIntent (exact chat) →
+    source app launcher intent.
+- New JSON persistence =core/ChatStore.kt= (kotlinx-serialization, =chats.json= in filesDir,
+  debounced writes, 500-message cap per conversation); =Conversation= / =Message= / =Contact=
+  now =@Serializable=, =Conversation= gained =sourcePackage=.
+- =Messenger=: seeds state from =ChatStore= on startup (conversations/messages survive restarts),
+  state changes re-persisted; conversations merge plugin-listed ∪ persisted rows and sort by
+  lastTimestamp; ~5 most recent messages of a conversation are checked against incoming messages
+  for duplicate suppression after listener reconnects; enabled plugins are =start()=ed on boot.
+- Settings screen: "System notification access" row with a Grant button when
+  the listener has not been granted special access (opens
+  =ACTION_NOTIFICATION_LISTENER_SETTINGS=).
+- Chat screen: "open in app" icon button when the conversation has a =sourcePackage=
+  (covers stale reply actions + initiating new chats); toast on failure.
+- ViewModel: =hasNotificationAccess()=, =openNotificationAccessSettings()=, =openSourceApp()=.
+- Gradle: +kotlinx-serialization-json 1.7.1 and the kotlin serialization plugin.
+- Verified: =compileDebugKotlin= and =testDebugUnitTest= BUILD SUCCESSFUL.
+
 * 2026-12-22 — Fix keyboard pushing the chat header off-screen
 
 - AndroidManifest: MainActivity now uses windowSoftInputMode="adjustResize" so the window

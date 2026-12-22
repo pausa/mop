@@ -1,0 +1,263 @@
+package dev.pausa.mop.plugins.notification
+
+import android.app.Notification
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
+import android.util.Log
+import androidx.core.app.NotificationCompat
+import dev.pausa.mop.core.Contact
+import dev.pausa.mop.core.Conversation
+import dev.pausa.mop.core.ConversationId
+import dev.pausa.mop.core.Message
+import dev.pausa.mop.core.MessageDirection
+import dev.pausa.mop.core.MessageId
+import dev.pausa.mop.core.PlatformId
+import dev.pausa.mop.core.PlatformPlugin
+import dev.pausa.mop.core.localId
+import java.io.IOException
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** One message extracted from a source app's notification. */
+data class StyleMsg(val sender: String?, val text: String, val timestamp: Long)
+
+/** A routed notification: only the messages that were not seen before (dedup deltas). */
+data class Routed(
+    val pkg: String,
+    val convKey: String,
+    val title: String,
+    val newMessages: List<StyleMsg>,
+)
+
+/**
+ * In-process bridge between [NotificationBusService] and [NotificationBusPlugin]:
+ * the listener extracts/dedups and caches reply & open PendingIntents; the plugin
+ * converts deltas into [Message]s and implements reply-via-RemoteInput.
+ */
+object NotificationBus {
+    val SUPPORTED_PACKAGES =
+        setOf("com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger", "org.thoughtcrime.securesms")
+
+    internal val routed = MutableSharedFlow<Routed>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    // PendingIntents live in the system server: reusable across our restarts,
+    // but may go stale after source app updates/reboots (hence the fallbacks).
+    private val replyActions = ConcurrentHashMap<String, Notification.Action>()
+    private val contentIntents = ConcurrentHashMap<String, PendingIntent>()
+    private val seen = ConcurrentHashMap<String, MutableSet<StyleMsg>>()
+
+    fun replyAction(convKey: String): Notification.Action? = replyActions[convKey]
+
+    /** Listener-side extraction + dedup + action caching, invoked per posted notification. */
+    internal fun onPosted(sbn: StatusBarNotification) {
+        val pkg = sbn.packageName
+        if (pkg !in SUPPORTED_PACKAGES) return
+        val n = sbn.notification
+        val style = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(n)
+
+        val title = style?.conversationTitle?.toString()
+            ?: n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+        val convKey = sbn.notification.shortcutId ?: title.ifBlank { "$pkg/${sbn.id}" }
+
+        n.actions?.firstOrNull { it.remoteInputs.isNotEmpty() }?.let { replyActions[convKey] = it }
+        n.contentIntent?.let { contentIntents[convKey] = it }
+
+        val all = styleMessages(style, sbn)
+        if (all.isEmpty()) {
+            Log.w(TAG, "no messages extracted pkg=$pkg conv=$convKey extras=${n.extras.keySet().joinToString()}")
+            return
+        }
+        val fresh = seenFor(convKey).let { set ->
+            set.retainAll(all.toSet())
+            all.filter { set.add(it) }
+        }
+        if (fresh.isEmpty()) return
+        routed.tryEmit(Routed(pkg, convKey, title, fresh))
+    }
+
+    /** Open the source chat for a conversation; layered fallbacks. Returns null on success,
+     *  otherwise a short failure reason also logged under "NotificationBridge". */
+    fun openInApp(context: Context, convKey: String, sourcePackage: String?): String? {
+        // 1. Exact chat via the cached notification contentIntent (may be stale/cancelled).
+        contentIntents[convKey]?.let { intent ->
+            runCatching { intent.send(context, 0, null) }
+                .onSuccess { return null }
+                .onFailure {
+                    Log.w(TAG, "contentIntent[$convKey] send failed", it)
+                    contentIntents.remove(convKey, intent)
+                }
+        }
+        // 2. Source app launcher (front page, not the chat).
+        sourcePackage?.let { pkg ->
+            val launch = runCatching { context.packageManager.getLaunchIntentForPackage(pkg) }.getOrNull()
+            if (launch == null) {
+                Log.w(TAG, "no launch intent for $pkg (not installed for this user?)")
+            } else {
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { context.startActivity(launch) }
+                    .onSuccess { return null }
+                    .onFailure { Log.w(TAG, "launcher start for $pkg failed", it) }
+            }
+        }
+        return "could not open $sourcePackage (see logcat: NotificationBridge)"
+    }
+
+    private const val TAG = "NotificationBridge"
+
+    @Suppress("DEPRECATION") // getSender() is the fallback when no Person was attached
+    private fun styleMessages(style: NotificationCompat.MessagingStyle?, sbn: StatusBarNotification): List<StyleMsg> {
+        val post = sbn.postTime
+        // Preferred: MessagingStyle (individual notifications, WhatsApp/Signal/Telegram chats).
+        val fromStyle = style?.messages
+            ?.map { m ->
+                StyleMsg(
+                    sender = m.person?.name?.toString() ?: m.sender?.toString(),
+                    text = m.text?.toString().orEmpty(),
+                    timestamp = m.timestamp.takeIf { it > 0 } ?: post,
+                )
+            }
+            ?.filter { it.text.isNotEmpty() }
+            .orEmpty()
+        if (fromStyle.isNotEmpty()) return fromStyle.takeLast(MAX_STYLE_HISTORY)
+
+        // Bundled summaries (e.g. Telegram group/multi-group posts) use InboxStyle lines.
+        val lines = sbn.notification.extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+            ?.filterNotNull()
+            ?.map { it.toString() }
+            ?.filter { it.isNotBlank() }
+            .orEmpty()
+        if (lines.isNotEmpty()) return lines.takeLast(MAX_STYLE_HISTORY).map { StyleMsg(null, it, post) }
+
+        // Last resort: single big/text content.
+        val text = extrasText(sbn) ?: return emptyList()
+        return listOf(StyleMsg(null, text, post))
+    }
+
+    private fun extrasText(sbn: StatusBarNotification): String? =
+        sbn.notification.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
+            ?: sbn.notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+
+    private fun seenFor(convKey: String): MutableSet<StyleMsg> = seen.getOrPut(convKey) { ConcurrentHashMap.newKeySet() }
+
+    private const val MAX_STYLE_HISTORY = 20
+}
+
+/**
+ * Drain of the system [NotificationListenerService]. Requires the special access to be
+ * granted from system settings (offered by the Settings screen). Routes messaging
+ * notifications from [NotificationBus.SUPPORTED_PACKAGES] in as one fake platform.
+ */
+class NotificationBusService : NotificationListenerService() {
+    override fun onListenerConnected() {
+        // Re-capture reply/open PendingIntents from currently active notifications;
+        // our in-memory caches start empty after (re)bind / process restart.
+        activeNotifications.forEach { sbn -> runCatching { NotificationBus.onPosted(sbn) } }
+    }
+
+    override fun onNotificationPosted(sbn: StatusBarNotification) {
+        runCatching { NotificationBus.onPosted(sbn) }.onFailure { Log.w(TAG, "extraction failed", it) }
+    }
+
+    private companion object {
+        const val TAG = "NotificationBus"
+    }
+}
+
+/**
+ * A [PlatformPlugin] backed entirely by other apps' notifications: conversations
+ * appear when messages arrive and replies are performed via the notification
+ * RemoteInput action of the source app (see [NotificationBusService]).
+ */
+class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
+    override val id: PlatformId = ID
+    override val displayName: String = "Notification bridge"
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val flow = MutableSharedFlow<Message>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    override val incoming: Flow<Message> = flow
+
+    private val conversations = MutableStateFlow<List<Conversation>>(emptyList())
+    private var collectJob: Job? = null
+
+    /** Last routed message text per conversation: guards against reposted notifications
+     * whose style re-emits the last message with a drifted timestamp (repost dedup). */
+    private val lastTexts = ConcurrentHashMap<String, String>()
+
+    override suspend fun start() {
+        if (collectJob != null) return
+        collectJob = scope.launch { NotificationBus.routed.collect { route(it) } }
+    }
+
+    override suspend fun stop() {
+        collectJob?.cancel()
+        collectJob = null
+    }
+
+    override suspend fun sendMessage(conversationId: ConversationId, text: String): MessageId {
+        val key = conversationId.localId()
+        val action = NotificationBus.replyAction(key)
+        val inputs = action?.remoteInputs
+        if (inputs == null || inputs.isEmpty()) {
+            throw IOException("No reply action cached for this conversation; open it in the source app and reply from there.")
+        }
+        val results = Bundle().apply { inputs.forEach { putCharSequence(it.resultKey, text) } }
+        val fillIn = Intent()
+        android.app.RemoteInput.addResultsToIntent(inputs, fillIn, results)
+        action.actionIntent.send(context, 0, fillIn)
+        return genId()
+    }
+
+    override suspend fun listConversations(): List<Conversation> = conversations.value
+
+    override suspend fun listContacts(): List<Contact> = emptyList()
+
+    private suspend fun route(r: Routed) {
+        val convId = "$id:${r.convKey}"
+        val fresh = r.newMessages.filter { it.text != lastTexts[convId] }
+        fresh.lastOrNull()?.let { lastTexts[convId] = it.text }
+        if (fresh.isEmpty()) return
+        val last = fresh.last()
+        conversations.update { list ->
+            (list.filterNot { it.id == convId } + Conversation(
+                id = convId,
+                platformId = id,
+                title = r.title.ifBlank { r.convKey },
+                lastMessage = last.text,
+                lastTimestamp = last.timestamp,
+                sourcePackage = r.pkg,
+            )).sortedByDescending { it.lastTimestamp ?: 0L }
+        }
+        fresh.forEach { m ->
+            flow.emit(
+                Message(
+                    id = genId(),
+                    conversationId = convId,
+                    platformId = id,
+                    text = m.text,
+                    direction = MessageDirection.INCOMING,
+                    timestamp = m.timestamp,
+                ),
+            )
+        }
+    }
+
+    private fun genId(): MessageId = "$id-${UUID.randomUUID()}"
+
+    companion object {
+        const val ID = "notification"
+    }
+}

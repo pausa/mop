@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -17,9 +18,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.pausa.mop.plugins.notification.NotificationBusPlugin
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,6 +46,32 @@ fun SettingsScreen(viewModel: MessengerViewModel, onBack: () -> Unit) {
         },
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
+            if (plugins.any { it.id == NotificationBusPlugin.ID }) {
+                item {
+                    val context = LocalContext.current
+                    var hasAccess by remember { mutableStateOf(viewModel.hasNotificationAccess()) }
+                    ListItem(
+                        headlineContent = { Text("System notification access") },
+                        supportingContent = {
+                            Text(
+                                if (hasAccess) {
+                                    "Granted — chats from enabled apps are captured"
+                                } else {
+                                    "Required to capture and reply to messages in other apps"
+                                },
+                            )
+                        },
+                        trailingContent = {
+                            if (!hasAccess) {
+                                Button(onClick = { viewModel.openNotificationAccessSettings() }) {
+                                    Text("Grant")
+                                }
+                            }
+                        },
+                    )
+                    HorizontalDivider()
+                }
+            }
             item {
                 Text(
                     "Enable a platform to surface its conversations. Credentials are stored in the Android Keystore.",

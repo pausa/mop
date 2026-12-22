@@ -11,7 +11,7 @@ class MasterApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        container = AppContainer.create(SecureStore(this))
+        container = AppContainer.create(this, SecureStore(this))
         container.messenger.collectIncoming()
         DirectorService.start(this)
     }

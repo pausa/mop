@@ -49,6 +49,28 @@ A very ugly interaction chart:
                              +--------+
 #+end_src
 
+* Phase 1 — Notification bridge
+The first (and default) way chats flow in and out of real messaging apps. No
+credentials, no protocols — we piggyback on what the phone already shows.
+
+- How it works: a =NotificationListenerService= captures messaging notifications
+  from WhatsApp, Telegram and Signal; sending a message is performed *by the
+  source app* through the notification's reply action (=RemoteInput=).
+- Setup: enable the =notification= platform and grant "System notification
+  access" from the in-app Settings screen.
+- Persistence: conversations and messages survive restarts (=chats.json= in app storage).
+- Identity: conversations are keyed by (package, notification shortcut id, else
+  chat title); some drift is accepted for now.
+- Fallback: each chat has an "open in app" button (exact conversation when the
+  cached notification intent is still valid, else the source app's front page).
+  It also covers stale reply actions and initiating new chats.
+- Known limits (accepted for phase 1): no history/contacts, cannot initiate new
+  chats from here, only receives while source apps are allowed to notify.
+
+Planned upgrades: deep links to initiate chats (attachments via share-sheet as a
+stopgap), a real protocol plugin for Telegram (TDLib) with full file attachments,
+and an optional external WhatsApp bridge.
+
 * Prerequisites
 - Android Studio 2022.3+ or command‑line SDK
 - Minimum API level: 26 (Android 8.0)

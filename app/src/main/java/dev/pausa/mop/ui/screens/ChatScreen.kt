@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.pausa.mop.core.Conversation
 import dev.pausa.mop.core.Message
 import dev.pausa.mop.core.MessageDirection
 import dev.pausa.mop.ui.fmtTime
@@ -56,6 +58,9 @@ fun ChatScreen(
 ) {
     val messagesMap by viewModel.messagesByConv.collectAsStateWithLifecycle()
     val messages = messagesMap[conversationId].orEmpty()
+    val conversations by viewModel.conversations.collectAsStateWithLifecycle()
+    // Bridged conversations can always be opened in the app they came from.
+    val inSourceApp = conversations.firstOrNull { it.id == conversationId }?.let { conv: Conversation -> conv.sourcePackage } != null
     val listState = rememberLazyListState()
     var draft by remember { mutableStateOf("") }
 
@@ -70,6 +75,13 @@ fun ChatScreen(
         topBar = {
             TopAppBar(
                 title = { Text(title) },
+                actions = {
+                    if (inSourceApp) {
+                        IconButton(onClick = { viewModel.openSourceApp(conversationId) }) {
+                            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open in app")
+                        }
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
