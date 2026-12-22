@@ -1,5 +1,11 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-22 — Fix keyboard pushing the chat header off-screen
+
+- AndroidManifest: MainActivity now uses windowSoftInputMode="adjustResize" so the window
+  resizes on IME open instead of panning; the chat TopAppBar stays visible and the input bar
+  is lifted by imePadding only.
+
 * 2026-12-22 — Deep-link tap + clear-on-open notifications
 
 - New implicit deep link "mop://chat/{conversationId}/{title}" (Routes.DEEP_LINK / chatUri); the
