@@ -11,6 +11,7 @@ import dev.pausa.mop.core.MessageDirection
 import dev.pausa.mop.core.Messenger
 import dev.pausa.mop.core.PlatformPlugin
 import dev.pausa.mop.core.PlatformId
+import dev.pausa.mop.service.DirectorService
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,6 +51,8 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
 
     fun markOpened(conversationId: ConversationId) {
         _lastOpened.value = _lastOpened.value + (conversationId to System.currentTimeMillis())
+        // Opening the chat counts the conversation as read: drop its notification.
+        DirectorService.clear(masterApp, conversationId)
     }
 
     private val _allPlugins = MutableStateFlow<List<PlatformPlugin>>(emptyList())

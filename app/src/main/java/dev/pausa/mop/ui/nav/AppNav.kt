@@ -7,6 +7,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.navigation.navDeepLink
+import android.net.Uri
 import dev.pausa.mop.ui.screens.ChatScreen
 import dev.pausa.mop.ui.screens.ConversationsScreen
 import dev.pausa.mop.ui.screens.MessengerViewModel
@@ -18,8 +20,14 @@ object Routes {
     const val SETTINGS = "settings"
     const val CHAT = "chat/{conversationId}/{title}"
 
+    /** Implicit deep link, used by conversation notifications. */
+    const val DEEP_LINK = "mop://chat/{conversationId}/{title}"
+
     fun chat(conversationId: String, title: String) =
         "chat/${URLEncoder.encode(conversationId, "UTF-8")}/${URLEncoder.encode(title, "UTF-8")}"
+
+    fun chatUri(conversationId: String, title: String): Uri =
+        Uri.parse("mop://chat/${Uri.encode(conversationId)}/${Uri.encode(title)}")
 }
 
 @Composable
@@ -39,6 +47,7 @@ fun AppNav() {
         }
         composable(
             route = Routes.CHAT,
+            deepLinks = listOf(navDeepLink { uriPattern = Routes.DEEP_LINK }),
             arguments = listOf(
                 navArgument("conversationId") { type = NavType.StringType },
                 navArgument("title") { type = NavType.StringType },

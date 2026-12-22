@@ -1,5 +1,24 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-22 — Deep-link tap + clear-on-open notifications
+
+- New implicit deep link "mop://chat/{conversationId}/{title}" (Routes.DEEP_LINK / chatUri); the
+  CHAT composable declares it via navDeepLink, so notification taps open the exact conversation.
+- DirectorService grouping state moved to the companion object (single-instance service); the
+  conversation tap PendingIntent now uses ACTION_VIEW + chatUri instead of a plain launcher intent.
+- New DirectorService.clear(ctx, conversationId): cancels the conversation's notification and
+  refreshes/cancels the group summary.
+- MessengerViewModel.markOpened() calls DirectorService.clear() — opening a chat marks it read.
+
+* 2026-12-22 — Grouped notifications (Director)
+
+- DirectorService: one notification per conversation (same id per conversationId),
+  MessagingStyle with per-conversation message history (cap 20 in memory, ~7 shown),
+  conversation title resolved lazily via plugin.listConversations().
+- All conversation notifications share a group key; group summary (InboxStyle, one
+  line per conversation) posted only when ≥2 conversations are live.
+- Category MESSAGE; tap behavior unchanged (opens app).
+
 * 2026-12-22 — Documented compile workflow
 
 - AGENTS.md: new "Compiling" section — nix-shell command for normal machines;

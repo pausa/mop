@@ -8,10 +8,16 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.app.Person
 import androidx.core.app.ServiceCompat
 import dev.pausa.mop.MainActivity
 import dev.pausa.mop.MasterApp
+import dev.pausa.mop.core.ConversationId
+import dev.pausa.mop.core.Message
 import dev.pausa.mop.core.PlatformPlugin
+import dev.pausa.mop.ui.nav.Routes
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -58,31 +64,44 @@ class DirectorService : android.app.Service() {
         val registry = (application as MasterApp).container.registry
         registry.all().forEach { plugin ->
             jobs += scope.launch {
-                plugin.incoming.collect { msg ->
-                    notifyMessage(plugin, msg.text, msg.conversationId)
-                }
+                plugin.incoming.collect { msg -> notifyMessage(plugin, msg) }
             }
         }
     }
 
-    private fun notifyMessage(plugin: PlatformPlugin, text: String, conversationId: String) {
+    private suspend fun notifyMessage(plugin: PlatformPlugin, msg: Message) {
+        val convId = msg.conversationId
+        val title = titles.getOrPut(convId) {
+            plugin.listConversations().firstOrNull { it.id == convId }?.title ?: convId
+        }
+        val history = histories.getOrPut(convId) { CopyOnWriteArrayList() }
+        history.add(Entry(msg.text, msg.timestamp))
+        while (history.size > MAX_HISTORY) history.removeAt(0)
+
+        val person = Person.Builder().setName(plugin.displayName).build()
+        val style = NotificationCompat.MessagingStyle(person).setConversationTitle(title)
+        history.forEach { style.addMessage(it.text, it.timestamp, person) }
+
         val mgr = getSystemService(NotificationManager::class.java)
         val tap = PendingIntent.getActivity(
             this,
             0,
-            Intent(this, MainActivity::class.java)
+            Intent(Intent.ACTION_VIEW, Routes.chatUri(convId, title))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.sym_action_chat)
-            .setContentTitle(plugin.displayName)
-            .setContentText(text)
+            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setAutoCancel(true)
             .setContentIntent(tap)
+            .setGroup(GROUP_KEY)
+            .setStyle(style)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
-        mgr.notify(notifIdFor(conversationId), n)
+        mgr.notify(convId.hashCode(), n)
+
+        if (notified.add(convId)) updateGroupSummary(this)
     }
 
     private fun ensureChannel() {
@@ -111,8 +130,6 @@ class DirectorService : android.app.Service() {
             .build()
     }
 
-    private fun notifIdFor(conversationId: String): Int = conversationId.hashCode()
-
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
@@ -123,6 +140,46 @@ class DirectorService : android.app.Service() {
     companion object {
         private const val CHANNEL_ID = "mop.director"
         private const val NOTIF_ID = 1
+        private const val SUMMARY_ID = 2
+        private const val GROUP_KEY = "mop.director.messages"
+        private const val MAX_HISTORY = 20
+
+        // Grouping state lives on the companion (the service is single-instance per
+        // process) so MessengerViewModel can clear notifications without binding.
+        private val histories = ConcurrentHashMap<ConversationId, MutableList<Entry>>()
+        private val titles = ConcurrentHashMap<ConversationId, String>()
+        private val notified = ConcurrentHashMap.newKeySet<ConversationId>()
+
+        private data class Entry(val text: String, val timestamp: Long)
+
+        /** One collapsible summary when ≥2 conversations have live notifications. */
+        private fun updateGroupSummary(context: Context) {
+            val mgr = context.getSystemService(NotificationManager::class.java)
+            if (notified.size < 2) {
+                mgr.cancel(SUMMARY_ID)
+                return
+            }
+            val style = NotificationCompat.InboxStyle()
+            histories.entries
+                .filter { notified.contains(it.key) }
+                .forEach { e ->
+                    style.addLine("${titles[e.key] ?: e.key} · ${e.value.lastOrNull()?.text.orEmpty()}")
+                }
+            val summary = NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.sym_action_chat)
+                .setGroup(GROUP_KEY)
+                .setGroupSummary(true)
+                .setStyle(style)
+                .setAutoCancel(true)
+                .build()
+            mgr.notify(SUMMARY_ID, summary)
+        }
+
+        /** Called when a conversation is opened: cancel its notification + refresh summary. */
+        fun clear(context: Context, conversationId: ConversationId) {
+            context.getSystemService(NotificationManager::class.java).cancel(conversationId.hashCode())
+            if (notified.remove(conversationId)) updateGroupSummary(context)
+        }
 
         fun start(ctx: Context) {
             val intent = Intent(ctx, DirectorService::class.java)
