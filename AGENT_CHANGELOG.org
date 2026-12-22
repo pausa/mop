@@ -1,5 +1,37 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-22 — WhatsApp publisher now uses Twilio Sandbox instead of Meta Cloud API
+
+- =e2e/send-whatsapp.sh= rewritten: Twilio WhatsApp Sandbox (no Meta business account
+  needed). Setup: phone's WhatsApp texts "join <code>" to the sandbox number once.
+  Secrets renamed to =TWILIO_SID=, =TWILIO_AUTH_TOKEN=, =TWILIO_WHATSAPP_FROM= (sandbox),
+  =TWILIO_WHATSAPP_TO= (phone).
+- IFTTT ruled out: its WhatsApp action was removed (~2020, status-only anyway) and
+  IFTTT push notifications aren't captured by the notification plugin.
+- Removed now-unused =json_str= from =e2e/common.sh= (form-encoding makes it redundant).
+- README.org + =secrets.env.example= updated accordingly.
+
+* 2026-12-22 — E2E message publishing scripts (e2e/)
+
+- Implements the "better way to test" improvement from ISSUES.org: scripts that publish
+  a real message into each platform from a source bot account, so the phone-side
+  pipeline (notification → capture → reply) can be exercised repeatedly.
+- New =e2e/= scripts: =send-telegram.sh= (Bot API, arg 2 for group chat ids),
+  =send-whatsapp.sh= (Meta Cloud API, documents the 24h-window precondition),
+  =send-signal.sh= (signal-cli) and =send-all.sh= (runs every platform whose secrets
+  are configured). Shared helpers in =common.sh=.
+- Credentials live in =e2e/secrets.env= (plain KEY=value, gitignored);
+  =secrets.env.example= documents setup per platform.
+- README.org: new "End-to-end publishing" section mapping scripts to the TESTS.org
+  Capture checks (2–6).
+
+* 2026-12-22 — Added TESTS.org manual test checklist
+
+- New =TESTS.org=: 19 numbered org checklist items covering setup, capture, reply,
+  open-in-app, deep-link taps, persistence/dedup, plus known-broken backlog checks
+  (user updates statuses).
+- AGENTS.md: every bug fix must add/update its matching check in =TESTS.org=.
+
 * 2026-12-22 — Documented ISSUES.org workflow in AGENTS.md
 
 - AGENTS.md: user-maintained backlog lives in `ISSUES.org` (bugs + improvements); agent reads it

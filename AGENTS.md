@@ -13,6 +13,8 @@
 - bug reports and improvement ideas are collected by the user in `ISSUES.org` — read it to know
   the current backlog, but do *not* implement items on your own initiative: wait for the user
   to prompt which one to tackle
+- manual test checklist lives in `TESTS.org` (user keeps statuses; automated testing may come
+  later) — whenever we fix a bug, add or update the matching check there
 
 ## Compiling
 

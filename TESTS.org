@@ -1,0 +1,38 @@
+#+TITLE: Test Checklist
+
+Manual test checklist ([[file:ISSUES.org][ISSUES.org]] is the backlog). Update statuses in place — mark
+=✓= / =✗ + notes= next to the number. Add a check here whenever an agent fix needs
+verification; automated testing may replace this later.
+
+* Setup
+1. [ ] Fresh install → Settings "System notification access" row → tap → grant → row reflects granted state.
+
+* Capture
+2. [ ] New message in a 1:1 WhatsApp/Telegram chat → appears as conversation + message in MOP.
+3. [ ] New message in a Telegram group → appears (InboxStyle summary support).
+4. [ ] Message in a group from each supported app → chat screen shows the correct source (open-in-app button present).
+5. [ ] No duplicate chats for the same chat after several messages (individual + summary notifications must merge).
+6. [ ] Two different chats with identical names → check whether they wrongly merge (known phase-1 trade-off).
+
+* Reply
+7. [ ] Reply from MOP in a 1:1 chat → delivered via WhatsApp/Telegram/Signal.
+8. [ ] Reply to a chat whose notification is gone from the shade → error/silence acceptable, no crash.
+9. [ ] Sent-by-me messages land in the MOP thread.
+
+* Open in app
+10. [ ] Chat with notification still in shade → opens the exact chat.
+11. [ ] Chat with notification dismissed → opens at least the source app (launcher fallback).
+12. [ ] Cold start (force-stop MOP, reopen) → open-in-app works right away (listener-connected cache rebuild).
+
+* Deep-link tap
+13. [ ] Tap the MOP notification while app is closed → opens that chat.
+14. [ ] Tap while app is open on another screen → navigates to that chat.
+
+* Persistence & dedup
+15. [ ] Force-stop MOP → chats/messages still there after reopen.
+16. [ ] Old clone rows (pre-fix junk) stay but stop updating; clear app data for a clean slate.
+17. [ ] Source app reposts the same notification repeatedly (leave original in shade, send several messages) → no duplicates.
+
+* Known-broken (backlog, ignore or confirm)
+18. [ ] Long thread + keyboard: last message covered by IME.
+19. [ ] Calling/call notifications should be ignored — currently likely captured as chats.

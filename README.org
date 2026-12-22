@@ -88,6 +88,23 @@ and an optional external WhatsApp bridge.
 * TODO Configuration
 Use the in‑app UI to enable/disable platforms and provide credentials.
 
+* End-to-end publishing
+Scripts under =e2e/= publish a real message into each platform from a source bot
+account, so MOP on the phone can be checked end-to-end (notification → capture
+→ reply).
+
+#+begin_src sh
+  cp e2e/secrets.env.example e2e/secrets.env   # gitignored, fill in one or more platforms
+  e2e/send-telegram.sh "e2e ping"              # Telegram Bot API (arg 2 = chat id, e.g. a group)
+  e2e/send-whatsapp.sh "e2e ping"              # Twilio sandbox; phone must text 'join <code>' to the sandbox number first
+  e2e/send-signal.sh "e2e ping"                # signal-cli with a registered number
+  e2e/send-all.sh "e2e ping"                   # run every platform whose secrets are set
+#+end_src
+
+Setup notes (per platform) are in =e2e/secrets.env.example=. Telegram additionally
+supports group testing: open the group to the bot, then pass the group chat id as
+arg 2. See =TESTS.org= Capture checks: 2–6.
+
 * Development
 ** TODO Adding a new platform
 1. Create a new class under =app/src/main/java/com/example/integrator/plugins/= implementing =PlatformPlugin=.
