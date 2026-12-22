@@ -1,0 +1,34 @@
+- Read README.org for details about the project (org-file format)
+- Use as little tokens as possible
+- Be brief in reasoning
+- Write as little code as possible
+- Keep the code readable and maintainable
+- write a short list of the changes in AGENT_CHANGELOG.org
+- date every AGENT_CHANGELOG.org entry with the actual current date in ISO format (YYYY-MM-DD, to the day); never use placeholders like "XX"
+- Reason and respond using pseudo-code (or other semi-formal language)
+- a human will test the application, ensure only that it compiles
+- use the provided `shell.nix` and `nix-shell` to obtain software dependencies
+- you can add more software dependencies to `shell.nix`, but ask for permission first
+- question design decisions and suggest better approaches
+
+## Compiling
+
+- Normal machines: `nix-shell --run "gradle --console=plain assembleDebug"`.
+- In this sandbox (no nix build support — stdenv bash fails, `/` too small), the toolchain
+  lives in plain directories. Set env and build:
+
+```sh
+export JAVA_HOME=/workspace/tools/jdk17
+export PATH=$JAVA_HOME/bin:/workspace/tools/gradle-8.7/bin:$PATH
+export ANDROID_HOME=/workspace/tools/android-sdk
+export GRADLE_USER_HOME=/workspace/.gradlehome
+
+gradle --console=plain compileDebugKotlin   # compile check (fast)
+gradle --console=plain assembleDebug        # full APK (only when asked)
+```
+
+- Builds must be incremental: never run `gradle clean` (or delete `app/build/`,
+  `GRADLE_USER_HOME`, the Kotlin daemon data) unless explicitly requested. Gradle's
+  up-to-date checks make re-compiles take seconds.
+- Do not pass `--no-daemon`; let the daemon persist across builds (it caches the
+  toolchain and configuration).

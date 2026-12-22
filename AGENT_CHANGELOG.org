@@ -1,0 +1,40 @@
+#+TITLE: Agent Changelog
+
+* 2026-12-22 — Documented compile workflow
+
+- AGENTS.md: new "Compiling" section — nix-shell command for normal machines;
+  sandbox fallback env (JDK/Gradle/SDK under /workspace/tools) with exact exports.
+- Compile discipline: incremental builds by default (no `clean`, daemon persists);
+  full APK / clean builds only on explicit request.
+- Verified: re-run of compileDebugKotlin after config change = 5s (14 tasks up-to-date).
+
+* 2026-12-22 — Build environment bootstrapped (this sandbox)
+
+- Installed Nix 2.36.1 (single-user, no-daemon; + sudo shim, nixbld group).
+- =shell.nix= could NOT build here: pinned =kotlinlsp= version 404s on JetBrains CDN, and
+  the nixos-26.05 stdenv bootstrap bash fails (Exec format error) in this container;
+  full Nix closure also exceeds / disk.
+- Commented out =kotlinlsp= from =shell.nix= (dev-only; compiles without it).
+- Plan B tools under =/workspace/tools=: Temurin JDK 17, Gradle 8.7 (wrapper-pinned
+  version), Android SDK 34 (platform-34, build-tools 34.0.0, platform-tools; licenses accepted).
+- Result: =gradle compileDebugKotlin= and =gradle assembleDebug= both BUILD SUCCESSFUL
+  (=app-debug.apk= produced).
+
+* 2026-12-22 — Chat-app style UI polish
+
+- New =ui/TimeFmt.kt=: =fmtTime= ("HH:mm") for bubbles, =fmtListTime= ("HH:mm" today, else "d MMM") for the list.
+- ChatScreen:
+  - Rounded chat bubbles (Surface; outgoing = primary, incoming = surfaceVariant, tail corner), capped max width, aligned to correct side.
+  - Timestamps inside each bubble.
+  - Auto-scroll to newest message on open / on arrival.
+  - =imePadding= so the input bar rides above the keyboard.
+  - Filled =TextField= input; send button disabled/greyed when draft is blank.
+  - Marks conversation as opened on entry (=markOpened=).
+- MessengerViewModel:
+  - =_lastOpened= map + =markOpened()=.
+  - =unreadCounts= StateFlow (combine conversations/messages/last-open, incoming-only).
+- ConversationsScreen:
+  - Leading avatar circle with conversation initial.
+  - Supporting line: "platform · last message".
+  - Trailing last-message time and unread =Badge=.
+- New AGENT_CHANGELOG.org.

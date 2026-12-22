@@ -25,7 +25,9 @@ pkgs.mkShellNoCC {
     androidComposition.platform-tools
     # Using 2 language servers for experimentation purposes
     kotlin-language-server
-    (callPackage ./nix/kotlinlsp.nix {})
+    # Removed: pinned kotlinlsp version 404s upstream (JetBrains CDN);
+    # dev-only dependency, not required for compilation.
+    # (callPackage ./nix/kotlinlsp.nix {})
   ];
 
   LANG = "C.UTF-8";

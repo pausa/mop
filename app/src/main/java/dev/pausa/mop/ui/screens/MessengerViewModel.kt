@@ -7,12 +7,16 @@ import dev.pausa.mop.MasterApp
 import dev.pausa.mop.core.Conversation
 import dev.pausa.mop.core.ConversationId
 import dev.pausa.mop.core.Message
+import dev.pausa.mop.core.MessageDirection
 import dev.pausa.mop.core.Messenger
 import dev.pausa.mop.core.PlatformPlugin
 import dev.pausa.mop.core.PlatformId
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 class MessengerViewModel(app: Application) : AndroidViewModel(app) {
@@ -26,6 +30,27 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _messagesByConv = MutableStateFlow<Map<ConversationId, List<Message>>>(emptyMap())
     val messagesByConv: StateFlow<Map<ConversationId, List<Message>>> = _messagesByConv.asStateFlow()
+
+    /** Epoch millis of last open per conversation; messages newer than this count as unread. */
+    private val _lastOpened = MutableStateFlow<Map<ConversationId, Long>>(emptyMap())
+
+    /** Per-conversation count of incoming messages that arrived after the chat was last opened. */
+    val unreadCounts: StateFlow<Map<ConversationId, Int>> = combine(
+        messenger.conversationsFlow,
+        _messagesByConv,
+        _lastOpened,
+    ) { conversations, messagesByConv, lastOpened ->
+        conversations.associate { conv ->
+            val since = lastOpened[conv.id] ?: 0L
+            val unread = messagesByConv[conv.id].orEmpty()
+                .count { it.direction == MessageDirection.INCOMING && it.timestamp > since }
+            conv.id to unread
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+
+    fun markOpened(conversationId: ConversationId) {
+        _lastOpened.value = _lastOpened.value + (conversationId to System.currentTimeMillis())
+    }
 
     private val _allPlugins = MutableStateFlow<List<PlatformPlugin>>(emptyList())
     val allPlugins: StateFlow<List<PlatformPlugin>> = _allPlugins.asStateFlow()
