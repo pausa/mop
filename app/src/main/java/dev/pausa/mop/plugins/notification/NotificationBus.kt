@@ -71,12 +71,14 @@ object NotificationBus {
 
         val title = style?.conversationTitle?.toString()
             ?: n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
-        val convKey = sbn.notification.shortcutId ?: title.ifBlank { "$pkg/${sbn.id}" }
+        val all = styleMessages(style, sbn)
+        val firstSender = all.firstNotNullOfOrNull { it.sender }?.takeIf { it.isNotBlank() }
+        val convKey = sbn.notification.shortcutId
+            ?: title.ifBlank { firstSender ?: "$pkg/${sbn.id}" }
 
         n.actions?.firstOrNull { it.remoteInputs.isNotEmpty() }?.let { replyActions[convKey] = it }
         n.contentIntent?.let { contentIntents[convKey] = it }
 
-        val all = styleMessages(style, sbn)
         if (all.isEmpty()) {
             Log.w(TAG, "no messages extracted pkg=$pkg conv=$convKey extras=${n.extras.keySet().joinToString()}")
             return
@@ -226,7 +228,12 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
     override suspend fun listContacts(): List<Contact> = emptyList()
 
     private suspend fun route(r: Routed) {
-        val convId = "$id:${r.convKey}"
+        // The same chat can be posted under different convKeys (individual notification vs
+        // bundled summary). Merge by title instead of cloning conversations; within-clone
+        // cost: two chats sharing one name merge too (accepted for phase 1).
+        val displayTitle = r.title.ifBlank { r.convKey }
+        val existing = conversations.value.firstOrNull { it.title == displayTitle }
+        val convId = existing?.id ?: "$id:${r.convKey}"
         val fresh = r.newMessages.filter { it.text != lastTexts[convId] }
         fresh.lastOrNull()?.let { lastTexts[convId] = it.text }
         if (fresh.isEmpty()) return
@@ -235,7 +242,7 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
             (list.filterNot { it.id == convId } + Conversation(
                 id = convId,
                 platformId = id,
-                title = r.title.ifBlank { r.convKey },
+                title = displayTitle,
                 lastMessage = last.text,
                 lastTimestamp = last.timestamp,
                 sourcePackage = r.pkg,

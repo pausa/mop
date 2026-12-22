@@ -1,5 +1,26 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-22 — Documented ISSUES.org workflow in AGENTS.md
+
+- AGENTS.md: user-maintained backlog lives in `ISSUES.org` (bugs + improvements); agent reads it
+  for context but must not implement items unprompted — the user picks which one to tackle.
+
+* 2026-12-22 — Merge duplicate conversation identities (one chat ≠ two chats)
+
+- Tester-reported: a notification created two chats, one working, one inert (no cached reply
+  action). Cause: the same chat routed under different convKeys when posted both as an
+  individual MessagingStyle notification (shortcutId) and as a bundled/summary notification
+  without one (fallback key, worst case the unstable "pkg/notificationId").
+- Fixes in =NotificationBus=:
+  - =route()= merges incoming events into an existing conversation matching the same display
+    title (platform-scoped) instead of cloning a row; already-known limitation: two chats with
+    identical names merge too.
+  - Key fallback order when shortcutId is absent is now: title → first style sender →
+    "pkg/notificationId" (stable across reposts, replacing the per-notification id).
+- Note: stale clone rows already persisted in chats.json keep showing but stop updating;
+  clear app data to purge them.
+- Build: compile + tests + assembleDebug successful.
+
 * 2026-12-22 — Capture group-chat notifications (Telegram InboxStyle summaries)
 
 - Tester-reported: Telegram group chats were ignored.

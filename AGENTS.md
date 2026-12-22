@@ -10,6 +10,9 @@
 - use the provided `shell.nix` and `nix-shell` to obtain software dependencies
 - you can add more software dependencies to `shell.nix`, but ask for permission first
 - question design decisions and suggest better approaches
+- bug reports and improvement ideas are collected by the user in `ISSUES.org` — read it to know
+  the current backlog, but do *not* implement items on your own initiative: wait for the user
+  to prompt which one to tackle
 
 ## Compiling
 

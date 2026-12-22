@@ -1,0 +1,8 @@
+* bugs
+- [ ] on long chat threads, when opening the ime, the last message stays covered, it should stay visible above the ime
+- [ ] service notification (listening for messages) and chat notifications have the same category
+
+* improvements
+- [ ] ensure that call notifications are ignored
+- [ ] better way to test, maybe a script that posts a message to a chatbot
+- [ ] gif browser for tenor.com. Fine to send as links at the end of the message
