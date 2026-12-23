@@ -11,6 +11,18 @@
 - Removed now-unused =json_str= from =e2e/common.sh= (form-encoding makes it redundant).
 - README.org + =secrets.env.example= updated accordingly.
 
+* 2026-12-22 — Open-in-app launcher fallback broken on API 30+ (cold start, TESTS #12)
+
+- Symptom: after force-stop + reopen, open-in-app fell through to the launcher fallback and
+  logged “no launch intent for org.telegram.messenger” despite Telegram being installed.
+- Cause: Android 11+ package-visibility filtering — the manifest declared no =<queries>=, so
+  =getLaunchIntentForPackage()= returned null for every foreign package. (Pre-cold-start opens
+  went via the cached notification contentIntent, hiding the broken fallback.)
+- Fix: manifest =<queries>= for MAIN/LAUNCHER intents (visibility of launcher-eligible apps;
+  avoids the Play-restricted QUERY_ALL_PACKAGES). Also de-mangled the fallback log message to
+  mention visibility filtering.
+- Build: assembleDebug successful; APK ready for manual re-test of checks 10–12.
+
 * 2026-12-22 — E2E message publishing scripts (e2e/)
 
 - Implements the "better way to test" improvement from ISSUES.org: scripts that publish

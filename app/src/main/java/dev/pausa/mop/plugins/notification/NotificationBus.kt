@@ -107,7 +107,7 @@ object NotificationBus {
         sourcePackage?.let { pkg ->
             val launch = runCatching { context.packageManager.getLaunchIntentForPackage(pkg) }.getOrNull()
             if (launch == null) {
-                Log.w(TAG, "no launch intent for $pkg (not installed for this user?)")
+                Log.w(TAG, "no launch intent for $pkg (invisible via package-visibility filtering [<queries>?) or not installed)")
             } else {
                 launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 runCatching { context.startActivity(launch) }
