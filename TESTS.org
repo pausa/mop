@@ -12,11 +12,12 @@ verification; automated testing may replace this later.
 2. [X] New message in a Telegram group → appears (InboxStyle summary support).
 3. [X] Message in a group from each supported app → chat screen shows the correct source (open-in-app button present).
 4. [X] No duplicate chats for the same chat after several messages (individual + summary notifications must merge).
-5. [ ] Two different chats with identical names → check whether they wrongly merge (known phase-1 trade-off).
+5. [ ] Chat list preview shows the *latest* message after subsequent messages (regression: preview froze at the first message; fix 2026-12-23 — also outgoing sends update it).
+6. [ ] Two different chats with identical names → check whether they wrongly merge (known phase-1 trade-off).
 
 * Reply
 1. [X] Reply from MOP in a 1:1 chat → delivered via WhatsApp/Telegram/Signal.
-2. [ ] Force-close MOP, reopen, reply → no crash; dialog “Reply failed” offers “Open in app”/“Cancel”, draft preserved (regression: uncaught IOException crashed the process, fix 2026-12-23).
+2. [X] Force-close MOP, reopen, reply → no crash; dialog “Reply failed” offers “Open in app”/“Cancel”, draft preserved (regression: uncaught IOException crashed the process, fix 2026-12-23).
 3. [X] Sent-by-me messages land in the MOP thread.
 
 * Open in app
@@ -40,5 +41,5 @@ verification; automated testing may replace this later.
 3. [X] Old "mop.director" channel is gone from notification settings after update.
 
 * Known-broken (backlog, ignore or confirm)
-1. [ ] Long thread + keyboard: last message covered by IME. → fix 2026-12-23: list pins to last item while IME animates open (ChatScreen `LaunchedEffect(imeBottom)`); verify last bubble + input stay visible.
+1. [X] Long thread + keyboard: last message covered by IME. → fix 2026-12-23: list pins to last item while IME animates open (ChatScreen `LaunchedEffect(imeBottom)`); verify last bubble + input stay visible.
 2. [ ] Calling/call notifications should be ignored — currently likely captured as chats.

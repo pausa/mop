@@ -112,7 +112,19 @@ class Messenger(
         if (_conversations.value.none { it.id == msg.conversationId }) {
             scope.launch { rebuildConversations() }
         }
+        touchConversation(msg)
         persist()
+    }
+
+    /** Keep the chat-list preview (lastMessage/lastTimestamp) aligned with the newest
+     *  message; older arrivals (dedup/re-emits) don't clobber a newer preview. */
+    private fun touchConversation(msg: Message) {
+        _conversations.update { list ->
+            list.map { conv ->
+                if (conv.id != msg.conversationId || (conv.lastTimestamp ?: 0L) > msg.timestamp) conv
+                else conv.copy(lastMessage = msg.text, lastTimestamp = msg.timestamp)
+            }.sortedByDescending { it.lastTimestamp ?: 0L }
+        }
     }
 
     private fun persist() {
@@ -164,6 +176,7 @@ class Messenger(
             val list = current[conversationId].orEmpty()
             current + (conversationId to (list + outgoing))
         }
+        touchConversation(outgoing)
         persist()
         return id
     }

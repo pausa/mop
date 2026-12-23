@@ -233,3 +233,4 @@
 - Reply crash after force-stop: NotificationBusPlugin.sendMessage throws when no reply action is cached; MessengerViewModel.send now catches, toasts the reason, and ChatScreen only clears the draft on success.
 - ChatScreen: send failure now shows an AlertDialog ("Reply failed") with an "Open in app" action (openSourceApp fallback) instead of a toast; draft kept on failure.
 - Reply-failure dialog copies the attempted text to the clipboard and says so, for pasting into the source app.
+- Chat-list preview showed the earliest message: AppContainer only rebuilt conversations for new chats, so lastMessage/lastTimestamp of existing conversations never advanced. New touchConversation(msg) updates the preview on every recorded message (incoming + outgoing) and keeps the list sorted.

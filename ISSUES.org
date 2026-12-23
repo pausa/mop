@@ -2,11 +2,11 @@
 - [ ] on long chat threads, when opening the ime, the last message stays covered, it should stay visible above the ime
   - fixed 2026-12-23 but scrolling lags a bit behind the IME animation (pin fires per inset frame, scrollToItem jump)
 - [X] service notification (listening for messages) and chat notifications have the same category
-- [ ] chat preview shows earliest message, should show latest
+- [X] chat preview shows earliest message, should show latest
 - [ ] signal notifications are not intercepted (maybe wrong app package?)
 - [ ] telegram channels notifications are not intercepted
 - [ ] there seem to be some duplication when a notification goes from single to inbox-style. However it's hard to reproduce
-- [ ] the app crashes when trying to reply after force closing
+- [X] the app crashes when trying to reply after force closing
 
 * improvements
 - [ ] ensure that call notifications are ignored
