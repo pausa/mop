@@ -21,3 +21,8 @@ require() {
   eval "val=\${$1-}"
   [ -n "$val" ] || die "$1 is not set in secrets.env"
 }
+
+# Escape a (single-line) string for embedding inside a JSON string literal.
+json_str() {
+  printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e "s/$(printf '\t')/ /g"
+}

@@ -1,5 +1,16 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-22 — WhatsApp publisher switched back to Meta Cloud API (free test number)
+
+- Tester preference: no Twilio dependency; the app's bundled TEST number is free (no messaging
+  charges, up to 5 verified recipients) and 24h-window replies cost nothing.
+- =e2e/send-whatsapp.sh=: Graph API v23.0 =POST /{phone-number-id}/messages=; error hint covers
+  bad token / unverified recipient / closed window (131047). Secret vars =WA_TOKEN=,
+  =WA_PHONE_NUMBER_ID=, =WA_TO=. =json_str= restored in =common.sh= (JSON body again).
+- =secrets.env.example= documents the free setup path (dev app → WhatsApp product → API Setup
+  → verified recipient → phone texts the test number once).
+- README.org line updated.
+
 * 2026-12-22 — Persist read state (unread badges reset after restart)
 
 - Tester report: reopen after force-stop marks previously-read chats unread (showed while
