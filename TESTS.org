@@ -10,10 +10,11 @@ verification; automated testing may replace this later.
 * Capture
 1. [X] New message in a 1:1 WhatsApp/Telegram chat → appears as conversation + message in MOP.
 2. [X] New message in a Telegram group → appears (InboxStyle summary support).
-3. [X] Message in a group from each supported app → chat screen shows the correct source (open-in-app button present).
-4. [X] No duplicate chats for the same chat after several messages (individual + summary notifications must merge).
-5. [ ] Chat list preview shows the *latest* message after subsequent messages (regression: preview froze at the first message; fix 2026-12-23 — also outgoing sends update it).
-6. [ ] Two different chats with identical names → check whether they wrongly merge (known phase-1 trade-off).
+3. [X] Signal: new message appears in MOP (regression: null remoteInputs in Signal's "mark as read" action NPE'd during extraction and dropped the notification; fix 2026-12-23). Check logcat for "extraction failed".
+4. [X] Message in a group from each supported app → chat screen shows the correct source (open-in-app button present).
+5. [X] No duplicate chats for the same chat after several messages (individual + summary notifications must merge).
+6. [X] Chat list preview shows the *latest* message after subsequent messages (regression: preview froze at the first message; fix 2026-12-23 — also outgoing sends update it).
+7. [ ] Two different chats with identical names → check whether they wrongly merge (known phase-1 trade-off).
 
 * Reply
 1. [X] Reply from MOP in a 1:1 chat → delivered via WhatsApp/Telegram/Signal.

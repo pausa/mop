@@ -54,18 +54,56 @@ object NotificationBus {
 
     internal val routed = MutableSharedFlow<Routed>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
+    // Cold-start race: the listener (re)captures notifications before a plugin has
+    // attach()ed a collector, and SharedFlow(replay=0) holds nothing for late
+    // subscribers. Queue emissions until attach, then drain inline.
+    private val pending = ArrayDeque<Routed>()
+    private val pendingLock = Any()
+    @Volatile private var attached = false
+
+    private const val MAX_PENDING = 128
+
+    /** Attach the single plugin collector; drains queued emissions first. */
+    suspend fun collectInto(block: suspend (Routed) -> Unit) {
+        val backlog: List<Routed>
+        synchronized(pendingLock) {
+            backlog = ArrayList(pending)
+            pending.clear()
+            attached = true
+        }
+        backlog.forEach { block(it) }
+        routed.collect { block(it) }
+    }
+
+    private fun emit(r: Routed) {
+        if (attached) {
+            routed.tryEmit(r)
+            return
+        }
+        synchronized(pendingLock) {
+            if (!attached) {
+                if (pending.size >= MAX_PENDING) pending.removeFirst()
+                pending.addLast(r)
+            } else routed.tryEmit(r)
+        }
+    }
+
     // PendingIntents live in the system server: reusable across our restarts,
     // but may go stale after source app updates/reboots (hence the fallbacks).
     private val replyActions = ConcurrentHashMap<String, Notification.Action>()
     private val contentIntents = ConcurrentHashMap<String, PendingIntent>()
     private val seen = ConcurrentHashMap<String, MutableSet<StyleMsg>>()
+    private val loggedUnsupported = ConcurrentHashMap.newKeySet<String>()
 
     fun replyAction(convKey: String): Notification.Action? = replyActions[convKey]
 
     /** Listener-side extraction + dedup + action caching, invoked per posted notification. */
     internal fun onPosted(sbn: StatusBarNotification) {
         val pkg = sbn.packageName
-        if (pkg !in SUPPORTED_PACKAGES) return
+        if (pkg !in SUPPORTED_PACKAGES) {
+            if (loggedUnsupported.add(pkg)) Log.d(TAG, "unsupported pkg=$pkg (not intercepted)")
+            return
+        }
         val n = sbn.notification
         val style = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(n)
 
@@ -76,7 +114,9 @@ object NotificationBus {
         val convKey = sbn.notification.shortcutId
             ?: title.ifBlank { firstSender ?: "$pkg/${sbn.id}" }
 
-        n.actions?.firstOrNull { it.remoteInputs.isNotEmpty() }?.let { replyActions[convKey] = it }
+        // Null-safe: Signal posts actions without RemoteInputs (e.g. "mark as read");
+        // `remoteInputs.isEmpty()` NPE'd and aborted extraction of the whole notification.
+        n.actions?.firstOrNull { it.remoteInputs?.isNotEmpty() == true }?.let { replyActions[convKey] = it }
         n.contentIntent?.let { contentIntents[convKey] = it }
 
         if (all.isEmpty()) {
@@ -87,8 +127,11 @@ object NotificationBus {
             set.retainAll(all.toSet())
             all.filter { set.add(it) }
         }
-        if (fresh.isEmpty()) return
-        routed.tryEmit(Routed(pkg, convKey, title, fresh))
+        if (fresh.isEmpty()) {
+            Log.d(TAG, "nothing fresh pkg=$pkg conv=$convKey")
+            return
+        }
+        emit(Routed(pkg, convKey, title, fresh))
     }
 
     /** Open the source chat for a conversation; layered fallbacks. Returns null on success,
@@ -201,7 +244,7 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
 
     override suspend fun start() {
         if (collectJob != null) return
-        collectJob = scope.launch { NotificationBus.routed.collect { route(it) } }
+        collectJob = scope.launch { NotificationBus.collectInto { route(it) } }
     }
 
     override suspend fun stop() {

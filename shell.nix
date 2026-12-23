@@ -28,6 +28,7 @@ pkgs.mkShellNoCC {
     # Removed: pinned kotlinlsp version 404s upstream (JetBrains CDN);
     # dev-only dependency, not required for compilation.
     # (callPackage ./nix/kotlinlsp.nix {})
+    signal-cli
   ];
 
   LANG = "C.UTF-8";

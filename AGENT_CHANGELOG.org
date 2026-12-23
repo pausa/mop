@@ -234,3 +234,5 @@
 - ChatScreen: send failure now shows an AlertDialog ("Reply failed") with an "Open in app" action (openSourceApp fallback) instead of a toast; draft kept on failure.
 - Reply-failure dialog copies the attempted text to the clipboard and says so, for pasting into the source app.
 - Chat-list preview showed the earliest message: AppContainer only rebuilt conversations for new chats, so lastMessage/lastTimestamp of existing conversations never advanced. New touchConversation(msg) updates the preview on every recorded message (incoming + outgoing) and keeps the list sorted.
+- Signal notifications not intercepted: package id was already correct; real cause is a cold-start race — onListenerConnected re-captures before the plugin collector attaches, and SharedFlow(replay=0) drops pre-collector emissions. NotificationBus now queues emissions until collectInto() attaches, then drains. Plus per-package debug logs for unsupported/not-fresh drops.
+- Signal interception regression (from logcat): NPE on Action.remoteInputs being null (Signal's non-reply actions, e.g. "mark as read") aborted extraction of the whole notification. Null-safe remote-input check in onPosted.
