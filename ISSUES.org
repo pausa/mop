@@ -1,5 +1,6 @@
 * bugs
 - [ ] on long chat threads, when opening the ime, the last message stays covered, it should stay visible above the ime
+  - fixed 2026-12-23 but scrolling lags a bit behind the IME animation (pin fires per inset frame, scrollToItem jump)
 - [X] service notification (listening for messages) and chat notifications have the same category
 - [ ] chat preview shows earliest message, should show latest
 

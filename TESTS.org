@@ -35,10 +35,10 @@ verification; automated testing may replace this later.
 3. [X] Source app reposts the same notification repeatedly (leave original in shade, send several messages) → no duplicates.
 
 * Notifications
-1. [ ] Director persistent "Listening for messages" notification lands in its own "Background service" channel (silent, no badge, CATEGORY_SERVICE).
-2. [ ] Incoming chat notifications land in "Incoming messages" channel (default importance, make sound).
-3. [ ] Old "mop.director" channel is gone from notification settings after update.
+1. [X] Director persistent "Listening for messages" notification lands in its own "Background service" channel (silent, no badge, CATEGORY_SERVICE).
+2. [X] Incoming chat notifications land in "Incoming messages" channel (default importance, make sound).
+3. [X] Old "mop.director" channel is gone from notification settings after update.
 
 * Known-broken (backlog, ignore or confirm)
-1. [ ] Long thread + keyboard: last message covered by IME.
+1. [ ] Long thread + keyboard: last message covered by IME. → fix 2026-12-23: list pins to last item while IME animates open (ChatScreen `LaunchedEffect(imeBottom)`); verify last bubble + input stay visible.
 2. [ ] Calling/call notifications should be ignored — currently likely captured as chats.

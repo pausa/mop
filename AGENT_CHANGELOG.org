@@ -227,3 +227,6 @@
 - New AGENT_CHANGELOG.org.
 * 2026-12-23
 - Split DirectorService notifications into two channels: silent "Background service" (low importance, no badge) for the persistent "Listening for messages" notification ( CATEGORY_SERVICE), and "Incoming messages" for chat/summary notifications. Old "mop.director" channel deleted on startup.
+* 2026-12-23
+- ChatScreen: pin LazyColumn to the last message while the IME opens (last bubble no longer covered by keyboard).
+- Root cause of IME covering last message: window was never edge-to-edge, so WindowInsets.ime was always 0 (adjustResize resized the window instead). Enable edge-to-edge in MainActivity; consumeWindowInsets before imePadding in ChatScreen so insets don't double-count.
