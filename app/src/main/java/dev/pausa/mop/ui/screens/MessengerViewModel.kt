@@ -38,14 +38,13 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
     private val _messagesByConv = MutableStateFlow<Map<ConversationId, List<Message>>>(emptyMap())
     val messagesByConv: StateFlow<Map<ConversationId, List<Message>>> = _messagesByConv.asStateFlow()
 
-    /** Epoch millis of last open per conversation; messages newer than this count as unread. */
-    private val _lastOpened = MutableStateFlow<Map<ConversationId, Long>>(emptyMap())
+    /** Epoch millis of last open per conversation; owned+persisted by [Messenger]. */
 
     /** Per-conversation count of incoming messages that arrived after the chat was last opened. */
     val unreadCounts: StateFlow<Map<ConversationId, Int>> = combine(
         messenger.conversationsFlow,
         _messagesByConv,
-        _lastOpened,
+        messenger.lastOpenedFlow,
     ) { conversations, messagesByConv, lastOpened ->
         conversations.associate { conv ->
             val since = lastOpened[conv.id] ?: 0L
@@ -56,8 +55,9 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
     fun markOpened(conversationId: ConversationId) {
-        _lastOpened.value = _lastOpened.value + (conversationId to System.currentTimeMillis())
-        // Opening the chat counts the conversation as read: drop its notification.
+        // Opening the chat counts the conversation as read (persisted in Messenger)…
+        messenger.markOpened(conversationId)
+        // …and drops its notification.
         DirectorService.clear(masterApp, conversationId)
     }
 

@@ -19,6 +19,8 @@ import kotlinx.serialization.json.Json
 data class ChatSnapshot(
     val conversations: List<Conversation> = emptyList(),
     val messages: Map<ConversationId, List<Message>> = emptyMap(),
+    /** Last chat-open time per conversation; incoming messages newer count as unread. */
+    val lastOpened: Map<ConversationId, Long> = emptyMap(),
 )
 
 /**

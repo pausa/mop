@@ -1,6 +1,7 @@
 * bugs
 - [ ] on long chat threads, when opening the ime, the last message stays covered, it should stay visible above the ime
 - [ ] service notification (listening for messages) and chat notifications have the same category
+- [ ] chat preview shows earliest message, should show latest
 
 * improvements
 - [ ] ensure that call notifications are ignored

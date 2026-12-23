@@ -1,5 +1,17 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-22 — Persist read state (unread badges reset after restart)
+
+- Tester report: reopen after force-stop marks previously-read chats unread (showed while
+  persistence itself, TESTS #15, passed).
+- Cause: unread = incoming messages newer than last-open, but =lastOpened= lived only in
+  =MessengerViewModel= memory; after restart it defaulted to 0 → every incoming message unread.
+- Fix: =lastOpened= moved into Messenger (the persistence owner) and added to =ChatSnapshot=
+  (=lastOpened: Map<ConversationId, Long>=, JSON-persisted in chats.json). ViewModel now derives
+  =unreadCounts= from =messenger.lastOpenedFlow= and delegates =markOpened=.
+- New =e2e/reload.sh= convenience wrapper: adb force-stop + restart of MOP (chats.json stays).
+- Build: assembleDebug successful; re-test #15 (persistence) and unread badges after restart.
+
 * 2026-12-22 — WhatsApp publisher now uses Twilio Sandbox instead of Meta Cloud API
 
 - =e2e/send-whatsapp.sh= rewritten: Twilio WhatsApp Sandbox (no Meta business account

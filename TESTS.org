@@ -25,14 +25,15 @@ verification; automated testing may replace this later.
 3. [ ] Cold start (force-stop MOP, reopen) → open-in-app works right away (listener-connected cache rebuild).
 
 * Deep-link tap
-13. [ ] Tap the MOP notification while app is closed → opens that chat.
-14. [ ] Tap while app is open on another screen → navigates to that chat.
+1. [X] Tap the MOP notification while app is closed → opens that chat.
+2. [X] Tap while app is open on another screen → navigates to that chat.
 
 * Persistence & dedup
 1. [ ] Force-stop MOP → chats/messages still there after reopen.
+   1b. [ ] After such a reopen, previously-read chats show no unread badges (read state persisted; regression: 2026-12-22).
 2. [X] Old clone rows (pre-fix junk) stay but stop updating; clear app data for a clean slate.
 3. [X] Source app reposts the same notification repeatedly (leave original in shade, send several messages) → no duplicates.
 
 * Known-broken (backlog, ignore or confirm)
-18. [ ] Long thread + keyboard: last message covered by IME.
-19. [ ] Calling/call notifications should be ignored — currently likely captured as chats.
+1. [ ] Long thread + keyboard: last message covered by IME.
+2. [ ] Calling/call notifications should be ignored — currently likely captured as chats.

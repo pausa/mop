@@ -57,6 +57,10 @@ class Messenger(
     private val _messages = MutableStateFlow<Map<ConversationId, List<Message>>>(emptyMap())
     val messagesFlow: StateFlow<Map<ConversationId, List<Message>>> = _messages.asStateFlow()
 
+    /** Last chat-open time per conversation; unread counts are derived from it (persisted). */
+    private val _lastOpened = MutableStateFlow<Map<ConversationId, Long>>(emptyMap())
+    val lastOpenedFlow: StateFlow<Map<ConversationId, Long>> = _lastOpened.asStateFlow()
+
     private val _enabledPlugins = MutableStateFlow<List<PlatformPlugin>>(emptyList())
     val enabledPlugins: StateFlow<List<PlatformPlugin>> = _enabledPlugins.asStateFlow()
 
@@ -82,6 +86,7 @@ class Messenger(
         val persisted = chatStore.snapshot.value
         _conversations.value = mergeConversations(emptyList(), persisted.conversations)
         _messages.value = persisted.messages
+        _lastOpened.value = persisted.lastOpened
         scope.launch { rebuildConversations() }
         // Started platforms begin emitting; enabled ones are (re)started here.
         registry.all().filter { secureStore.isEnabled(it.id) }.forEach { plugin ->
@@ -111,7 +116,12 @@ class Messenger(
     }
 
     private fun persist() {
-        chatStore.replace(ChatSnapshot(_conversations.value, _messages.value))
+        chatStore.replace(ChatSnapshot(_conversations.value, _messages.value, _lastOpened.value))
+    }
+
+    fun markOpened(conversationId: ConversationId) {
+        _lastOpened.update { it + (conversationId to System.currentTimeMillis()) }
+        persist()
     }
 
     /** Plugin-listed conversations take precedence; persisted ones fill the rest. */
