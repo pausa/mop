@@ -3,6 +3,10 @@
   - fixed 2026-12-23 but scrolling lags a bit behind the IME animation (pin fires per inset frame, scrollToItem jump)
 - [X] service notification (listening for messages) and chat notifications have the same category
 - [ ] chat preview shows earliest message, should show latest
+- [ ] signal notifications are not intercepted (maybe wronk app package?)
+- [ ] telegram channels notifications are not intercepted
+- [ ] there seem to be some duplication when a notification goes from single to inbox-style. However it's hard to reproduce
+- [ ] the app crashes when trying to reply after force closing
 
 * improvements
 - [ ] ensure that call notifications are ignored
@@ -10,3 +14,8 @@
 - [ ] gif browser for tenor.com. Fine to send as links at the end of the message
 - [ ] find a way to reduce notification clutter, maybe remove original notification when intercepted?
   - probably good to do this with a settings switch on the bridge settings
+- [ ] make it easier to use with one hand, for example:
+  - setting to order chats with most recent at the bottom
+  - button to open in the external application in the bottom part of the screen
+- [ ] whatsapp only, when replying a copy of the sent message is delivered as a notification
+  - this happens also when replying on the android notification directly, a new notification appears with the messag just typed-in
