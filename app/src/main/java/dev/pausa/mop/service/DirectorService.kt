@@ -90,7 +90,7 @@ class DirectorService : android.app.Service() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val n = NotificationCompat.Builder(this, CHANNEL_ID)
+        val n = NotificationCompat.Builder(this, MESSAGE_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.sym_action_chat)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setAutoCancel(true)
@@ -107,10 +107,21 @@ class DirectorService : android.app.Service() {
     private fun ensureChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val mgr = getSystemService(NotificationManager::class.java)
-        if (mgr.getNotificationChannel(CHANNEL_ID) == null) {
+        // Remove the pre-split channel so settings don't show a stale entry.
+        mgr.deleteNotificationChannel("mop.director")
+        if (mgr.getNotificationChannel(MESSAGE_CHANNEL_ID) == null) {
             mgr.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Incoming messages", NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(MESSAGE_CHANNEL_ID, "Incoming messages", NotificationManager.IMPORTANCE_DEFAULT),
             )
+        }
+        if (mgr.getNotificationChannel(SERVICE_CHANNEL_ID) == null) {
+            NotificationChannel(
+                SERVICE_CHANNEL_ID,
+                "Background service",
+                NotificationManager.IMPORTANCE_LOW,
+            )
+                .apply { setShowBadge(false) }
+                .let(mgr::createNotificationChannel)
         }
     }
 
@@ -121,10 +132,11 @@ class DirectorService : android.app.Service() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        return NotificationCompat.Builder(this, CHANNEL_ID)
+        return NotificationCompat.Builder(this, SERVICE_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.sym_action_chat)
             .setContentTitle("MasterOfPuppets")
             .setContentText("Listening for messages")
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setOngoing(true)
             .setContentIntent(tap)
             .build()
@@ -138,7 +150,8 @@ class DirectorService : android.app.Service() {
     override fun onBind(intent: Intent?): android.os.IBinder? = null
 
     companion object {
-        private const val CHANNEL_ID = "mop.director"
+        private const val MESSAGE_CHANNEL_ID = "mop.director.messages"
+        private const val SERVICE_CHANNEL_ID = "mop.director.service"
         private const val NOTIF_ID = 1
         private const val SUMMARY_ID = 2
         private const val GROUP_KEY = "mop.director.messages"
@@ -165,7 +178,7 @@ class DirectorService : android.app.Service() {
                 .forEach { e ->
                     style.addLine("${titles[e.key] ?: e.key} · ${e.value.lastOrNull()?.text.orEmpty()}")
                 }
-            val summary = NotificationCompat.Builder(context, CHANNEL_ID)
+            val summary = NotificationCompat.Builder(context, MESSAGE_CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.sym_action_chat)
                 .setGroup(GROUP_KEY)
                 .setGroupSummary(true)

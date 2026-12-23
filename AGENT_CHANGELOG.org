@@ -225,3 +225,5 @@
   - Supporting line: "platform · last message".
   - Trailing last-message time and unread =Badge=.
 - New AGENT_CHANGELOG.org.
+* 2026-12-23
+- Split DirectorService notifications into two channels: silent "Background service" (low importance, no badge) for the persistent "Listening for messages" notification ( CATEGORY_SERVICE), and "Incoming messages" for chat/summary notifications. Old "mop.director" channel deleted on startup.

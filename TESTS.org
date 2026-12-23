@@ -22,17 +22,22 @@ verification; automated testing may replace this later.
 * Open in app
 1. [X] Chat with notification still in shade → opens the exact chat.
 2. [X] Chat with notification dismissed → opens at least the source app (launcher fallback).
-3. [ ] Cold start (force-stop MOP, reopen) → open-in-app works right away (listener-connected cache rebuild).
+3. [X] Cold start (force-stop MOP, reopen) → open-in-app works right away (listener-connected cache rebuild).
 
 * Deep-link tap
 1. [X] Tap the MOP notification while app is closed → opens that chat.
 2. [X] Tap while app is open on another screen → navigates to that chat.
 
 * Persistence & dedup
-1. [ ] Force-stop MOP → chats/messages still there after reopen.
-   1b. [ ] After such a reopen, previously-read chats show no unread badges (read state persisted; regression: 2026-12-22).
+1. [X] Force-stop MOP → chats/messages still there after reopen.
+   1. [X] After such a reopen, previously-read chats show no unread badges (read state persisted; regression: 2026-12-22).
 2. [X] Old clone rows (pre-fix junk) stay but stop updating; clear app data for a clean slate.
 3. [X] Source app reposts the same notification repeatedly (leave original in shade, send several messages) → no duplicates.
+
+* Notifications
+1. [ ] Director persistent "Listening for messages" notification lands in its own "Background service" channel (silent, no badge, CATEGORY_SERVICE).
+2. [ ] Incoming chat notifications land in "Incoming messages" channel (default importance, make sound).
+3. [ ] Old "mop.director" channel is gone from notification settings after update.
 
 * Known-broken (backlog, ignore or confirm)
 1. [ ] Long thread + keyboard: last message covered by IME.
