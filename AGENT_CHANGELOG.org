@@ -230,3 +230,6 @@
 * 2026-12-23
 - ChatScreen: pin LazyColumn to the last message while the IME opens (last bubble no longer covered by keyboard).
 - Root cause of IME covering last message: window was never edge-to-edge, so WindowInsets.ime was always 0 (adjustResize resized the window instead). Enable edge-to-edge in MainActivity; consumeWindowInsets before imePadding in ChatScreen so insets don't double-count.
+- Reply crash after force-stop: NotificationBusPlugin.sendMessage throws when no reply action is cached; MessengerViewModel.send now catches, toasts the reason, and ChatScreen only clears the draft on success.
+- ChatScreen: send failure now shows an AlertDialog ("Reply failed") with an "Open in app" action (openSourceApp fallback) instead of a toast; draft kept on failure.
+- Reply-failure dialog copies the attempted text to the clipboard and says so, for pasting into the source app.

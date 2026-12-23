@@ -85,8 +85,15 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
         refreshEnabled()
     }
 
-    fun send(conversationId: ConversationId, text: String) {
-        viewModelScope.launch { messenger.sendMessage(conversationId, text) }
+    /** Sends, then reports null on success or the failure reason (shown by the caller). */
+    fun send(conversationId: ConversationId, text: String, onDone: (String?) -> Unit = {}) {
+        viewModelScope.launch {
+            runCatching { messenger.sendMessage(conversationId, text) }
+                .fold(
+                    onSuccess = { onDone(null) },
+                    onFailure = { onDone(it.message ?: "Send failed") },
+                )
+        }
     }
 
     /** True when the system granted our NotificationListenerService special access. */

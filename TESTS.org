@@ -16,7 +16,7 @@ verification; automated testing may replace this later.
 
 * Reply
 1. [X] Reply from MOP in a 1:1 chat → delivered via WhatsApp/Telegram/Signal.
-2. [X] Reply to a chat whose notification is gone from the shade → error/silence acceptable, no crash.
+2. [ ] Force-close MOP, reopen, reply → no crash; dialog “Reply failed” offers “Open in app”/“Cancel”, draft preserved (regression: uncaught IOException crashed the process, fix 2026-12-23).
 3. [X] Sent-by-me messages land in the MOP thread.
 
 * Open in app

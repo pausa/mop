@@ -3,7 +3,7 @@
   - fixed 2026-12-23 but scrolling lags a bit behind the IME animation (pin fires per inset frame, scrollToItem jump)
 - [X] service notification (listening for messages) and chat notifications have the same category
 - [ ] chat preview shows earliest message, should show latest
-- [ ] signal notifications are not intercepted (maybe wronk app package?)
+- [ ] signal notifications are not intercepted (maybe wrong app package?)
 - [ ] telegram channels notifications are not intercepted
 - [ ] there seem to be some duplication when a notification goes from single to inbox-style. However it's hard to reproduce
 - [ ] the app crashes when trying to reply after force closing
@@ -19,3 +19,9 @@
   - button to open in the external application in the bottom part of the screen
 - [ ] whatsapp only, when replying a copy of the sent message is delivered as a notification
   - this happens also when replying on the android notification directly, a new notification appears with the messag just typed-in
+- [ ] persist replyActions cache, eviction on failure, chat deletion or a manual cleanup button
+- [ ] icons indicating the platform of the message (Whatsapp, telegram, etc.)
+- [ ] "open in external app" button with custom icon per platform
+- [ ] app icon
+- [ ] support all notifications that have a reply action
+  - maybe with a toggle in settings and blacklist
