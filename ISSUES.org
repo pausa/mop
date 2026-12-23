@@ -28,3 +28,5 @@
 - [ ] app icon
 - [ ] support all notifications that have a reply action
   - maybe with a toggle in settings and blacklist
+- [ ] telegram only, the reply quotes the last message
+  - not sure if fixable

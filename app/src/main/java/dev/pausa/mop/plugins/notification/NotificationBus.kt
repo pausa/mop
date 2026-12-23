@@ -95,14 +95,34 @@ object NotificationBus {
     private val seen = ConcurrentHashMap<String, MutableSet<StyleMsg>>()
     private val loggedUnsupported = ConcurrentHashMap.newKeySet<String>()
 
+    // WhatsApp (only) re-posts the conversation notification with the just-sent
+    // RemoteInput text appended (a "self-echo", even for native shade replies).
+    // Texts MOP itself sent recently → used to recognise+suppress those echoes.
+    private val sentByMe = ConcurrentHashMap<String, Long>()
+
+    /** Called when MOP itself sends a reply via RemoteInput. */
+    fun markSent(text: String) {
+        sentByMe[text] = System.currentTimeMillis()
+    }
+
+    private fun isOwnEcho(msg: StyleMsg, styleUser: String?): Boolean {
+        if (styleUser != null && msg.sender == styleUser) return true
+        val sentAt = sentByMe[msg.text] ?: return false
+        return System.currentTimeMillis() - sentAt <= ECHO_WINDOW_MS
+    }
+
+    private const val ECHO_WINDOW_MS = 120_000L
+
     fun replyAction(convKey: String): Notification.Action? = replyActions[convKey]
 
-    /** Listener-side extraction + dedup + action caching, invoked per posted notification. */
-    internal fun onPosted(sbn: StatusBarNotification) {
+    /** Listener-side extraction + dedup + action caching, invoked per posted notification.
+     *  Returns true when the notification carries only own-echo content and should
+     *  be cancelled from the shade (WhatsApp self-echo after RemoteInput replies). */
+    internal fun onPosted(sbn: StatusBarNotification): Boolean {
         val pkg = sbn.packageName
         if (pkg !in SUPPORTED_PACKAGES) {
             if (loggedUnsupported.add(pkg)) Log.d(TAG, "unsupported pkg=$pkg (not intercepted)")
-            return
+            return false
         }
         val n = sbn.notification
         val style = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(n)
@@ -121,7 +141,7 @@ object NotificationBus {
 
         if (all.isEmpty()) {
             Log.w(TAG, "no messages extracted pkg=$pkg conv=$convKey extras=${n.extras.keySet().joinToString()}")
-            return
+            return false
         }
         val fresh = seenFor(convKey).let { set ->
             set.retainAll(all.toSet())
@@ -129,9 +149,17 @@ object NotificationBus {
         }
         if (fresh.isEmpty()) {
             Log.d(TAG, "nothing fresh pkg=$pkg conv=$convKey")
-            return
+            return false
         }
-        emit(Routed(pkg, convKey, title, fresh))
+        // Drop self-echoes (sent-by-me) so they don't land as incoming duplicates.
+        val styleUser = style?.user?.name?.toString()
+        val real = fresh.filterNot { isOwnEcho(it, styleUser) }
+        if (real.isEmpty()) {
+            Log.d(TAG, "self-echo suppressed pkg=$pkg conv=$convKey (${fresh.size} msgs)")
+            return true
+        }
+        emit(Routed(pkg, convKey, title, real))
+        return false
     }
 
     /** Open the source chat for a conversation; layered fallbacks. Returns null on success,
@@ -214,7 +242,10 @@ class NotificationBusService : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        runCatching { NotificationBus.onPosted(sbn) }.onFailure { Log.w(TAG, "extraction failed", it) }
+        val cancelEchoOnly = runCatching { NotificationBus.onPosted(sbn) }
+            .onFailure { Log.w(TAG, "extraction failed", it) }
+            .getOrDefault(false)
+        if (cancelEchoOnly) runCatching { cancelNotification(sbn.key) }
     }
 
     private companion object {
@@ -262,6 +293,7 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
         val results = Bundle().apply { inputs.forEach { putCharSequence(it.resultKey, text) } }
         val fillIn = Intent()
         android.app.RemoteInput.addResultsToIntent(inputs, fillIn, results)
+        NotificationBus.markSent(text)
         action.actionIntent.send(context, 0, fillIn)
         return genId()
     }

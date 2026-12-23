@@ -18,6 +18,7 @@ verification; automated testing may replace this later.
 
 * Reply
 1. [X] Reply from MOP in a 1:1 chat → delivered via WhatsApp/Telegram/Signal.
+4. [ ] WhatsApp: reply via MOP → no self-echo copy of the sent message lands in the MOP thread, and the WhatsApp echo notification is removed from the shade (regression fix 2026-12-23; logcat tag "self-echo suppressed").
 2. [X] Force-close MOP, reopen, reply → no crash; dialog “Reply failed” offers “Open in app”/“Cancel”, draft preserved (regression: uncaught IOException crashed the process, fix 2026-12-23).
 3. [X] Sent-by-me messages land in the MOP thread.
 
