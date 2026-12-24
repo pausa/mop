@@ -1,5 +1,11 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-24 — Archived completed issues
+
+- Moved all `[X]` items from ISSUES.org to new ISSUES_ARCHIVE.org (compact: claim + commit +
+  one-line root-cause note) for history / regression troubleshooting.
+- ISSUES.org now holds only open items; AGENTS.md gained the "archive issues" procedure.
+
 * 2026-12-24 — WhatsApp replies broken: convKey-candidate lookup was dead code + echo guard ate real replies
 
 - Tester logcat pinned it: "reply send: no cached action" for an @lid WhatsApp chat, with NO

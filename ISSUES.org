@@ -1,133 +1,54 @@
 * bugs
-- [X] on long chat threads, when opening the ime, the last message stays covered, it should stay visible above the ime
-  - 2026-12-23 first fix (scroll pin) lagged behind the IME animation; 2026-12-24 superseded: chat list is now
-    `reverseLayout` (newest message anchored at the bottom edge natively) — the `LaunchedEffect(imeBottom)`/
-    `scrollToItem` pins are deleted. Covered by OneHandedUiE2E.
-- [X] service notification (listening for messages) and chat notifications have the same category
-- [X] chat preview shows earliest message, should show latest
-  - commit `a85539a`: Messenger.touchConversation guards preview by timestamp; list sorted by lastTimestamp desc.
-- [X] signal notifications are not intercepted (maybe wrong app package?)
-  - package WAS correct (`org.thoughtcrime.securesms`); real cause was NPE on `Action.remoteInputs == null`
-    (Signal's "mark as read" action) aborting extraction → commit `444ba06`. The cold-start pending queue
-    (collectInto/emit in NotificationBus) fixed a separate resurrection race. Diagnostic logs live on tag
-    "NotificationBridge"/"NotificationBus" (`unsupported pkg`, `nothing fresh`, `self-echo suppressed`,
-    `call dropped`, `extraction failed`).
 - [ ] telegram channels notifications are not intercepted
   - RESUME: channel posts render via custom RemoteViews or plain EXTRA_TITLE/TEXT; extract path in
     `NotificationBus.styleMessages` (MessagingStyle → EXTRA_TEXT_LINES InboxStyle → extrasText fallback).
-    Capture one such notification with logcat (print extras.keySet() — already logged when `no messages extracted`)
+    Capture one such notification with logcat (extras.keySet() logged when `no messages extracted`)
     to see which field carries text, then extend the fallback.
-- [ ] there seem to be some duplication when a notification goes from single to inbox-style. However it's hard to reproduce
-  - RESUME: dedup chain = NotificationBus.seen (per convKey, memory) → plugin lastTexts[convId] (per title-merged id)
-    → recordMessage takeLast(5) text+timestamp+direction. Single→Inbox transition changes convKey
-    (individual-post vs summary) AND title may stay the same → merges into same convId → re-scan considered "fresh"
-    under new convKey. Suspects: postTime drift breaking StyleMsg equality; lastTexts guard only checks the LAST text.
-- [X] whatsapp only, conversation names are wrong, they are not the message sender, but just "You"
-- [X] the app crashes when trying to reply after force closing
-  - commit `af14d83`: MessengerViewModel.send wraps send in runCatching → UI dialog "Reply failed" (copy to
-    clipboard, keep draft). Note: the NEW convKey-candidate send path (commit `29834c6`) throws IOException with
-    candidate failures — UI dialog path unchanged.
-- [X] replying to whatsapp messages is broken, other platforms work well
-  - 2026-12-24 confirmed working (logcat: replies deliver, echo posts suppressed). Root
-    causes fixed (1)–(3) below; (3) is the systematic one — log shows WhatsApp twin posts
-    32ms apart under the same convKey: "msgs=1 actions=3" then "msgs=1 actions=null"; the
-    old replace-or-evict policy nuked the cached action on every one of those null twins.
-  - 2026-12-24: three WhatsApp-shaped defects fixed in NotificationBus:
-    (1) the convKey-candidate send path (commit 29834c6) probed keysByConvId with the local id
-    but route() binds full ids — merged/re-keyed chats (WhatsApp posts under shortcutId AND
-    title keys; echo posts return early, never re-binding) fell back to the single direct key,
-    which WhatsApp evicts whenever a repost carries no reply action → "no reply action cached"/
-    dead replies. replyActions() now uses the full conv id (+ local part for cold caches).
-    (2) echo suppression dropped real contact replies whose TEXT equaled a recent own send
-    (e.g. contact answers "ok" after my "ok") and cancelled their notification; now only
-    style-user-named or unnamed messages can be echoes. (3) tester log pinned the systematic
-    cause: "reply send: no cached action" right after a process restart, no WhatsApp
-    notification active → an actionless repost under the same convKey (WhatsApp-only:
-    reactions/read-state) EVICTED the still-working cached PendingIntent. Policy now
-    replace-on-better; only failed sends evict. Log showed: 20:21:41 rescan (no WhatsApp
-    notif active) → 20:22:39 "no cached action conv=notification:5790387687624@lid".
-    If replies STILL fail: logcat tag "NotificationBridge" (send path logs now), then the
-    remaining suspect is the cached action's PendingIntent itself (stale after WhatsApp
-    update/reboot) → open the chat in WhatsApp and let it repost, which re-caches a fresh
-    action. Known phase-1 limit: after restart with the chat notification NOT in the shade,
-    replies are only possible after the next message ("Reply failed" dialog offers open-in-app).
-- [ ] if a message is received while its conversation is open, the conversatios is marked as unread in the main view
-  - RESUME: unread = incoming.timestamp > lastOpened[convId] (MessengerViewModel.unreadCounts). ChatScreen should
-    re-call markOpened (it already does on open) when messagesFor grows while resumed, or recordMessage should
-    consult which ChatScreen is active. Small UI-level fix.
-- [X] replyAction cache should be evicted and replaced on every new notification
-  - commit `29834c6` (assumed OK, not fully tested): replace-or-evict per posted notification (source apps cancel
-    old PendingIntents); sends iterate candidates across all convKeys merged under one convId (title-merge), newest
-    first, evicting each failed action. Old single-key lookup removed.
-  - follow-up backlog: persist the cache (next item) with eviction on failure/chat deletion/manual cleanup.
+- [ ] duplication when a notification goes from single to inbox-style (hard to reproduce)
+  - RESUME: dedup chain = NotificationBus.seen (per convKey, memory) → plugin lastTexts[convId]
+    (per title-merged id) → recordMessage takeLast(5) text+timestamp+direction. Single→Inbox
+    transition changes convKey (individual vs summary) but title may stay the same → merges into
+    same convId → re-scan "fresh" under new convKey. Suspects: postTime drift breaking StyleMsg
+    equality; lastTexts guard only checks the LAST text.
+- [ ] if a message is received while its conversation is open, the conversation is marked unread in the main view
+  - RESUME: unread = incoming.timestamp > lastOpened[convId] (MessengerViewModel.unreadCounts).
+    ChatScreen should re-call markOpened when messagesFor grows while resumed, or recordMessage
+    should consult which ChatScreen is active. Small UI-level fix.
+- [ ] whatsapp: if a notification is not dismissed, sent messages are duplicated in the "You" discussion
+  - in-thread echo fixed (commit `5f54c30`); REMAINING: stale-notification cascade — the old
+    notification (pre-reply, MessagingStyle last message sender==null → title merged as "You") keeps
+    re-priming the ghost "You" conversation. Ideas: tombstone legacy "You" convId on process start,
+    or key title-merge on the corrected per-sender title, or suppress a chat whose entire style
+    history has sender==null AND a same-sender chat exists.
 
 * improvements
-- [X] ensure that call notifications are ignored
-  - confirmed, calls are itercepted
-  - when a call is itercepted, it creates a broken discussion, following notifications are added to it, but opening it shows an empty screen. A full restart is needed to recover, after restart, if a new notification is received, a new chat with the same name is created
-  - I like that calls are intercepted as it makes a nice, central, place, but it should not make the discussion inusable and they should merge with the original thread
-  - confirmed this behavior with both Signal and Whatsapp, seems to be strucural
-- [X] calls fixed as "intercept but never create": commit `1b60e81` — `Routed.isCall` (category == CATEGORY_CALL);
-  plugin.route() drops calls with no existing same-title chat ("call dropped" log), otherwise routes "📞 …" marker
-  (markers NOT in dedup key → re-posts dedup). NOT verified for Telegram calls: Telegram may not set CATEGORY_CALL
-  → if still broken, extend detection (CATEGORY_PROGRESS with accept/decline actions? text patterns?). Old broken
-  call chats from before the fix can be deleted manually (feature below) — a new call won't resurrect them (tombstone).
-- [X] better way to test, maybe a script that posts a message to a chatbot
-  - e2e/ scripts; WhatsApp sender migrated to Meta Cloud API test number (commit `d47851c`).
 - [ ] gif browser for tenor.com. Fine to send as links at the end of the message
 - [ ] find a way to reduce notification clutter, maybe remove original notification when intercepted?
-  - probably good to do this with a settings switch on the bridge settings
-  - RESUME: machinery already exists — NotificationBusService.onNotificationPosted cancels notifications when
-    NotificationBus.onPosted returns true (currently only echo-only reposts). Add a SettingsScreen toggle persisted
-    in SecureStore, plumb into onPosted's return. Careful: cancelling removes the user's reply-actions visibility
-    and the shade copy; tombstones in Messenger are unrelated.
-- [X] make it easier to use with one hand (layout, no setting; 2026-12-24):
-  - conversations list: `ConversationsScreen` LazyColumn `reverseLayout = true` → newest at the bottom, bottom-anchored (ViewModel sort untouched);
-  - chat screen: message list `reverseLayout = true` too (newest next to the input bar) — deleted the `LaunchedEffect(imeBottom)`/`scrollToItem` pins, anchoring is native now;
-  - "open in app" moved from the top bar into the input row (small icon left of the text field);
-  - IME action Send on the text field (send without aiming at the button);
-  - main screen: source-app launching moved from the expandable FAB into an inline bottom app bar
-    (launcher icons + Settings; no expand step, nothing occluded); bar order via the persisted
-    `barSettingsLeft` app flag (default: Settings left, apps right), toggle in Settings;
-  - automated coverage: `OneHandedUiE2E` (orderings, input-row placement, IME send, bar-order flip).
-- [ ] more one-handed polish (collected 2026-12-24, backlog):
-  - swipe actions on conversation rows: left = open in source app, right = mark read / delete (swipes beat precise thumb taps);
+  - settings toggle; RESUME: NotificationBusService.onNotificationPosted already cancels when
+    onPosted returns true (echo-only reposts). Add SettingsScreen toggle in SecureStore, plumb into
+    onPosted. Careful: cancelling removes reply-actions visibility + shade copy.
+- [ ] more one-handed polish (backlog):
+  - swipe actions on conversation rows: left = open in source app, right = mark read / delete
+    (`ConversationRow.combinedClickable` → `AnchoredDraggable`);
   - long-press message actions (copy/delete/reply) via a bottom sheet, never centered dialogs;
-  - once the above feel normal, slim the top bars further (back-only or gesture-only);
-  - RESUME: `ChatScreen.InputBar` is the pattern for embedding secondary actions; `ConversationRow.combinedClickable` is where swipes slot in (swap for `AnchoredDraggable`); general rule = every interactive element below the top bar.
-- [ ] whatsapp only, when replying a copy of the sent message is delivered as a notification
-  - this happens also when replying on the android notification directly, a new notification appears with the messag just typed-in
-  - this was fixed and works well on the discussion, however, if the whatsapp notification is not dismissed, new notifications are delivered both in the right discussion and in the "You" discussion as duplicate
-  - REMAINING (commit `5f54c30` fixed the in-thread echo): stale-notification cascade — the old WhatsApp
-    notification (pre-reply, whose MessagingStyle last message was "You"/no sender → title merged as "You" chat in
-    the past) keeps re-priming the ghost "You" conversation. RESUME IDEAS: retire the legacy "You" convId on
-    process start (tombstone it), or key title-merge on the corrected per-sender title, or suppress a chat whose
-    entire style history has sender==null AND a same-sender chat exists.
-- [ ] persist replyActions cache, eviction on failure, chat deletion or a manual cleanup button
-  - note: deviation/potential rot — parcelled PendingIntents rot after source-app updates/reboots; memory-only was
-    a deliberate earlier decision (replyActions in system server + onListenerConnected re-capture covers reconnects);
-    persistence only wins for reply-after-dismissal. Eviction on send failure exists (commit `29834c6`).
+  - once above feel normal, slim the top bars further (back-only or gesture-only);
+  - rule = every interactive element below the top bar; `ChatScreen.InputBar` is the pattern.
 - [ ] icons indicating the platform of the message (Whatsapp, telegram, etc.)
-  - RESUME: per-message platform icon; source-app launcher glyphs already load via MessengerViewModel.appIcon(pkg)
-    (used by the FAB mini-buttons) — reuse for rows/bubbles.
+  - RESUME: reuse MessengerViewModel.appIcon(pkg) (already used for launcher glyphs).
+- [ ] conversations should be persisted platform, if feasible (added 2026-12-24)
+  - worse: `NotificationBusPlugin.route()` merges by TITLE only, so WhatsApp "Alice" and Telegram
+    "Alice" collapse into ONE conversation whose platform follows whichever row arrived first.
+  - RESUME plan: merge key (title, sourcePackage) instead of bare title; render platform from
+    sourcePackage; ChatStore snapshot-version bump for existing chats.json rows.
 - [ ] "open in external app" button with custom icon per platform
-  - same icon plumbing as above; action = NotificationBus.openInApp(context, convKey, sourcePackage).
+  - same icon plumbing; action = NotificationBus.openInApp(context, convKey, sourcePackage).
 - [ ] app icon
 - [ ] support all notifications that have a reply action
-  - maybe with a toggle in settings and blacklist
-  - RESUME: NotificationBus.SUPPORTED_PACKAGES gate in onPosted; replace with (toggle && !blacklist) check +
-    SettingsScreen UI. Reply machinery (RemoteInput fill + candidates) is app-agnostic already.
-- [ ] telegram only, the reply quotes the last message
-  - not sure if fixable
+  - maybe toggle in settings + blacklist; RESUME: replace NotificationBus.SUPPORTED_PACKAGES gate
+    with (toggle && !blacklist) + SettingsScreen UI. Reply machinery is app-agnostic already.
+- [ ] telegram only, the reply quotes the last message (not sure if fixable)
 - [ ] links in messages should be tappable and open in the appropriate app
-  - RESUME: Compose `Linkify`/`ClickableText`/AnnotatedString in ChatScreen bubble; keep plain-text storage.
+  - Compose `Linkify`/`ClickableText`/AnnotatedString in ChatScreen bubble; keep plain-text storage.
 - [ ] long tapping on a message should copy its contents
-  - RESUME: ChatScreen bubble combinedClickable + LongPress menu → LocalClipboardManager (pattern already used by
-    the reply-failure dialog).
-- [X] it should be possible to delete conversations
-  - commit `8ff1528`: long-press row → Delete → confirm; Messenger.deleteConversation tombstones (persisted
-    ChatSnapshot.deleted map convId→deletedAt), ghosts (older messages) ignored in recordMessage, resurrection on
-    genuinely newer message. Merge filter in rebuildConversations squashes stale listings.
-- [X] it should be possible to launch the external apps from the main screen
-  - commit `be662d5`: expandable FAB (＋ → mini-FABs per installed supported app + Settings), icons via
-    MessengerViewModel.appIcon, launch via getLaunchIntentForPackage; package-visibility <queries> already present.
+  - ChatScreen bubble combinedClickable + LongPress menu → LocalClipboardManager
+    (pattern of the reply-failure dialog).

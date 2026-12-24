@@ -1,0 +1,53 @@
+# -*- org -*-
+#+TITLE: Archived issues
+#+DATE: <2026-12-24>
+
+Completed items moved out of [[file:ISSUES.org][ISSUES.org]]. Kept compact: claim + commit + one-line
+root-cause note, for history and regression troubleshooting. Search here when a "fixed"
+behavior rebreaks.
+
+* archived bugs
+- [X] long chat threads: IME covered the last message → list made `reverseLayout` (anchoring native),
+  scroll pins deleted. Covered by OneHandedUiE2E.
+- [X] service notification and chat notifications shared the same category.
+- [X] chat preview showed earliest message — commit `a85539a` (guard by timestamp, sort desc).
+- [X] Signal notifications not intercepted — pkg was right; real cause was NPE on
+  `Action.remoteInputs == null` aborting extraction → commit `444ba06`. Cold-start pending queue
+  (NotificationBus collectInto/emit) fixed a separate resurrection race. Diag logs: tag
+  "NotificationBridge"/"NotificationBus" (`unsupported pkg`, `nothing fresh`, `self-echo suppressed`,
+  `call dropped`, `extraction failed`).
+- [X] app crashed when replying after force close — commit `af14d83` (send wrapped in runCatching →
+  "Reply failed" dialog with copy-to-clipboard; candidate-send path throws IOException, same dialog).
+- [X] WhatsApp replies broken — three fixes in NotificationBus (2026-12-24):
+  (1) `replyActions()` probes full conv ids (+ local part for cold caches), not local ids
+  (merged/re-keyed chats fell back to single direct key that WhatsApp evicts);
+  (2) echo suppression dropped real contact replies whose text equaled a recent own send; only
+  style-user-named or unnamed messages can be echoes;
+  (3) actionless reposts (reactions/read-state, WhatsApp-only) evicted the still-working cached
+  PendingIntent → policy now replace-on-better, only failed sends evict.
+  If replies still fail: logcat "NotificationBridge"; suspect stale PendingIntent (post
+  app-update/reboot) → open the chat in WhatsApp, let it repost. Phase-1 limit: after restart with
+  notification NOT in shade, replies only after next message.
+- [X] replyAction cache evicted per posted notification — commit `29834c6`: replace-or-evict, sends
+  iterate candidates across all convKeys merged under one convId, newest first. Superseded by the
+  (3) fix above.
+
+* archived improvements
+- [X] call notifications — intercept but never create: commit `1b60e81`, `Routed.isCall`
+  (CATEGORY_CALL); no same-title chat → "call dropped"; otherwise "📞 …" marker (markers not in
+  dedup key). NOT verified for Telegram (may not set CATEGORY_CALL).
+- [X] better testing — e2e/ scripts; WhatsApp sender migrated to Meta Cloud API test number
+  (commit `d47851c`).
+- [X] one-handed layout (2026-12-24): both lists `reverseLayout`; "open in app" into input row;
+  IME action Send; expandable FAB → inline bottom app bar (`barSettingsLeft` toggle, Settings left
+  by default). Coverage: OneHandedUiE2E.
+- [X] delete conversations — commit `8ff1528`: long-press → Delete → confirm; tombstones in
+  ChatSnapshot.deleted, ghosts ignored, genuinely newer message resurrects.
+- [X] launch external apps from main screen — commit `be662d5`: e2e FAB replaced by bottom app bar
+  launcher (appIcon + getLaunchIntentForPackage; `<queries>` present).
+- [X] in-thread WhatsApp echo of sent messages — commit `5f54c30` (remaining stale-notification
+  cascade stays open in ISSUES.org).
+- [X] persist replyActions cache — obsolesced: send-failure eviction exists (commit `29834c6`);
+  PendingIntents cannot survive process restart (system-server handles), so persistence only wins
+  for reply-after-dismissal; phase-2 plugin (TDLib / signal-cli / Baileys) is the real cure.
+  Housekeeping: demote per-notification "post pkg=..." INFO log to debug once confidence settles.
