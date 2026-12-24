@@ -6,8 +6,7 @@
 - [X] signal notifications are not intercepted (maybe wrong app package?)
 - [ ] telegram channels notifications are not intercepted
 - [ ] there seem to be some duplication when a notification goes from single to inbox-style. However it's hard to reproduce
-- [ ] whatsapp only, conversation names are wrong, they are not the message sender, but just "You"
-  - to confirm, might be related to an improvement instead
+- [X] whatsapp only, conversation names are wrong, they are not the message sender, but just "You"
 - [X] the app crashes when trying to reply after force closing
 - [ ] if a message is received while its conversation is open, the conversatios is marked as unread in the main view
 - [ ] replyAction cache should be evicted and replaced on every new notification
@@ -28,6 +27,7 @@
   - button to open in the external application in the bottom part of the screen
 - [ ] whatsapp only, when replying a copy of the sent message is delivered as a notification
   - this happens also when replying on the android notification directly, a new notification appears with the messag just typed-in
+  - this was fixed and works well on the discussion, however, if the whatsapp notification is not dismissed, new notifications are delivered both in the right discussion and in the "You" discussion as duplicate
 - [ ] persist replyActions cache, eviction on failure, chat deletion or a manual cleanup button
 - [ ] icons indicating the platform of the message (Whatsapp, telegram, etc.)
 - [ ] "open in external app" button with custom icon per platform
