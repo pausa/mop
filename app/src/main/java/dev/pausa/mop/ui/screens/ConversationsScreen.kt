@@ -78,7 +78,9 @@ fun ConversationsScreen(
                 }
             }
         } else {
-            LazyColumn(Modifier.fillMaxSize().padding(padding)) {
+            // One-handed: most recent conversation at the bottom (thumb zone);
+            // reverseLayout also keeps the list anchored to the newest row on updates.
+            LazyColumn(Modifier.fillMaxSize().padding(padding), reverseLayout = true) {
                 items(conversations, key = { it.id }) { conv ->
                     var menuOpen by remember(conv.id) { mutableStateOf(false) }
                     var deleteAsked by remember(conv.id) { mutableStateOf(false) }

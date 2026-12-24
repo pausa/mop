@@ -1,9 +1,8 @@
 * bugs
-- [ ] on long chat threads, when opening the ime, the last message stays covered, it should stay visible above the ime
-  - fixed 2026-12-23 but scrolling lags a bit behind the IME animation (pin fires per inset frame, scrollToItem jump)
-  - RESUME: `ChatScreen.kt` LaunchedEffect(imeBottom) → scrollToItem(messages.lastIndex); contact lag by using
-    `animateScrollToItem` on IME-open transition only, or `Modifier.imeNestedScroll()`. Root fix (edge-to-edge
-    + imePadding) already in commit `be7690b`.
+- [X] on long chat threads, when opening the ime, the last message stays covered, it should stay visible above the ime
+  - 2026-12-23 first fix (scroll pin) lagged behind the IME animation; 2026-12-24 superseded: chat list is now
+    `reverseLayout` (newest message anchored at the bottom edge natively) — the `LaunchedEffect(imeBottom)`/
+    `scrollToItem` pins are deleted. Covered by OneHandedUiE2E.
 - [X] service notification (listening for messages) and chat notifications have the same category
 - [X] chat preview shows earliest message, should show latest
   - commit `a85539a`: Messenger.touchConversation guards preview by timestamp; list sorted by lastTimestamp desc.
@@ -58,12 +57,18 @@
     NotificationBus.onPosted returns true (currently only echo-only reposts). Add a SettingsScreen toggle persisted
     in SecureStore, plumb into onPosted's return. Careful: cancelling removes the user's reply-actions visibility
     and the shade copy; tombstones in Messenger are unrelated.
-- [ ] make it easier to use with one hand, for example:
-  - setting to order chats with most recent at the bottom
-  - button to open in the external application in the bottom part of the screen
-  - RESUME: ordering = Messenger.touchConversation sorts by lastTimestamp DESC; make it a SecureStore setting +
-    ViewModel plumbing; the expandable FAB (commit `be662d5`) already launches source apps — one-hand variant is a
-    layout change in ConversationsScreen.
+- [X] make it easier to use with one hand (layout, no setting; 2026-12-24):
+  - conversations list: `ConversationsScreen` LazyColumn `reverseLayout = true` → newest at the bottom, bottom-anchored (ViewModel sort untouched);
+  - chat screen: message list `reverseLayout = true` too (newest next to the input bar) — deleted the `LaunchedEffect(imeBottom)`/`scrollToItem` pins, anchoring is native now;
+  - "open in app" moved from the top bar into the input row (small icon left of the text field);
+  - IME action Send on the text field (send without aiming at the button);
+  - automated coverage: `OneHandedUiE2E` (orderings, input-row placement, IME send).
+- [ ] more one-handed polish (collected 2026-12-24, backlog):
+  - swipe actions on conversation rows: left = open in source app, right = mark read / delete (swipes beat precise thumb taps);
+  - long-press message actions (copy/delete/reply) via a bottom sheet, never centered dialogs;
+  - main FAB: fan the mini buttons out in an arc *upward around* the FAB so all options hug the thumb;
+  - once the above feel normal, slim the top bars further (back-only or gesture-only);
+  - RESUME: `ChatScreen.InputBar` is the pattern for embedding secondary actions; `ConversationRow.combinedClickable` is where swipes slot in (swap for `AnchoredDraggable`); general rule = every interactive element below the top bar.
 - [ ] whatsapp only, when replying a copy of the sent message is delivered as a notification
   - this happens also when replying on the android notification directly, a new notification appears with the messag just typed-in
   - this was fixed and works well on the discussion, however, if the whatsapp notification is not dismissed, new notifications are delivered both in the right discussion and in the "You" discussion as duplicate

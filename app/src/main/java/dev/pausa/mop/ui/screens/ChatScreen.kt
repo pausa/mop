@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -14,8 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -40,8 +40,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.pausa.mop.core.Conversation
@@ -69,36 +69,17 @@ fun ChatScreen(
     val conversations by viewModel.conversations.collectAsStateWithLifecycle()
     // Bridged conversations can always be opened in the app they came from.
     val inSourceApp = conversations.firstOrNull { it.id == conversationId }?.let { conv: Conversation -> conv.sourcePackage } != null
-    val listState = rememberLazyListState()
     val clipboard = LocalClipboardManager.current
     var draft by remember { mutableStateOf("") }
     var sendFailure by remember { mutableStateOf<String?>(null) }
 
     // Mark as read on entry.
     LaunchedEffect(conversationId) { viewModel.markOpened(conversationId) }
-    // Auto-scroll to the newest message on open and on new arrivals.
-    LaunchedEffect(messages.size) {
-        if (messages.isNotEmpty()) listState.scrollToItem(messages.size - 1)
-    }
-
-    // Keep the last message above the IME: the LazyColumn's anchor would
-    // otherwise let it fall below the fold when the viewport shrinks.
-    val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
-    LaunchedEffect(imeBottom) {
-        if (imeBottom > 0 && messages.isNotEmpty()) listState.scrollToItem(messages.lastIndex)
-    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(title) },
-                actions = {
-                    if (inSourceApp) {
-                        IconButton(onClick = { viewModel.openSourceApp(conversationId) }) {
-                            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open in app")
-                        }
-                    }
-                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -108,12 +89,14 @@ fun ChatScreen(
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
+            // Newest message pinned at the bottom edge (next to the input bar): new
+            // arrivals and IME resize keep it visible with no scroll hacks.
             LazyColumn(
                 Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp),
-                state = listState,
+                reverseLayout = true,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                items(messages, key = { it.id }) { msg ->
+                items(messages.asReversed(), key = { it.id }) { msg ->
                     val outgoing = msg.direction == MessageDirection.OUTGOING
                     Box(
                         Modifier.fillMaxWidth(),
@@ -125,7 +108,9 @@ fun ChatScreen(
             }
             InputBar(
                 draft = draft,
+                inSourceApp = inSourceApp,
                 onDraftChange = { draft = it },
+                onOpenInApp = { viewModel.openSourceApp(conversationId) },
                 onSend = {
                     val text = draft
                     if (text.isNotBlank()) {
@@ -190,7 +175,13 @@ private fun MessageBubble(msg: Message) {
 }
 
 @Composable
-private fun InputBar(draft: String, onDraftChange: (String) -> Unit, onSend: () -> Unit) {
+private fun InputBar(
+    draft: String,
+    inSourceApp: Boolean,
+    onDraftChange: (String) -> Unit,
+    onSend: () -> Unit,
+    onOpenInApp: () -> Unit,
+) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -198,11 +189,19 @@ private fun InputBar(draft: String, onDraftChange: (String) -> Unit, onSend: () 
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        // Secondary actions embedded next to the input (thumb zone, one-handed).
+        if (inSourceApp) {
+            IconButton(onClick = onOpenInApp) {
+                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open in app")
+            }
+        }
         TextField(
             value = draft,
             onValueChange = onDraftChange,
             modifier = Modifier.weight(1f),
             placeholder = { Text("Message") },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+            keyboardActions = KeyboardActions(onSend = { onSend() }),
         )
         IconButton(onClick = onSend, enabled = draft.isNotBlank()) {
             Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send")

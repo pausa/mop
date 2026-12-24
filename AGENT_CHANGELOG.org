@@ -1,5 +1,22 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-24 — One-handed layout (ISSUES "make it easier to use with one hand")
+
+- Conversations list: =reverseLayout = true= → most recent conversation at the *bottom*
+  (thumb zone), list bottom-anchored, new conversations don't scroll it. ViewModel sort
+  untouched; no setting (deliberate: newest-at-bottom is THE layout).
+- Chat screen: message list also =reverseLayout = true= — newest bubble pinned at the
+  bottom edge next to the input bar. Deleted the =LaunchedEffect(imeBottom)/scrollToItem=
+  IME pins (TESTS "Known-broken 1"); anchoring is native, no animation lag.
+- "Open in app" moved from the chat top bar into the input row (icon left of the text
+  field, only when a source app exists); top bar is now title + back only.
+- Text field: =ImeAction.Send= + =KeyboardActions(onSend)= → reply can be sent from the
+  keyboard without aiming at the send button (multiline input traded away, standard for
+  chat apps).
+- New =OneHandedUiE2E= (3 tests): list ordering, chat ordering + input-row placement of
+  open-in-app, IME-send delivery. TESTS.org: new "One-handed layout" section + coverage
+  table row; ISSUES.org: item closed, polished backlog ideas collected in a new entry.
+- Verified: compileDebugKotlin → testDebugUnitTest (26 tests, all green) → assembleDebug.
 * 2026-12-24 — AGENTS.md: tests are now mandatory per change
 
 - Workflow amendment: every new feature/bugfix must include a new/updated test in the
