@@ -84,6 +84,18 @@ fun SettingsScreen(viewModel: MessengerViewModel, onBack: () -> Unit) {
                     )
                     HorizontalDivider()
                 }
+                item {
+                    val hideSource by viewModel.hideSourceNotifications.collectAsStateWithLifecycle()
+                    ListItem(
+                        headlineContent = { Text("Hide captured notifications") },
+                        supportingContent = { Text("Reduce clutter: remove the source app's notification once it is captured. Replies still work; the shade copy is gone until the app reposts.") },
+                        trailingContent = {
+                            Switch(checked = hideSource, onCheckedChange = { viewModel.setHideSourceNotifications(it) })
+                        },
+                        modifier = Modifier.clickable { viewModel.setHideSourceNotifications(!hideSource) },
+                    )
+                    HorizontalDivider()
+                }
             }
             item {
                 Text(

@@ -1,5 +1,12 @@
 package dev.pausa.mop.ui.screens
 
+import android.content.Intent
+import android.net.Uri
+import android.text.SpannableString
+import android.text.style.URLSpan
+import android.text.util.Linkify
+import android.widget.Toast
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,9 +46,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.pausa.mop.core.Conversation
@@ -73,8 +86,9 @@ fun ChatScreen(
     var draft by remember { mutableStateOf("") }
     var sendFailure by remember { mutableStateOf<String?>(null) }
 
-    // Mark as read on entry.
-    LaunchedEffect(conversationId) { viewModel.markOpened(conversationId) }
+    // Mark as read on entry AND whenever a message lands while the chat is open;
+    // otherwise the new arrival would count as unread (timestamp > lastOpened).
+    LaunchedEffect(conversationId, messages.size) { viewModel.markOpened(conversationId) }
 
     Scaffold(
         topBar = {
@@ -147,20 +161,59 @@ fun ChatScreen(
     }
 }
 
+private const val URL_TAG = "URL"
+
+/** Text with its URLs marked: underlined and annotated ("URL" → target) for tap-to-open. */
+internal fun linkified(text: String): AnnotatedString = buildAnnotatedString {
+    append(text)
+    val spanned = SpannableString(text).apply { Linkify.addLinks(this, Linkify.WEB_URLS) }
+    spanned.getSpans(0, text.length, URLSpan::class.java).forEach { span ->
+        val from = spanned.getSpanStart(span)
+        val to = spanned.getSpanEnd(span)
+        addStyle(SpanStyle(textDecoration = TextDecoration.Underline), from, to)
+        addStringAnnotation(URL_TAG, span.url, from, to)
+    }
+}
+
 @Composable
 private fun MessageBubble(msg: Message) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
     val outgoing = msg.direction == MessageDirection.OUTGOING
     val colors = MaterialTheme.colorScheme
+    val text = remember(msg.text) { linkified(msg.text) }
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     Surface(
         shape = bubbleShape(msg.direction),
         color = if (outgoing) colors.primary else colors.surfaceVariant,
         modifier = Modifier
             .padding(horizontal = 12.dp)
-            .widthIn(max = 320.dp),
+            .widthIn(max = 320.dp)
+            .pointerInput(msg.id) {
+                detectTapGestures(
+                    // Long-press copies the message (feedback via toast).
+                    onLongPress = {
+                        clipboard.setText(AnnotatedString(msg.text))
+                        Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+                    },
+                    // Tap on a link opens it (browser handles web URLs, apps their schemes).
+                    onTap = { pos ->
+                        val offset = layout?.getOffsetForPosition(pos) ?: return@detectTapGestures
+                        text.getStringAnnotations(URL_TAG, offset, offset).firstOrNull()?.item?.let { url ->
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                )
+                            }
+                        }
+                    },
+                )
+            },
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
             Text(
-                msg.text,
+                text,
+                onTextLayout = { layout = it },
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (outgoing) colors.onPrimary else colors.onSurfaceVariant,
             )

@@ -10,7 +10,7 @@
     transition changes convKey (individual vs summary) but title may stay the same → merges into
     same convId → re-scan "fresh" under new convKey. Suspects: postTime drift breaking StyleMsg
     equality; lastTexts guard only checks the LAST text.
-- [ ] if a message is received while its conversation is open, the conversation is marked unread in the main view
+- [X] if a message is received while its conversation is open, the conversation is marked unread in the main view
   - RESUME: unread = incoming.timestamp > lastOpened[convId] (MessengerViewModel.unreadCounts).
     ChatScreen should re-call markOpened when messagesFor grows while resumed, or recordMessage
     should consult which ChatScreen is active. Small UI-level fix.
@@ -23,7 +23,7 @@
 
 * improvements
 - [ ] gif browser for tenor.com. Fine to send as links at the end of the message
-- [ ] find a way to reduce notification clutter, maybe remove original notification when intercepted?
+- [X] find a way to reduce notification clutter, maybe remove original notification when intercepted?
   - settings toggle; RESUME: NotificationBusService.onNotificationPosted already cancels when
     onPosted returns true (echo-only reposts). Add SettingsScreen toggle in SecureStore, plumb into
     onPosted. Careful: cancelling removes reply-actions visibility + shade copy.
@@ -47,8 +47,9 @@
   - maybe toggle in settings + blacklist; RESUME: replace NotificationBus.SUPPORTED_PACKAGES gate
     with (toggle && !blacklist) + SettingsScreen UI. Reply machinery is app-agnostic already.
 - [ ] telegram only, the reply quotes the last message (not sure if fixable)
-- [ ] links in messages should be tappable and open in the appropriate app
-  - Compose `Linkify`/`ClickableText`/AnnotatedString in ChatScreen bubble; keep plain-text storage.
-- [ ] long tapping on a message should copy its contents
+- [X] links in messages should be tappable and open in the appropriate app
+  - fix 2026-12-24: `linkified()` (Linkify WEB_URLS → URLSpan) annotates bubble text; bubble
+    tap → ACTION_VIEW on the annotation target. ChatBubbleUiE2E (render+annotation; tap device-manual).
+- [X] long tapping on a message should copy its contents
   - ChatScreen bubble combinedClickable + LongPress menu → LocalClipboardManager
     (pattern of the reply-failure dialog).

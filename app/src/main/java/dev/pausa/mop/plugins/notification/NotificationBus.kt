@@ -57,6 +57,12 @@ object NotificationBus {
 
     internal val routed = MutableSharedFlow<Routed>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
+    /** "Reduce clutter" setting: cancel the source app's notification once MOP captured
+     *  it (routed or deduped). Persisted via SecureStore, set from Settings; calls and
+     *  un-extractable notifications are never cancelled. doc: PendingIntents are still
+     *  cached before the cancel, so replies keep working after a capture. */
+    @Volatile internal var cancelWhenCaptured = false
+
     // Cold-start race: the listener (re)captures notifications before a plugin has
     // attach()ed a collector, and SharedFlow(replay=0) holds nothing for late
     // subscribers. Queue emissions until attach, then drain inline.
@@ -167,7 +173,6 @@ object NotificationBus {
         }
         val n = sbn.notification
         val style = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(n)
-
         val title = style?.conversationTitle?.toString()
             ?: n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
         val all = styleMessages(style, sbn)
@@ -192,11 +197,11 @@ object NotificationBus {
             set.retainAll(all.toSet())
             all.filter { set.add(it) }
         }
+        val isCall = sbn.notification.category == Notification.CATEGORY_CALL
         if (fresh.isEmpty()) {
             Log.d(TAG, "nothing fresh pkg=$pkg conv=$convKey")
-            return false
+            return cancelWhenCaptured && !isCall
         }
-        val isCall = sbn.notification.category == Notification.CATEGORY_CALL
         // Drop self-echoes (sent-by-me) so they don't land as incoming duplicates.
         val styleUser = style?.user?.name?.toString()
         Log.i(TAG, "post pkg=$pkg conv=$convKey title='$title' msgs=${all.size} actions=${n.actions?.size} call=$isCall")
@@ -206,7 +211,7 @@ object NotificationBus {
             return true
         }
         emit(Routed(pkg, convKey, title, real, isCall))
-        return false
+        return cancelWhenCaptured && !isCall
     }
 
     /** Open the source chat for a conversation; layered fallbacks. Returns null on success,

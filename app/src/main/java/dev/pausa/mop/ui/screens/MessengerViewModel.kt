@@ -75,6 +75,18 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             messenger.messagesFlow.collect { _messagesByConv.value = it }
         }
+        // The listener service reads the "reduce clutter" flag live from the bus object.
+        NotificationBus.cancelWhenCaptured = secureStore.appFlag("hideSourceNotifications", false)
+    }
+
+    /** Reduce clutter: hide the source app's notification once MOP captured it. */
+    private val _hideSourceNotifications = MutableStateFlow(secureStore.appFlag("hideSourceNotifications", false))
+    val hideSourceNotifications: StateFlow<Boolean> = _hideSourceNotifications.asStateFlow()
+
+    fun setHideSourceNotifications(on: Boolean) {
+        secureStore.setAppFlag("hideSourceNotifications", on)
+        NotificationBus.cancelWhenCaptured = on
+        _hideSourceNotifications.value = on
     }
 
     private fun refreshEnabled() {

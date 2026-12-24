@@ -1,5 +1,17 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-24 — Open-chat unread fix, bubble copy/links, hide-captured toggle
+
+- Read-state: message landing in an OPEN chat no longer counts unread — ChatScreen marks opened on
+  every `messages.size` change (`LaunchedEffect(conversationId, messages.size)`). New `ReadStateUiE2E`.
+- Chat bubbles: long-press copies the text (clipboard + toast); URLs linkified (`Linkify` → Web
+  URLSpans → annotated, underlined) and tap opens via `ACTION_VIEW`. New `ChatBubbleUiE2E`.
+- "Reduce clutter" toggle in Settings ("Hide captured notifications", SecureStore app flag):
+  `NotificationBus.cancelWhenCaptured` makes the listener cancel captured notifications (never calls,
+  never un-extractable, never echo-only). New `ClutterToggleE2E`; visible shade cancel device-manual (TESTS.org).
+- TESTS.org: new Chat bubble / Read-state sections, Notifications 4, coverage table updated;
+  ISSUES.org items marked done.
+
 * 2026-12-24 — Archived completed issues
 
 - Moved all `[X]` items from ISSUES.org to new ISSUES_ARCHIVE.org (compact: claim + commit +
