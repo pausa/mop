@@ -62,11 +62,13 @@
   - chat screen: message list `reverseLayout = true` too (newest next to the input bar) — deleted the `LaunchedEffect(imeBottom)`/`scrollToItem` pins, anchoring is native now;
   - "open in app" moved from the top bar into the input row (small icon left of the text field);
   - IME action Send on the text field (send without aiming at the button);
-  - automated coverage: `OneHandedUiE2E` (orderings, input-row placement, IME send).
+  - main screen: source-app launching moved from the expandable FAB into an inline bottom app bar
+    (launcher icons + Settings; no expand step, nothing occluded); bar order via the persisted
+    `barSettingsLeft` app flag (default: Settings left, apps right), toggle in Settings;
+  - automated coverage: `OneHandedUiE2E` (orderings, input-row placement, IME send, bar-order flip).
 - [ ] more one-handed polish (collected 2026-12-24, backlog):
   - swipe actions on conversation rows: left = open in source app, right = mark read / delete (swipes beat precise thumb taps);
   - long-press message actions (copy/delete/reply) via a bottom sheet, never centered dialogs;
-  - main FAB: fan the mini buttons out in an arc *upward around* the FAB so all options hug the thumb;
   - once the above feel normal, slim the top bars further (back-only or gesture-only);
   - RESUME: `ChatScreen.InputBar` is the pattern for embedding secondary actions; `ConversationRow.combinedClickable` is where swipes slot in (swap for `AnchoredDraggable`); general rule = every interactive element below the top bar.
 - [ ] whatsapp only, when replying a copy of the sent message is delivered as a notification

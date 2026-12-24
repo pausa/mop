@@ -123,6 +123,15 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Main-screen bar order: true = Settings entry at the bottom-left, source apps at the right. */
+    private val _barSettingsLeft = MutableStateFlow(secureStore.appFlag("barSettingsLeft", true))
+    val barSettingsLeft: StateFlow<Boolean> = _barSettingsLeft.asStateFlow()
+
+    fun setBarSettingsLeft(left: Boolean) {
+        secureStore.setAppFlag("barSettingsLeft", left)
+        _barSettingsLeft.value = left
+    }
+
     /** Installed source apps (WhatsApp/Telegram/Signal/...) for launching new chats
      *  from the main screen. Empty when none are visible via package-visibility. */
     val sourceApps: List<SourceApp> by lazy {

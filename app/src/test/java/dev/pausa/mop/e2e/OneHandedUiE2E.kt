@@ -4,6 +4,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
@@ -69,6 +70,23 @@ class OneHandedUiE2E : MopE2E() {
         val openInApp =
             ui.onNodeWithContentDescription("Open in app").fetchSemanticsNode().positionInRoot.y
         assertTrue("open-in-app must be in the bottom input row", openInApp > yOf("new message"))
+    }
+
+    // Bottom bar order setting: default Settings-left; flipping the Settings row moves it
+    @Test
+    fun `bottom bar order flips with the bar-order setting`() {
+        fun settingsX() =
+            ui.onNodeWithContentDescription("Settings").fetchSemanticsNode().positionInRoot.x
+        val width = ui.onRoot().fetchSemanticsNode().size.width
+        waitUntilText("MasterOfPuppets")
+        assertTrue("default: Settings at the left", settingsX() < width / 2f)
+
+        ui.onNodeWithContentDescription("Settings").performClick() // open settings
+        waitUntilText("Settings entry at bottom-left")
+        ui.onNodeWithText("Settings entry at bottom-left").performClick() // toggle via row
+        ui.onNodeWithContentDescription("Back").performClick()
+        waitUntilText("MasterOfPuppets")
+        assertTrue("after toggle: Settings at the right", settingsX() > width / 2f)
     }
 
     // ImeAction.Send on the text field delivers the reply without aiming at the button

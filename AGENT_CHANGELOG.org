@@ -1,5 +1,32 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-24 — Bottom app bar order: Settings-left default + persisted toggle
+
+- Default bar layout flipped: =Settings= entry now bottom-LEFT, source-app icons at the
+  right (=barSettingsLeft= default true).
+- New persisted app-flag namespace on =SecureStore= (=setAppFlag/appFlag=, key prefix
+  =app.=, same encrypted prefs file; reuse for future UI preferences).
+- =MessengerViewModel.barSettingsLeft= StateFlow + =setBarSettingsLeft= (write-through to
+  SecureStore); =ConversationsScreen= renders the two bar orders from it.
+- Settings screen: "Settings entry at bottom-left" row (switch; row itself also clickable).
+- E2E: new =OneHandedUiE2E= test asserts Settings x-position on the main screen is
+  left by default, flips right after toggling the row in Settings and pressing back
+  (4 tests in the class now). TESTS.org items 4–5 added (persistence across restart is
+  device-manual).
+- Verified: compileDebugKotlin → testDebugUnitTest full clean rerun (27 tests green) →
+  assembleDebug.
+* 2026-12-24 — Main screen: FAB replaced by an inline bottom app bar
+
+- Regression from the one-handed pass: in the reversed list the newest conversation row sits
+  at the bottom, exactly where the floating action button floated → time/badge occluded.
+- Fix (chosen option): bottom bar instead of content-padding workaround — =BottomAppBar= with
+  one icon per installed source app (=SourceAppButton=: launcher icon, generic fallback,
+  contentDescription "Open <app>") + =Settings= at the right thumb corner. No expand step
+  (2 taps → 1), nothing occluded (Scaffold padding clears the bar).
+- Deleted =MainFab=/=MiniFab= (+"Open menu"/"Close menu"); UiE2E FAB test replaced with
+  source-app-bar Settings navigation (source-app buttons are device-manual: no target apps
+  installed under Robolectric). TESTS.org section renamed; ISSUES.org FAB fan-out idea dropped.
+- Verified: compileDebugKotlin → testDebugUnitTest (26 tests green) → assembleDebug.
 * 2026-12-24 — One-handed layout (ISSUES "make it easier to use with one hand")
 
 - Conversations list: =reverseLayout = true= → most recent conversation at the *bottom*

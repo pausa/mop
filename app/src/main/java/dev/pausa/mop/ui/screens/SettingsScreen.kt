@@ -1,5 +1,6 @@
 package dev.pausa.mop.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -46,6 +47,18 @@ fun SettingsScreen(viewModel: MessengerViewModel, onBack: () -> Unit) {
         },
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
+            item {
+                val barLeft by viewModel.barSettingsLeft.collectAsStateWithLifecycle()
+                ListItem(
+                    headlineContent = { Text("Settings entry at bottom-left") },
+                    supportingContent = { Text("Order of the main-screen bottom bar; source apps take the other side") },
+                    trailingContent = {
+                        Switch(checked = barLeft, onCheckedChange = { viewModel.setBarSettingsLeft(it) })
+                    },
+                    modifier = Modifier.clickable { viewModel.setBarSettingsLeft(!barLeft) },
+                )
+                HorizontalDivider()
+            }
             if (plugins.any { it.id == NotificationBusPlugin.ID }) {
                 item {
                     val context = LocalContext.current

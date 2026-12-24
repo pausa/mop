@@ -54,5 +54,13 @@ open class SecureStore(
     fun isEnabled(pluginId: PlatformId): Boolean =
         prefs.getBoolean("$pluginId.enabled", false)
 
+    /** Generic app-level (non-credential) boolean flags, e.g. UI preference toggles. */
+    fun setAppFlag(key: String, value: Boolean) {
+        prefs.edit().putBoolean("app.$key", value).apply()
+    }
+
+    fun appFlag(key: String, default: Boolean): Boolean =
+        prefs.getBoolean("app.$key", default)
+
     private fun credKey(pluginId: PlatformId, key: String) = "$pluginId.cred.$key"
 }

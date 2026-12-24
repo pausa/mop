@@ -21,7 +21,7 @@ import org.junit.Test
 
 /**
  * Blackbox UI flow over the real MainActivity/Compose UI: conversations list,
- * delete flow, unread badges, reply (incl. failure path) and the main-screen FAB.
+ * delete flow, unread badges, reply (incl. failure path) and the main-screen app bar.
  */
 class UiE2E : MopE2E() {
 
@@ -139,17 +139,12 @@ class UiE2E : MopE2E() {
         assertTrue(ui.onAllNodesWithText("doomed draft").fetchSemanticsNodes().isNotEmpty())
     }
 
-    // Main-screen app launcher 1 and 3: expand/close the mini menu; Settings entry navigates
+    // Main-screen app bar: Settings entry navigates (no source apps installed in Robolectric,
+    // so the app-icon buttons can't be asserted here — manual check on device)
     @Test
-    fun `fab expands into a menu and navigates away and back`() {
-        ui.onNodeWithContentDescription("Open menu").performClick()
-        waitUntilText("Settings")
-        ui.onNodeWithContentDescription("Close menu").performClick() // collapse
-        waitUntilText("Settings", exists = false)
-
-        ui.onNodeWithContentDescription("Open menu").performClick()
-        waitUntilText("Settings")
-        ui.onNodeWithContentDescription("Settings").performClick() // mini fab opens settings
+    fun `source app bar settings entry opens settings`() {
+        waitUntilText("MasterOfPuppets") // bar settled
+        ui.onNodeWithContentDescription("Settings").performClick()
         waitUntilText("Platforms")
     }
 }

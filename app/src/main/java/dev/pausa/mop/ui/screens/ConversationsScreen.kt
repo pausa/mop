@@ -4,10 +4,9 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,16 +14,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
+import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -62,12 +60,34 @@ fun ConversationsScreen(
     val conversations by viewModel.conversations.collectAsStateWithLifecycle()
     val unreadCounts by viewModel.unreadCounts.collectAsStateWithLifecycle()
     val pluginNames by viewModel.allPlugins.collectAsStateWithLifecycle()
+    val barSettingsLeft by viewModel.barSettingsLeft.collectAsStateWithLifecycle()
     val platformNameById = pluginNames.associate { it.id to it.displayName }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("MasterOfPuppets") }) },
-        floatingActionButton = {
-            MainFab(viewModel = viewModel, onOpenSettings = onOpenSettings)
+        bottomBar = {
+            // One-handed: launcher icons inline (no expand step); order flips via the
+            // "Settings entry at bottom-left" setting (default: Settings left, apps right).
+            BottomAppBar {
+                val settingsIcon: @Composable () -> Unit = {
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(Icons.Filled.Settings, contentDescription = "Settings")
+                    }
+                }
+                if (barSettingsLeft) {
+                    settingsIcon()
+                    Spacer(Modifier.weight(1f))
+                    viewModel.sourceApps.forEach { app ->
+                        SourceAppButton(app, viewModel::appIcon) { viewModel.launchSourceApp(app.pkg) }
+                    }
+                } else {
+                    viewModel.sourceApps.forEach { app ->
+                        SourceAppButton(app, viewModel::appIcon) { viewModel.launchSourceApp(app.pkg) }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    settingsIcon()
+                }
+            }
         },
     ) { padding ->
         if (conversations.isEmpty()) {
@@ -156,61 +176,17 @@ private fun ConversationRow(
     )
 }
 
-/** Main-screen FAB: expands into mini buttons launching each source app (+ Settings). */
+/** Bottom-bar button launching a source app; generic icon fallback when loading fails. */
 @Composable
-private fun MainFab(viewModel: MessengerViewModel, onOpenSettings: () -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Column(horizontalAlignment = Alignment.End) {
-        if (expanded) {
-            viewModel.sourceApps.forEach { app ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surface) {
-                        Text(app.name, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
-                    }
-                    MiniFab(app.pkg, viewModel::appIcon) { viewModel.launchSourceApp(app.pkg) }
-                }
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surface) {
-                    Text("Settings", modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
-                }
-                FloatingActionButton(
-                    onClick = onOpenSettings,
-                    modifier = Modifier.size(44.dp),
-                ) {
-                    Icon(Icons.Filled.Settings, contentDescription = "Settings")
-                }
-            }
-        }
-        FloatingActionButton(onClick = { expanded = !expanded }) {
-            Icon(
-                if (expanded) Icons.Filled.Close else Icons.Filled.Add,
-                contentDescription = if (expanded) "Close menu" else "Open menu",
-            )
-        }
-    }
-}
-
-/** Small FAB with the source app's launcher icon. */
-@Composable
-private fun MiniFab(
-    pkg: String,
+private fun SourceAppButton(
+    app: SourceApp,
     iconLoader: (String) -> Drawable?,
     onLaunch: () -> Unit,
 ) {
-    val bitmap = remember(pkg) { iconLoader(pkg)?.toBitmap()?.asImageBitmap() }
-    FloatingActionButton(
-        onClick = onLaunch,
-        modifier = Modifier.size(44.dp),
-    ) {
-        if (bitmap == null) Icon(Icons.Filled.OpenInNew, contentDescription = pkg)
-        else Image(bitmap = bitmap, contentDescription = pkg)
+    val bitmap = remember(app.pkg) { iconLoader(app.pkg)?.toBitmap()?.asImageBitmap() }
+    IconButton(onClick = onLaunch) {
+        if (bitmap == null) Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open ${app.name}")
+        else Image(bitmap = bitmap, contentDescription = "Open ${app.name}")
     }
 }
 
