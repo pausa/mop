@@ -1,10 +1,13 @@
 package dev.pausa.mop.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -12,6 +15,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
@@ -35,6 +41,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import android.graphics.drawable.Drawable
+import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -57,9 +67,7 @@ fun ConversationsScreen(
     Scaffold(
         topBar = { TopAppBar(title = { Text("MasterOfPuppets") }) },
         floatingActionButton = {
-            FloatingActionButton(onClick = onOpenSettings) {
-                Icon(Icons.Filled.Settings, contentDescription = "Settings")
-            }
+            MainFab(viewModel = viewModel, onOpenSettings = onOpenSettings)
         },
     ) { padding ->
         if (conversations.isEmpty()) {
@@ -144,6 +152,64 @@ private fun ConversationRow(
             )
             .wrapContentHeight(),
     )
+}
+
+/** Main-screen FAB: expands into mini buttons launching each source app (+ Settings). */
+@Composable
+private fun MainFab(viewModel: MessengerViewModel, onOpenSettings: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Column(horizontalAlignment = Alignment.End) {
+        if (expanded) {
+            viewModel.sourceApps.forEach { app ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surface) {
+                        Text(app.name, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                    }
+                    MiniFab(app.pkg, viewModel::appIcon) { viewModel.launchSourceApp(app.pkg) }
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surface) {
+                    Text("Settings", modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                }
+                FloatingActionButton(
+                    onClick = onOpenSettings,
+                    modifier = Modifier.size(44.dp),
+                ) {
+                    Icon(Icons.Filled.Settings, contentDescription = "Settings")
+                }
+            }
+        }
+        FloatingActionButton(onClick = { expanded = !expanded }) {
+            Icon(
+                if (expanded) Icons.Filled.Close else Icons.Filled.Add,
+                contentDescription = if (expanded) "Close menu" else "Open menu",
+            )
+        }
+    }
+}
+
+/** Small FAB with the source app's launcher icon. */
+@Composable
+private fun MiniFab(
+    pkg: String,
+    iconLoader: (String) -> Drawable?,
+    onLaunch: () -> Unit,
+) {
+    val bitmap = remember(pkg) { iconLoader(pkg)?.toBitmap()?.asImageBitmap() }
+    FloatingActionButton(
+        onClick = onLaunch,
+        modifier = Modifier.size(44.dp),
+    ) {
+        if (bitmap == null) Icon(Icons.Filled.OpenInNew, contentDescription = pkg)
+        else Image(bitmap = bitmap, contentDescription = pkg)
+    }
 }
 
 /** Circle with the conversation's initial, standing in for a contact/platform avatar. */

@@ -15,6 +15,7 @@ import dev.pausa.mop.core.localId
 import dev.pausa.mop.service.DirectorService
 import dev.pausa.mop.plugins.notification.NotificationBus
 import android.content.Intent
+import android.graphics.drawable.Drawable
 import android.provider.Settings
 import android.widget.Toast
 import androidx.core.app.NotificationManagerCompat
@@ -121,4 +122,34 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
             Toast.makeText(getApplication(), it, Toast.LENGTH_LONG).show()
         }
     }
+
+    /** Installed source apps (WhatsApp/Telegram/Signal/...) for launching new chats
+     *  from the main screen. Empty when none are visible via package-visibility. */
+    val sourceApps: List<SourceApp> by lazy {
+        val pm = getApplication<Application>().packageManager
+        NotificationBus.SUPPORTED_PACKAGES.mapNotNull { pkg ->
+            runCatching {
+                val info = pm.getApplicationInfo(pkg, 0)
+                SourceApp(pkg, pm.getApplicationLabel(info).toString())
+            }.getOrNull()
+        }
+    }
+
+    /** Launch a source app's front page from the main screen. */
+    fun launchSourceApp(pkg: String) {
+        val intent = getApplication<Application>().packageManager.getLaunchIntentForPackage(pkg)
+        if (intent == null) {
+            Toast.makeText(getApplication(), "$pkg not installed", Toast.LENGTH_SHORT).show()
+            return
+        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { getApplication<Application>().startActivity(intent) }
+            .onFailure { Toast.makeText(getApplication(), "could not open $pkg", Toast.LENGTH_SHORT).show() }
+    }
+
+    fun appIcon(pkg: String): Drawable? =
+        runCatching { getApplication<Application>().packageManager.getApplicationIcon(pkg) }.getOrNull()
 }
+
+/** A bridged source app shown in the main screen's launch menu. */
+data class SourceApp(val pkg: String, val name: String)
