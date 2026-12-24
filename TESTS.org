@@ -14,8 +14,12 @@ verification; automated testing may replace this later.
 4. [X] Deleted chat's notification is removed from the shade when the deletion is confirmed.
 5. [X] Open the delete dialog and tap "Cancel" → chat remains untouched.
 
-* Capture
-1. [X] New message in a 1:1 WhatsApp/Telegram chat → appears as conversation + message in MOP.
+* Main-screen app launcher
+1. [X] Main-screen FAB: tap → expands into mini buttons with each installed source app's launcher icon (WhatsApp/Business, Telegram, Signal) + "Settings"; icon toggles to ✕.
+2. [X] Tapping a source app's mini button opens that app; label to the left shows its name.
+3. [X] Tapping "Settings" mini button opens MOP settings; main FAB tap closes the menu.
+
+* Capture1. [X] New message in a 1:1 WhatsApp/Telegram chat → appears as conversation + message in MOP.
 2. [X] New message in a Telegram group → appears (InboxStyle summary support).
 3. [X] Signal: new message appears in MOP (regression: null remoteInputs in Signal's "mark as read" action NPE'd during extraction and dropped the notification; fix 2026-12-23). Check logcat for "extraction failed".
 4. [X] Message in a group from each supported app → chat screen shows the correct source (open-in-app button present).
@@ -24,6 +28,9 @@ verification; automated testing may replace this later.
 7. [ ] Two different chats with identical names → check whether they wrongly merge (known phase-1 trade-off).
 
 * Reply
+5. [ ] Reply keeps working as new notifications arrive: receive 3+ messages across the same chat (some with the original notification replaced), reply after each → delivered.
+6. [ ] Reply failure recovers: after a deliberately stale state (force-stop, wait for the phone to repost notifications), reply works again once a new notification for the chat has arrived (cache replace-or-evict + convKey candidates); a failing send no longer poisons the cache permanently.
+
 1. [X] Reply from MOP in a 1:1 chat → delivered via WhatsApp/Telegram/Signal.
 4. [ ] WhatsApp: reply via MOP → no self-echo copy of the sent message lands in the MOP thread, and the WhatsApp echo notification is removed from the shade (regression fix 2026-12-23; logcat tag "self-echo suppressed").
 2. [X] Force-close MOP, reopen, reply → no crash; dialog “Reply failed” offers “Open in app”/“Cancel”, draft preserved (regression: uncaught IOException crashed the process, fix 2026-12-23).

@@ -113,7 +113,25 @@ object NotificationBus {
 
     private const val ECHO_WINDOW_MS = 120_000L
 
-    fun replyAction(convKey: String): Notification.Action? = replyActions[convKey]
+    /** Messages from one chat can arrive under different convKeys (individual post vs
+     *  bundled summary) but merge into one convId; reply sends try every key's cached
+     *  action, newest convKey first. */
+    private val keysByConvId = ConcurrentHashMap<String, MutableSet<String>>()
+
+    internal fun bindConvKey(convId: String, convKey: String) {
+        keysByConvId.getOrPut(convId) { ConcurrentHashMap.newKeySet() }.add(convKey)
+    }
+
+    /** All cached reply actions of a conversation (across its convKeys). */
+    fun replyActions(convId: String): List<Notification.Action> {
+        val keys = LinkedHashSet<String>().apply { add(convId); keysByConvId[convId]?.let { addAll(it) } }
+        return keys.mapNotNull { replyActions[it] }
+    }
+
+    /** Drop an action that failed to send (PendingIntent cancelled by the source app). */
+    fun evictReplyAction(action: Notification.Action) {
+        replyActions.values.remove(action)
+    }
 
     /** Listener-side extraction + dedup + action caching, invoked per posted notification.
      *  Returns true when the notification carries only own-echo content and should
@@ -134,10 +152,12 @@ object NotificationBus {
         val convKey = sbn.notification.shortcutId
             ?: title.ifBlank { firstSender ?: "$pkg/${sbn.id}" }
 
-        // Null-safe: Signal posts actions without RemoteInputs (e.g. "mark as read");
-        // `remoteInputs.isEmpty()` NPE'd and aborted extraction of the whole notification.
-        n.actions?.firstOrNull { it.remoteInputs?.isNotEmpty() == true }?.let { replyActions[convKey] = it }
-        n.contentIntent?.let { contentIntents[convKey] = it }
+        // Null-safe: Signal posts actions without RemoteInputs (e.g. "mark as read").
+        // Replace-or-evict: reposted notifications usually cancel the previous PendingIntent;
+        // keeping a dead action made replies impossible until a fresh action arrived.
+        val replyCandidate = n.actions?.firstOrNull { it.remoteInputs?.isNotEmpty() == true }
+        if (replyCandidate != null) replyActions[convKey] = replyCandidate else replyActions.remove(convKey)
+        n.contentIntent?.let { contentIntents[convKey] = it } ?: contentIntents.remove(convKey)
 
         if (all.isEmpty()) {
             Log.w(TAG, "no messages extracted pkg=$pkg conv=$convKey extras=${n.extras.keySet().joinToString()}")
@@ -284,18 +304,28 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
     }
 
     override suspend fun sendMessage(conversationId: ConversationId, text: String): MessageId {
-        val key = conversationId.localId()
-        val action = NotificationBus.replyAction(key)
-        val inputs = action?.remoteInputs
-        if (inputs == null || inputs.isEmpty()) {
+        val candidates = NotificationBus.replyActions(conversationId.localId())
+        if (candidates.isEmpty()) {
             throw IOException("No reply action cached for this conversation; open it in the source app and reply from there.")
         }
-        val results = Bundle().apply { inputs.forEach { putCharSequence(it.resultKey, text) } }
-        val fillIn = Intent()
-        android.app.RemoteInput.addResultsToIntent(inputs, fillIn, results)
-        NotificationBus.markSent(text)
-        action.actionIntent.send(context, 0, fillIn)
-        return genId()
+        // Try newest convKey first; a failed send (PendingIntent cancelled by the source
+        // app) evicts that action, so later notifications repopulate the cache.
+        val failures = mutableListOf<Exception>()
+        for (action in candidates.asReversed()) {
+            val inputs = action.remoteInputs ?: continue
+            val results = Bundle().apply { inputs.forEach { putCharSequence(it.resultKey, text) } }
+            val fillIn = Intent()
+            android.app.RemoteInput.addResultsToIntent(inputs, fillIn, results)
+            NotificationBus.markSent(text)
+            try {
+                action.actionIntent.send(context, 0, fillIn)
+                return genId()
+            } catch (e: Exception) {
+                failures += e
+                NotificationBus.evictReplyAction(action)
+            }
+        }
+        throw IOException("could not deliver reply: ${failures.firstOrNull()}", failures.firstOrNull())
     }
 
     override suspend fun listConversations(): List<Conversation> = conversations.value
@@ -309,6 +339,7 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
         val displayTitle = r.title.ifBlank { r.convKey }
         val existing = conversations.value.firstOrNull { it.title == displayTitle }
         val convId = existing?.id ?: "$id:${r.convKey}"
+        NotificationBus.bindConvKey(convId, r.convKey)
         val fresh = r.newMessages.filter { it.text != lastTexts[convId] }
         fresh.lastOrNull()?.let { lastTexts[convId] = it.text }
         if (fresh.isEmpty()) return
