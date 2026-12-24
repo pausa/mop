@@ -117,7 +117,7 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
     /** "Open in app": exact chat via cached contentIntent, else the source app's launcher. */
     fun openSourceApp(conversationId: ConversationId) {
         val conv = messenger.conversationsFlow.value.firstOrNull { it.id == conversationId }
-        val failure = NotificationBus.openInApp(getApplication(), conversationId.localId(), conv?.sourcePackage)
+        val failure = NotificationBus.openInApp(getApplication(), conversationId, conv?.sourcePackage)
         failure?.let {
             Toast.makeText(getApplication(), it, Toast.LENGTH_LONG).show()
         }

@@ -1,5 +1,42 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-24 — WhatsApp replies broken: convKey-candidate lookup was dead code + echo guard ate real replies
+
+- Tester logcat pinned it: "reply send: no cached action" for an @lid WhatsApp chat, with NO
+  WhatsApp notification seen since process start.
+- Fixes in =NotificationBus=:
+  1. =replyActions()= probed the =keysByConvId= map with the conversation's LOCAL id while
+     =route()= binds under the FULL id ("notification:<key>") — commit 29834c6's
+     "send tries every merged convKey" feature never actually worked; sends only ever tried
+     the one direct key. WhatsApp is the app most affected: its chats re-key across posts
+     (shortcutId posts vs title-only echo/group posts, echo posts also return early so they
+     never re-bind), so once the direct key's action went stale/replaced, replies failed even
+     with a live action cached under another key. =replyActions()= + caller now use the FULL
+     id (local part kept as cold-cache fallback).
+  2. =isOwnEcho= suppressed ANY message whose text matched a recent own send within 2 min,
+     regardless of the named sender — a contact replying "ok" right after my "ok" was
+     dropped AND its notification cancelled (WhatsApp-only code path). Echoes must be named
+     as the style user ("You") or unnamed; a differently-named sender is always real.
+  3. Replace-or-evict → replace-on-better only: an actionless repost under the same convKey
+     (WhatsApp reactions/read-state updates) used to EVICT the still-working cached
+     PendingIntent; now only a FAILED SEND evicts (PendingIntents outlive their notification).
+     Primary suspect for "replies broken on WhatsApp only".
+- Same key-mismatch fixed for =openInApp=: contentIntents now tried across all bound convKeys
+  (title-keyed posts' exact-chat intents are reachable for merged conversations too).
+- Send-path logging (was silent): "reply send: no cached action" / "reply send: delivered via
+  cached action" / "reply send failed (action evicted)" under tag =NotificationBridge=; TAG
+  =internal= for reuse. PLUS unconditional per-notification entry log "post pkg= conv= title=
+  msgs= actions= call=" (tester's third log: NO WhatsApp "post" line between listener connect
+  and the failed reply even though a notification was expected — either the listener never
+  saw it (timing/disconnect) or it arrived after the attempt; the entry log discriminates).
+  "replyActions: none cached" log dumps probed keys + cached keys when a send finds nothing.
+- E2E: 3 regression tests in =CaptureAndDedupE2E= (action cached under a later convKey used
+  after the original key's turn; contact reply repeating my text not suppressed; actionless
+  same-key repost does not kill the cached reply action).
+- Remaining known limit (phase 1, documented): after a process restart with the chat's
+  notification NOT in the shade there is nothing to re-cache — reply until the next message
+  must happen in the source app ("Reply failed" dialog offers open-in-app).
+- Verified: compileDebugKotlin → testDebugUnitTest (31 tests green) → assembleDebug.
 * 2026-12-24 — Bottom app bar order: Settings-left default + persisted toggle
 
 - Default bar layout flipped: =Settings= entry now bottom-LEFT, source-app icons at the

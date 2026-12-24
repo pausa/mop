@@ -10,7 +10,7 @@ Robolectric drives the REAL pipeline end-to-end: notifications → NotificationB
 
 | Test class | TESTS.org checks covered |
 |---|
-| CaptureAndDedupE2E | Capture 1–6 (individual + group InboxStyle + merging, Signal mark-as-read regression, unsupported packages dropped), Conversations 1–3 state layer (tombstones/ghosts/resurrect), Calls 1+3 (marker into existing chat, no new conversations), Reply 3/4/6 (delivered via RemoteInput, self-echo suppressed, sent-by-me in thread) |
+| CaptureAndDedupE2E | Capture 1–6 (individual + group InboxStyle + merging, Signal mark-as-read regression, unsupported packages dropped), Conversations 1–3 state layer (tombstones/ghosts/resurrect), Calls 1+3 (marker into existing chat, no new conversations), Reply 2 (pipeline part: action cached under a later convKey used after key eviction) 3/4/6 (delivered via RemoteInput, self-echo suppressed incl. same-text contact-reply guard, sent-by-me in thread) + actionless same-key repost keeps the cached reply action (WhatsApp read-state/reaction updates) |
 | PersistenceE2E | Persistence 1 + 1.1 (restart keeps chats/messages/read-state), deletions surviving restart |
 | UiE2E (real Compose UI) | Conversations 1+5 (delete dialog flow / cancel), unread badge appears & clears on open, Reply 3/5/6 (typed reply delivered; failure dialog with draft kept instead of crash), Main-screen app bar (Settings navigation; source-app buttons are device-manual — none installed in Robolectric), Deep-link/navigation regression: chats with spaces in id open with history |
 | OneHandedUiE2E (real Compose UI) | One-handed 1–4 (list & chat newest-at-bottom ordering, open-in-app embedded in input row below the message list, IME send action delivers reply), Main-screen app bar 4 (bar-order setting flips Settings/apps sides) |
@@ -51,10 +51,10 @@ capture on real WhatsApp/Telegram/Signal packages' notification shapes.
 
 * Reply
 1. [X] Reply keeps working as new notifications arrive: receive 3+ messages across the same chat (some with the original notification replaced), reply after each → delivered.
-2. [ ] Reply failure recovers: after a deliberately stale state (force-stop, wait for the phone to repost notifications), reply works again once a new notification for the chat has arrived (cache replace-or-evict + convKey candidates); a failing send no longer poisons the cache permanently.
+2. [ ] Reply failure recovers: after a deliberately stale state (force-stop, wait for the phone to repost notifications), reply works again once a new notification for the chat has arrived (cache replace-or-evict + convKey candidates); a failing send no longer poisons the cache permanently. AUTOMATED pipeline part (convKey re-key + eviction) in CaptureAndDedupE2E; the device-staleness half stays manual. (2026-12-24: candidate lookup was dead code — keysByConvId probed with local id — WhatsApp-relevant; fixed.)
 
 3. [X] Reply from MOP in a 1:1 chat → delivered via WhatsApp/Telegram/Signal.
-4. [ ] WhatsApp: reply via MOP → no self-echo copy of the sent message lands in the MOP thread, and the WhatsApp echo notification is removed from the shade (regression fix 2026-12-23; logcat tag "self-echo suppressed").
+4. [ ] WhatsApp: reply via MOP → no self-echo copy of the sent message lands in the MOP thread, and the WhatsApp echo notification is removed from the shade (regression fix 2026-12-23; logcat tag "self-echo suppressed"). (2026-12-24: suppression narrowed — contact replies repeating my exact text now pass, only style-user-named/unnamed reposts are echoes; automated in CaptureAndDedupE2E.)
 5. [X] Force-close MOP, reopen, reply → no crash; dialog “Reply failed” offers “Open in app”/“Cancel”, draft preserved (regression: uncaught IOException crashed the process, fix 2026-12-23).
 6. [X] Sent-by-me messages land in the MOP thread.
 

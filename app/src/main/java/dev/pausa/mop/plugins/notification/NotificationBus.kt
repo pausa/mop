@@ -109,7 +109,11 @@ object NotificationBus {
     }
 
     private fun isOwnEcho(msg: StyleMsg, styleUser: String?): Boolean {
+        // Named senders are authoritative: the style user name ("You"/own profile) is us,
+        // any other name is a real contact even if the text matches a recent own send.
         if (styleUser != null && msg.sender == styleUser) return true
+        if (!msg.sender.isNullOrBlank()) return false
+        // Unnamed (WhatsApp echo reposts leave the sender null): match by recent own send.
         val sentAt = sentByMe[msg.text] ?: return false
         return System.currentTimeMillis() - sentAt <= ECHO_WINDOW_MS
     }
@@ -125,10 +129,26 @@ object NotificationBus {
         keysByConvId.getOrPut(convId) { ConcurrentHashMap.newKeySet() }.add(convKey)
     }
 
-    /** All cached reply actions of a conversation (across its convKeys). */
+    /** All cached reply actions of a conversation (across its convKeys). [convId] is the
+     *  FULL conversation id ("notification:<key>"): binds are stored under full ids, while
+     *  the local part covers cold caches that have not routed anything since (re)start. */
     fun replyActions(convId: String): List<Notification.Action> {
-        val keys = LinkedHashSet<String>().apply { add(convId); keysByConvId[convId]?.let { addAll(it) } }
-        return keys.mapNotNull { replyActions[it] }
+        val keys = LinkedHashSet<String>().apply {
+            add(convId.localId())
+            keysByConvId[convId]?.let { addAll(it) }
+        }
+        return keys.mapNotNull { replyActions[it] }.also {
+            if (it.isEmpty()) Log.w(TAG, "replyActions: none cached for conv=$convId keys=$keys cachedKeys=${replyActions.keys}")
+        }
+    }
+
+    /** Conv surface of a conversation: local part + all keys bound to its full id. */
+    private fun convKeys(convId: String): Collection<String> {
+        val keys = LinkedHashSet<String>().apply {
+            add(convId.localId())
+            keysByConvId[convId]?.let { addAll(it) }
+        }
+        return keys
     }
 
     /** Drop an action that failed to send (PendingIntent cancelled by the source app). */
@@ -156,11 +176,13 @@ object NotificationBus {
             ?: title.ifBlank { firstSender ?: "$pkg/${sbn.id}" }
 
         // Null-safe: Signal posts actions without RemoteInputs (e.g. "mark as read").
-        // Replace-or-evict: reposted notifications usually cancel the previous PendingIntent;
-        // keeping a dead action made replies impossible until a fresh action arrived.
+        // Replace-on-better only: an actionless repost must NOT evict the previous action —
+        // a PendingIntent outlives its notification, and WhatsApp (unlike Telegram/Signal)
+        // re-posts actionless updates under the same convKey (reactions, read-state).
+        // Genuinely dead actions are evicted at send time (PendingIntent send failure).
         val replyCandidate = n.actions?.firstOrNull { it.remoteInputs?.isNotEmpty() == true }
-        if (replyCandidate != null) replyActions[convKey] = replyCandidate else replyActions.remove(convKey)
-        n.contentIntent?.let { contentIntents[convKey] = it } ?: contentIntents.remove(convKey)
+        if (replyCandidate != null) replyActions[convKey] = replyCandidate
+        n.contentIntent?.let { contentIntents[convKey] = it }
 
         if (all.isEmpty()) {
             Log.w(TAG, "no messages extracted pkg=$pkg conv=$convKey extras=${n.extras.keySet().joinToString()}")
@@ -177,6 +199,7 @@ object NotificationBus {
         val isCall = sbn.notification.category == Notification.CATEGORY_CALL
         // Drop self-echoes (sent-by-me) so they don't land as incoming duplicates.
         val styleUser = style?.user?.name?.toString()
+        Log.i(TAG, "post pkg=$pkg conv=$convKey title='$title' msgs=${all.size} actions=${n.actions?.size} call=$isCall")
         val real = fresh.filterNot { isOwnEcho(it, styleUser) }
         if (real.isEmpty()) {
             Log.d(TAG, "self-echo suppressed pkg=$pkg conv=$convKey (${fresh.size} msgs)")
@@ -189,13 +212,15 @@ object NotificationBus {
     /** Open the source chat for a conversation; layered fallbacks. Returns null on success,
      *  otherwise a short failure reason also logged under "NotificationBridge". */
     fun openInApp(context: Context, convKey: String, sourcePackage: String?): String? {
-        // 1. Exact chat via the cached notification contentIntent (may be stale/cancelled).
-        contentIntents[convKey]?.let { intent ->
+        // 1. Exact chat via the cached notification contentIntent (may be stale/cancelled);
+        //    try every convKey of the conversation (titles merge conversations). For plain
+        //    convKey callers the bound-key lookup just misses and localId is key itself.
+        for (key in convKeys(convKey)) contentIntents[key]?.let { intent ->
             runCatching { intent.send(context, 0, null) }
                 .onSuccess { return null }
                 .onFailure {
-                    Log.w(TAG, "contentIntent[$convKey] send failed", it)
-                    contentIntents.remove(convKey, intent)
+                    Log.w(TAG, "contentIntent[$key] send failed", it)
+                    contentIntents.remove(key, intent)
                 }
         }
         // 2. Source app launcher (front page, not the chat).
@@ -213,7 +238,7 @@ object NotificationBus {
         return "could not open $sourcePackage (see logcat: NotificationBridge)"
     }
 
-    private const val TAG = "NotificationBridge"
+    internal const val TAG = "NotificationBridge"
 
     @Suppress("DEPRECATION") // getSender() is the fallback when no Person was attached
     private fun styleMessages(style: NotificationCompat.MessagingStyle?, sbn: StatusBarNotification): List<StyleMsg> {
@@ -308,8 +333,9 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
     }
 
     override suspend fun sendMessage(conversationId: ConversationId, text: String): MessageId {
-        val candidates = NotificationBus.replyActions(conversationId.localId())
+        val candidates = NotificationBus.replyActions(conversationId)
         if (candidates.isEmpty()) {
+            Log.w(NotificationBus.TAG, "reply send: no cached action conv=$conversationId")
             throw IOException("No reply action cached for this conversation; open it in the source app and reply from there.")
         }
         // Try newest convKey first; a failed send (PendingIntent cancelled by the source
@@ -323,8 +349,10 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
             NotificationBus.markSent(text)
             try {
                 action.actionIntent.send(context, 0, fillIn)
+                Log.i(NotificationBus.TAG, "reply send: delivered via cached action conv=$conversationId")
                 return genId()
             } catch (e: Exception) {
+                Log.w(NotificationBus.TAG, "reply send failed (action evicted) conv=$conversationId", e)
                 failures += e
                 NotificationBus.evictReplyAction(action)
             }

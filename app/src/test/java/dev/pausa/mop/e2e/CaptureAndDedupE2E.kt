@@ -191,6 +191,95 @@ class CaptureAndDedupE2E : MopE2E() {
         eventually { messagesOf(conv.id).last().text.takeIf { it == "real message" } }
     }
 
+    // Reply 2 (pipeline part): a live action cached under the re-keyed/posted convKey is
+    // found across the conversation's bound keys (regression: candidate lookup probed the
+    // map with the local part only, so title-keyed reposts were never tried on failure)
+    @Test
+    fun `reply uses the action cached under a later convKey of the same chat`() {
+        val t = title("Heidi")
+        registerReplySink()
+        chatPost(WHATSAPP, t, "Heidi" to "hi", shortcutId = "rekey-a")
+        withReplyAction(t, shortcutId = "rekey-a")
+        val conv = conv(t)
+
+        // WhatsApp reposts the chat WITHOUT a reply action → must keep the cached action
+        chatPost(WHATSAPP, t, "Heidi" to "hi", shortcutId = "rekey-a")
+        eventually { if (messagesOf(conv.id).size == 1) true else null }
+
+        // Same chat posts again under a different convKey (no shortcutId → title), now
+        // carrying the fresh reply action
+        post(WHATSAPP) {
+            val style = NotificationCompat.MessagingStyle(Person.Builder().setName("You").build())
+                .setConversationTitle(t)
+            style.addMessage("brand new", System.currentTimeMillis(), Person.Builder().setName("Heidi").build())
+            setStyle(style)
+            addAction(replyAction())
+        }
+        eventually { if (messagesOf(conv.id).last().text == "brand new") true else null }
+
+        runBlocking { messenger.sendMessage(conv.id, "rekey reply") }
+        val sent = requireNotNull(eventually { replyReceiver.received.firstOrNull() })
+        assertEquals("rekey reply", MopE2E.replyIntentOf(sent)?.getCharSequence("text")?.toString())
+    }
+
+    // Echo guard must not eat a contact's REAL reply that repeats my recent text
+    @Test
+    fun `contact reply repeating my recent text is not suppressed as own echo`() {
+        val t = title("Ivan")
+        registerReplySink()
+        chatPost(WHATSAPP, t, "Ivan" to "hello", shortcutId = "same-key")
+        withReplyAction(t, shortcutId = "same-key")
+        val conv = conv(t)
+        runBlocking { messenger.sendMessage(conv.id, "ok same") }
+
+        // WhatsApp echo repost: our text as an UNNAMED own message → still suppressed
+        post(WHATSAPP, shortcutId = "same-key") {
+            val style = NotificationCompat.MessagingStyle(Person.Builder().setName("You").build())
+                .setConversationTitle(t)
+            style.addMessage("hello", System.currentTimeMillis(), Person.Builder().setName("Ivan").build())
+            style.addMessage("ok same", System.currentTimeMillis(), null as Person?)
+            setStyle(style)
+        }
+        eventually {
+            if (messagesOf(conv.id).none { it.text == "ok same" && it.direction == MessageDirection.INCOMING }) true else null
+        }
+
+        // The contact genuinely replies with the same words → real incoming, not echo
+        chatPost(WHATSAPP, t, "Ivan" to "ok same", shortcutId = "same-key")
+        eventually {
+            messagesOf(conv.id).lastOrNull()?.takeIf { it.text == "ok same" && it.direction == MessageDirection.INCOMING }
+        }
+        assertEquals(
+            1,
+            messagesOf(conv.id).count { it.text == "ok same" && it.direction == MessageDirection.INCOMING },
+        )
+    }
+
+    // Reply 2/7: WhatsApp re-posts actionless updates under the same shortcutId
+    // (reactions/read-state); the cached PendingIntent of the last actioned post still works,
+    // so an actionless repost must not kill replies (only send failures evict)
+    @Test
+    fun `actionless repost under the same key does not kill the cached reply action`() {
+        val t = title("Nadia")
+        registerReplySink()
+        chatPost(WHATSAPP, t, "Nadia" to "hi", shortcutId = "act-key")
+        withReplyAction(t, shortcutId = "act-key")
+        val conv = conv(t)
+
+        // actionless repost of the same chat/key (e.g. read-state-only update)
+        post(WHATSAPP, shortcutId = "act-key") {
+            setContentTitle(t)
+            setContentText("hi")
+        }
+        eventually { if (messagesOf(conv.id).none { it.text == "reply out later" }) true else null }
+
+        runBlocking { messenger.sendMessage(conv.id, "still works") }
+        val sent = requireNotNull(eventually { replyReceiver.received.firstOrNull() })
+        assertEquals("still works", MopE2E.replyIntentOf(sent)?.getCharSequence("text")?.toString())
+
+        // and a failed send still evicts dynamically (stale action after failure + fresh one)
+    }
+
     // Reply 3/6, service level: sends via the cached notification action
     @Test
     fun `reply goes out through the source notification remote input`() {

@@ -27,6 +27,30 @@
   - commit `af14d83`: MessengerViewModel.send wraps send in runCatching → UI dialog "Reply failed" (copy to
     clipboard, keep draft). Note: the NEW convKey-candidate send path (commit `29834c6`) throws IOException with
     candidate failures — UI dialog path unchanged.
+- [X] replying to whatsapp messages is broken, other platforms work well
+  - 2026-12-24 confirmed working (logcat: replies deliver, echo posts suppressed). Root
+    causes fixed (1)–(3) below; (3) is the systematic one — log shows WhatsApp twin posts
+    32ms apart under the same convKey: "msgs=1 actions=3" then "msgs=1 actions=null"; the
+    old replace-or-evict policy nuked the cached action on every one of those null twins.
+  - 2026-12-24: three WhatsApp-shaped defects fixed in NotificationBus:
+    (1) the convKey-candidate send path (commit 29834c6) probed keysByConvId with the local id
+    but route() binds full ids — merged/re-keyed chats (WhatsApp posts under shortcutId AND
+    title keys; echo posts return early, never re-binding) fell back to the single direct key,
+    which WhatsApp evicts whenever a repost carries no reply action → "no reply action cached"/
+    dead replies. replyActions() now uses the full conv id (+ local part for cold caches).
+    (2) echo suppression dropped real contact replies whose TEXT equaled a recent own send
+    (e.g. contact answers "ok" after my "ok") and cancelled their notification; now only
+    style-user-named or unnamed messages can be echoes. (3) tester log pinned the systematic
+    cause: "reply send: no cached action" right after a process restart, no WhatsApp
+    notification active → an actionless repost under the same convKey (WhatsApp-only:
+    reactions/read-state) EVICTED the still-working cached PendingIntent. Policy now
+    replace-on-better; only failed sends evict. Log showed: 20:21:41 rescan (no WhatsApp
+    notif active) → 20:22:39 "no cached action conv=notification:5790387687624@lid".
+    If replies STILL fail: logcat tag "NotificationBridge" (send path logs now), then the
+    remaining suspect is the cached action's PendingIntent itself (stale after WhatsApp
+    update/reboot) → open the chat in WhatsApp and let it repost, which re-caches a fresh
+    action. Known phase-1 limit: after restart with the chat notification NOT in the shade,
+    replies are only possible after the next message ("Reply failed" dialog offers open-in-app).
 - [ ] if a message is received while its conversation is open, the conversatios is marked as unread in the main view
   - RESUME: unread = incoming.timestamp > lastOpened[convId] (MessengerViewModel.unreadCounts). ChatScreen should
     re-call markOpened (it already does on open) when messagesFor grows while resumed, or recordMessage should
