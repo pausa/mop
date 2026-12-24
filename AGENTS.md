@@ -15,6 +15,8 @@
   to prompt which one to tackle
 - manual test checklist lives in `TESTS.org` (user keeps statuses; automated testing may come
   later) — whenever we fix a bug, add or update the matching check there
+- when the user confirms a fix or feature works, commit all staged changes with a one-liner
+  message and nothing else (leave unstaged files, e.g. `e2e/reload.sh`, untouched)
 
 ## Compiling
 
