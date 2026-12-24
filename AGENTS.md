@@ -13,8 +13,12 @@
 - bug reports and improvement ideas are collected by the user in `ISSUES.org` — read it to know
   the current backlog, but do *not* implement items on your own initiative: wait for the user
   to prompt which one to tackle
-- manual test checklist lives in `TESTS.org` (user keeps statuses; automated testing may come
-  later) — whenever we fix a bug, add or update the matching check there
+- manual test checklist lives in `TESTS.org` (user keeps statuses) — whenever we fix a bug,
+  add or update the matching check there
+- automated tests: every new feature/bugfix must come with a new (or updated) test in the
+  JVM E2E suite (`app/src/test/java/dev/pausa/mop/e2e/`, blackbox via Robolectric; extend
+  the harness rather than poking internals); keep TESTS.org's "Automated coverage" table
+  in sync with what each test class covers
 - when the user confirms a fix or feature works, commit all staged changes with a one-liner
   message and nothing else (leave unstaged files, e.g. `e2e/reload.sh`, untouched)
 
@@ -31,12 +35,15 @@ export ANDROID_HOME=/workspace/tools/android-sdk
 export GRADLE_USER_HOME=/workspace/.gradlehome
 
 gradle --console=plain compileDebugKotlin   # compile check (fast)
+gradle --console=plain testDebugUnitTest    # automated regression suite (JVM, no emulator)
 gradle --console=plain assembleDebug        # debug APK
 ```
 
-- When a compilation check passes, follow it up with `gradle --console=plain assembleDebug`
-  so a fresh `app/build/outputs/apk/debug/app-debug.apk` is always available for the human
-  to install and test. Incremental: only tasks whose inputs changed re-run.
+- After each implemented request: first `compileDebugKotlin`, then `testDebugUnitTest` —
+  all tests (existing + the one you just added for the change) must be green — and only
+  then `assembleDebug` so a fresh `app/build/outputs/apk/debug/app-debug.apk` is always
+  available for the human to install and test. Incremental: only tasks whose inputs
+  changed re-run.
 
 - Builds must be incremental: never run `gradle clean` (or delete `app/build/`,
   `GRADLE_USER_HOME`, the Kotlin daemon data) unless explicitly requested. Gradle's

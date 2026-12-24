@@ -11,8 +11,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
 import androidx.core.app.ServiceCompat
 import dev.pausa.mop.MainActivity
-import dev.pausa.mop.MasterApp
 import dev.pausa.mop.core.ConversationId
+import dev.pausa.mop.core.ContainerHost
 import dev.pausa.mop.core.Message
 import dev.pausa.mop.core.PlatformPlugin
 import dev.pausa.mop.ui.nav.Routes
@@ -61,7 +61,7 @@ class DirectorService : android.app.Service() {
     private fun collectAll() {
         // Collect every registered plugin; filtering by enabled is a UI concern,
         // but the Director still surfaces incoming for active connections.
-        val registry = (application as MasterApp).container.registry
+        val registry = (application as ContainerHost).container.registry
         registry.all().forEach { plugin ->
             jobs += scope.launch {
                 plugin.incoming.collect { msg -> notifyMessage(plugin, msg) }

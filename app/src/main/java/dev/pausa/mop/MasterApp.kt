@@ -2,11 +2,12 @@ package dev.pausa.mop
 
 import android.app.Application
 import dev.pausa.mop.core.AppContainer
+import dev.pausa.mop.core.ContainerHost
 import dev.pausa.mop.core.SecureStore
 import dev.pausa.mop.service.DirectorService
 
-class MasterApp : Application() {
-    lateinit var container: AppContainer
+class MasterApp : Application(), ContainerHost {
+    override lateinit var container: AppContainer
         private set
 
     override fun onCreate() {

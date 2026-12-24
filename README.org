@@ -112,8 +112,13 @@ arg 2. See =TESTS.org= Capture checks: 2–6.
 
 ** TODO Running tests
 #+BEGIN_SRC sh
-./gradlew connectedAndroidTest   # device/emulator must be connected
+  gradle --console=plain testDebugUnitTest   # Robolectric E2E suite on the JVM (no emulator needed)
+  ./gradlew connectedAndroidTest             # optional, device/emulator must be connected
 #+END_SRC
+
+The JVM suite (app/src/test/java/dev/pausa/mop/e2e/) covers the regression checklist in
+TESTS.org: capture/dedupe, calls, self-echo suppression, deletion tombstones, persistence
+after restart, unread badges, delete/reply flows through the real Compose UI.
 
 * Contributing
 - Fork the repository.

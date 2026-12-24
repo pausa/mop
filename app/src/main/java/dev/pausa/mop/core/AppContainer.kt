@@ -14,6 +14,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Implemented by the Application so services/tests can reach the DI root. */
+interface ContainerHost {
+    val container: AppContainer
+}
+
 /**
  * Manual DI root: owns the [PluginRegistry], [SecureStore], and the in-memory
  * [Messenger]. Created once in [dev.pausa.mop.MasterApp].

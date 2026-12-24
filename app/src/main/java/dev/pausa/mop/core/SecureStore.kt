@@ -12,18 +12,26 @@ import androidx.security.crypto.MasterKey
  * No plaintext credentials are written to disk; the master key lives in the
  * Android Keystore and never leaves the device.
  */
-class SecureStore(context: Context) {
-    private val prefs: SharedPreferences = run {
-        val masterKey = MasterKey.Builder(context)
-            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-            .build()
-        EncryptedSharedPreferences.create(
-            context,
-            "mop-secrets",
-            masterKey,
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
-        )
+open class SecureStore(
+    context: Context,
+    /** Injectable for tests: JVM tests pass a plain SharedPreferences (no Keystore on JVM). */
+    prefs: SharedPreferences = encryptedPrefs(context),
+) {
+    private val prefs: SharedPreferences = prefs
+
+    companion object {
+        private fun encryptedPrefs(context: Context): SharedPreferences {
+            val masterKey = MasterKey.Builder(context)
+                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                .build()
+            return EncryptedSharedPreferences.create(
+                context,
+                "mop-secrets",
+                masterKey,
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
+            )
+        }
     }
 
     fun setCredential(pluginId: PlatformId, key: String, value: String) {

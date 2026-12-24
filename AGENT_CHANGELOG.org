@@ -1,5 +1,39 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-24 — AGENTS.md: tests are now mandatory per change
+
+- Workflow amendment: every new feature/bugfix must include a new/updated test in the
+  Robolectric E2E suite (values in TESTS.org's "Automated coverage" table kept in sync).
+- Compile workflow is now compileDebugKotlin → testDebugUnitTest (all green) → only then
+  assembleDebug, so the shipped APK always reflects a fully tested change.
+
+* 2026-12-24 — Automated JVM end-to-end regression suite (Robolectric, no emulator)
+
+- Emulator not viable on this machine, so blackbox tests run on the JVM via Robolectric:
+  =gradle testDebugUnitTest= (deps: robolectric 4.13, androidx.test core-ktx/ext-junit,
+  compose ui-test-junit4/ui-test-manifest; =testOptions.unitTests.isIncludeAndroidResources=true=).
+- Real pipeline is exercised: tests build real notifications →
+  =NotificationBusService.onNotificationPosted= → Messenger/plugins → assertions against
+  app state and the REAL Compose UI via =createAndroidComposeRule<MainActivity>=.
+  16 E2E tests + existing 6 unit tests, all green; TESTS.org got an "Automated coverage"
+  table mapping tests ↔ checklist items.
+- Test infra (app/src/test/java/dev/pausa/mop/e2e/): =TestApp= (production-like startup with
+  SharedPreferences-backed SecureStore in tests + bridge enabled), =MopE2E= harness (sbn builder via hidden
+  ctor reflection, reply-action PendingIntent recorder, polling), per-test filesDir/prefs
+  isolation (Robolectric reuses dirs across a class — debounced ChatStore writes leaked
+  state between tests), zombie-container cleanup in @After (prior tests' collectors on
+  shared JVM threads answered later tests' UI events).
+- Production hardening found BY the tests (all behavior-preserving on device):
+  - BUG: chat navigation URL-encoded ids with URLEncoder → '+' for spaces; chats whose
+    conversation key comes from a TITLE (spaces! e.g. summaries w/o shortcutId) opened an
+    EMPTY chat screen. Routes now use Uri.encode (TESTS.org Deep-link 3 + regression test).
+  - AppNav: ViewModel now bound explicitly to the (activity's) application via a
+    viewModelFactory — the default factory path leaks a process-cached app instance into
+    later Robolectric tests (and is needlessly rigid for future DI anyway).
+  - ContainerHost interface + SecureStore injectable prefs (small refactors; behavior-free).
+- Diagnostics: ShadowLog wired in the harness; test run ≈1 min for the full suite.
+- Verified: testDebugUnitTest + assembleDebug BUILD SUCCESSFUL.
+
 * 2026-12-22 — WhatsApp publisher switched back to Meta Cloud API (free test number)
 
 - Tester preference: no Twilio dependency; the app's bundled TEST number is free (no messaging

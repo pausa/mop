@@ -3,7 +3,7 @@ package dev.pausa.mop.ui.screens
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import android.app.Application
-import dev.pausa.mop.MasterApp
+import dev.pausa.mop.core.ContainerHost
 import dev.pausa.mop.core.Conversation
 import dev.pausa.mop.core.ConversationId
 import dev.pausa.mop.core.Message
@@ -28,10 +28,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 class MessengerViewModel(app: Application) : AndroidViewModel(app) {
-    private val masterApp = app as MasterApp
-    private val messenger: Messenger = masterApp.container.messenger
-    private val registry = masterApp.container.registry
-    private val secureStore = masterApp.container.secureStore
+    private val container = (app as ContainerHost).container
+    private val messenger = container.messenger
+    private val registry = container.registry
+    private val secureStore = container.secureStore
 
     val conversations: StateFlow<List<Conversation>> = messenger.conversationsFlow
     val enabledPlugins: StateFlow<List<PlatformPlugin>> = messenger.enabledPlugins
@@ -59,7 +59,7 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
         // Opening the chat counts the conversation as read (persisted in Messenger)…
         messenger.markOpened(conversationId)
         // …and drops its notification.
-        DirectorService.clear(masterApp, conversationId)
+        DirectorService.clear(getApplication(), conversationId)
     }
 
     private val _allPlugins = MutableStateFlow<List<PlatformPlugin>>(emptyList())
@@ -100,7 +100,7 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
     /** True when the system granted our NotificationListenerService special access. */
     fun deleteConversation(conversationId: ConversationId) {
         messenger.deleteConversation(conversationId)
-        DirectorService.clear(masterApp, conversationId)
+        DirectorService.clear(getApplication(), conversationId)
     }
 
     fun hasNotificationAccess(): Boolean {
