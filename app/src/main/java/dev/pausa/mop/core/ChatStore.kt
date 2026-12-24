@@ -21,6 +21,9 @@ data class ChatSnapshot(
     val messages: Map<ConversationId, List<Message>> = emptyMap(),
     /** Last chat-open time per conversation; incoming messages newer count as unread. */
     val lastOpened: Map<ConversationId, Long> = emptyMap(),
+    /** Tombstones of user-deleted conversations (chat id → deletion time). Blocks
+     *  resurrection by notification re-captures; a genuinely newer message clears it. */
+    val deleted: Map<ConversationId, Long> = emptyMap(),
 )
 
 /**

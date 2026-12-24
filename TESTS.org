@@ -7,6 +7,13 @@ verification; automated testing may replace this later.
 * Setup
 1. [X] Fresh install → Settings "System notification access" row → tap → grant → row reflects granted state.
 
+* Conversations
+1. [X] Long-press a conversation in the list → dropdown shows "Delete" → tap → confirm dialog "Delete conversation" with the chat name → confirm → chat, messages and unread badge vanish from the list.
+2. [X] Same deletion, but keep the source app's notification in the shade: the chat does not reappear (no resurrection from notification re-capture). Repeat: force-close MOP, reopen MOP → still no resurrection.
+3. [X] After that deletion, send a genuinely NEW message from the same chat (e2e script or the source app): the conversation reappears with only the new message (no old history), unread badge reflects it.
+4. [X] Deleted chat's notification is removed from the shade when the deletion is confirmed.
+5. [X] Open the delete dialog and tap "Cancel" → chat remains untouched.
+
 * Capture
 1. [X] New message in a 1:1 WhatsApp/Telegram chat → appears as conversation + message in MOP.
 2. [X] New message in a Telegram group → appears (InboxStyle summary support).

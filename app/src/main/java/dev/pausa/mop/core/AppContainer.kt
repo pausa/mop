@@ -1,6 +1,7 @@
 package dev.pausa.mop.core
 
 import android.content.Context
+import android.util.Log
 import dev.pausa.mop.plugins.PluginRegistry
 import dev.pausa.mop.plugins.notification.NotificationBusPlugin
 import dev.pausa.mop.plugins.stub.StubPlugin
@@ -61,6 +62,11 @@ class Messenger(
     private val _lastOpened = MutableStateFlow<Map<ConversationId, Long>>(emptyMap())
     val lastOpenedFlow: StateFlow<Map<ConversationId, Long>> = _lastOpened.asStateFlow()
 
+    /** Tombstones of user-deleted conversations (id → deletion time), persisted.
+     *  Ghost row from notification re-captures (older than the tombstone) are ignored;
+     *  a genuinely newer message removes the tombstone and recreates the conversation. */
+    private val _deleted = MutableStateFlow<Map<ConversationId, Long>>(emptyMap())
+
     private val _enabledPlugins = MutableStateFlow<List<PlatformPlugin>>(emptyList())
     val enabledPlugins: StateFlow<List<PlatformPlugin>> = _enabledPlugins.asStateFlow()
 
@@ -87,6 +93,7 @@ class Messenger(
         _conversations.value = mergeConversations(emptyList(), persisted.conversations)
         _messages.value = persisted.messages
         _lastOpened.value = persisted.lastOpened
+        _deleted.value = persisted.deleted
         scope.launch { rebuildConversations() }
         // Started platforms begin emitting; enabled ones are (re)started here.
         registry.all().filter { secureStore.isEnabled(it.id) }.forEach { plugin ->
@@ -100,6 +107,13 @@ class Messenger(
     }
 
     private fun recordMessage(msg: Message) {
+        _deleted.value[msg.conversationId]?.let { tombAt ->
+            if (msg.timestamp <= tombAt) {
+                Log.d(TAG, "ignored ghost message for deleted conv=${msg.conversationId}")
+                return
+            }
+            _deleted.update { it - msg.conversationId } // newer message → resurrect
+        }
         _messages.update { current ->
             val list = current[msg.conversationId].orEmpty()
             // Skip duplicates re-emitted on listener reconnect with the same style history.
@@ -128,7 +142,17 @@ class Messenger(
     }
 
     private fun persist() {
-        chatStore.replace(ChatSnapshot(_conversations.value, _messages.value, _lastOpened.value))
+        chatStore.replace(ChatSnapshot(_conversations.value, _messages.value, _lastOpened.value, _deleted.value))
+    }
+
+    /** Delete a conversation and its history; tombstoned so notification re-captures
+     *  don't resurrect it (messages newer than the tombstone will). */
+    fun deleteConversation(conversationId: ConversationId) {
+        _deleted.update { it + (conversationId to System.currentTimeMillis()) }
+        _conversations.update { list -> list.filterNot { it.id == conversationId } }
+        _messages.update { it - conversationId }
+        _lastOpened.update { it - conversationId }
+        persist()
     }
 
     fun markOpened(conversationId: ConversationId) {
@@ -156,6 +180,7 @@ class Messenger(
             }
         }
         val merged = mergeConversations(listed, chatStore.snapshot.value.conversations)
+            .filterNot { c -> (_deleted.value[c.id] ?: 0L) >= (c.lastTimestamp ?: 0L) }
         if (merged != _conversations.value) {
             _conversations.value = merged
             persist()
@@ -185,4 +210,8 @@ class Messenger(
         _messages.value[conversationId].orEmpty()
 
     private fun ConversationId.platformId(): PlatformId = substringBefore(':')
+
+    private companion object {
+        private const val TAG = "Messenger"
+    }
 }

@@ -97,6 +97,11 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** True when the system granted our NotificationListenerService special access. */
+    fun deleteConversation(conversationId: ConversationId) {
+        messenger.deleteConversation(conversationId)
+        DirectorService.clear(masterApp, conversationId)
+    }
+
     fun hasNotificationAccess(): Boolean {
         val app = getApplication<Application>()
         return NotificationManagerCompat.getEnabledListenerPackages(app).contains(app.packageName)
