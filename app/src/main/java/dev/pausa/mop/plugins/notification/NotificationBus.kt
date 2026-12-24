@@ -41,6 +41,9 @@ data class Routed(
     val convKey: String,
     val title: String,
     val newMessages: List<StyleMsg>,
+    /** Call notification (CATEGORY_CALL): never creates a conversation, only
+     *  reports into the existing chat of the same title. */
+    val isCall: Boolean = false,
 )
 
 /**
@@ -171,6 +174,7 @@ object NotificationBus {
             Log.d(TAG, "nothing fresh pkg=$pkg conv=$convKey")
             return false
         }
+        val isCall = sbn.notification.category == Notification.CATEGORY_CALL
         // Drop self-echoes (sent-by-me) so they don't land as incoming duplicates.
         val styleUser = style?.user?.name?.toString()
         val real = fresh.filterNot { isOwnEcho(it, styleUser) }
@@ -178,7 +182,7 @@ object NotificationBus {
             Log.d(TAG, "self-echo suppressed pkg=$pkg conv=$convKey (${fresh.size} msgs)")
             return true
         }
-        emit(Routed(pkg, convKey, title, real))
+        emit(Routed(pkg, convKey, title, real, isCall))
         return false
     }
 
@@ -338,12 +342,21 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
         // cost: two chats sharing one name merge too (accepted for phase 1).
         val displayTitle = r.title.ifBlank { r.convKey }
         val existing = conversations.value.firstOrNull { it.title == displayTitle }
+        // Call notifications must never carve out a new (unusable) conversation:
+        // only report into an existing chat of the same title, else drop.
+        if (r.isCall && existing == null) {
+            Log.d("NotificationBus", "call dropped (no chat titled '$displayTitle')")
+            return
+        }
         val convId = existing?.id ?: "$id:${r.convKey}"
         NotificationBus.bindConvKey(convId, r.convKey)
         val fresh = r.newMessages.filter { it.text != lastTexts[convId] }
         fresh.lastOrNull()?.let { lastTexts[convId] = it.text }
         if (fresh.isEmpty()) return
-        val last = fresh.last()
+        val marked = fresh.map { m -> if (r.isCall) m.copy(text = "\uD83D\uDCDE ${m.text}") else m }
+        val last = marked.last()
+        // Dedup guard keys on the UNMARKED text (call re-posts keep deduping).
+        lastTexts[convId] = fresh.last().text
         conversations.update { list ->
             (list.filterNot { it.id == convId } + Conversation(
                 id = convId,
@@ -354,7 +367,7 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
                 sourcePackage = r.pkg,
             )).sortedByDescending { it.lastTimestamp ?: 0L }
         }
-        fresh.forEach { m ->
+        marked.forEach { m ->
             flow.emit(
                 Message(
                     id = genId(),

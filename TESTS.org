@@ -27,14 +27,19 @@ verification; automated testing may replace this later.
 6. [X] Chat list preview shows the *latest* message after subsequent messages (regression: preview froze at the first message; fix 2026-12-23 — also outgoing sends update it).
 7. [ ] Two different chats with identical names → check whether they wrongly merge (known phase-1 trade-off).
 
-* Reply
-5. [ ] Reply keeps working as new notifications arrive: receive 3+ messages across the same chat (some with the original notification replaced), reply after each → delivered.
-6. [ ] Reply failure recovers: after a deliberately stale state (force-stop, wait for the phone to repost notifications), reply works again once a new notification for the chat has arrived (cache replace-or-evict + convKey candidates); a failing send no longer poisons the cache permanently.
+* Calls
+1. [ ] WhatsApp call (incoming or missed) while a chat with that contact exists → no new/broken conversation; a "📞 …" call marker lands in the existing chat (fix 2026-12-23, call posts never create conversations).
+2. [ ] Telegram call (incoming or missed) with existing chat → same behavior (Telegram call notifications may not set CATEGORY_CALL — if not suppressed, capture logcat lines and report).
+3. [ ] Call from a contact with NO existing chat in MOP → notification ignored, no conversation created.
 
-1. [X] Reply from MOP in a 1:1 chat → delivered via WhatsApp/Telegram/Signal.
+* Reply
+1. [X] Reply keeps working as new notifications arrive: receive 3+ messages across the same chat (some with the original notification replaced), reply after each → delivered.
+2. [ ] Reply failure recovers: after a deliberately stale state (force-stop, wait for the phone to repost notifications), reply works again once a new notification for the chat has arrived (cache replace-or-evict + convKey candidates); a failing send no longer poisons the cache permanently.
+
+3. [X] Reply from MOP in a 1:1 chat → delivered via WhatsApp/Telegram/Signal.
 4. [ ] WhatsApp: reply via MOP → no self-echo copy of the sent message lands in the MOP thread, and the WhatsApp echo notification is removed from the shade (regression fix 2026-12-23; logcat tag "self-echo suppressed").
-2. [X] Force-close MOP, reopen, reply → no crash; dialog “Reply failed” offers “Open in app”/“Cancel”, draft preserved (regression: uncaught IOException crashed the process, fix 2026-12-23).
-3. [X] Sent-by-me messages land in the MOP thread.
+5. [X] Force-close MOP, reopen, reply → no crash; dialog “Reply failed” offers “Open in app”/“Cancel”, draft preserved (regression: uncaught IOException crashed the process, fix 2026-12-23).
+6. [X] Sent-by-me messages land in the MOP thread.
 
 * Open in app
 1. [X] Chat with notification still in shade → opens the exact chat.
@@ -58,4 +63,4 @@ verification; automated testing may replace this later.
 
 * Known-broken (backlog, ignore or confirm)
 1. [X] Long thread + keyboard: last message covered by IME. → fix 2026-12-23: list pins to last item while IME animates open (ChatScreen `LaunchedEffect(imeBottom)`); verify last bubble + input stay visible.
-2. [ ] Calling/call notifications should be ignored — currently likely captured as chats.
+2. [X] Calling/call notifications should be ignored — superseded: since 2026-12-23 call posts never create conversations; they report "📞 …" into an existing same-title chat or are dropped.
