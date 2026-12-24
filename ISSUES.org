@@ -10,9 +10,15 @@
   - to confirm, might be related to an improvement instead
 - [X] the app crashes when trying to reply after force closing
 - [ ] if a message is received while its conversation is open, the conversatios is marked as unread in the main view
+- [ ] replyAction cache should be evicted and replaced on every new notification
+  - I encountered cases where it was not possible to reply anymore, when new notifications are received
 
 * improvements
 - [ ] ensure that call notifications are ignored
+  - confirmed, calls are itercepted
+  - when a call is itercepted, it creates a broken discussion, following notifications are added to it, but opening it shows an empty screen. A full restart is needed to recover, after restart, if a new notification is received, a new chat with the same name is created
+  - I like that calls are intercepted as it makes a nice, central, place, but it should not make the discussion inusable and they should merge with the original thread
+  - confirmed this behavior with both Signal and Whatsapp, seems to be strucural
 - [X] better way to test, maybe a script that posts a message to a chatbot
 - [ ] gif browser for tenor.com. Fine to send as links at the end of the message
 - [ ] find a way to reduce notification clutter, maybe remove original notification when intercepted?
@@ -30,3 +36,10 @@
   - maybe with a toggle in settings and blacklist
 - [ ] telegram only, the reply quotes the last message
   - not sure if fixable
+- [ ] links in messages should be tappable and open in the appropriate app
+- [ ] long tapping on a message should copy its contents
+- [ ] it should be possible to delete conversations
+  - long click menu, maybe?
+- [ ] it should be possible to launch the external apps from the main screen
+  - makes it easier to start new chats
+  - could be part of the floating button, making it expandable
