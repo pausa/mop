@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:349ac263b5ecfe712b6ebc33ce2dd275aa0b7039ed426898e19b37745473cbb8",
+  "claims": [
+    {
+      "id": "claim_e2cc03de373d4944afcf50865ac2c637",
+      "statement": "ChatStore persists a single ChatSnapshot (conversations, messages map, lastOpened, deleted tombstones) to filesDir/chats.json; Messenger's in-memory snapshot is the source of truth and ChatStore is the durability layer.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/core/ChatStore.kt#L14-L35",
+          "version": "repo-lines-v1:sha256:26c66a25b7c2896b325b95bc5a1e8554aa4d92107137d82fe00627b88248dc64:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNTJkZjMyMDc3MTZhZmY5YjdlNjM3YmM3Y2U0MDRhY2M1MDA3ZDEzNGZjNGY3NGUwN2M2MmU2MjRmYTI1MmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExMjQxNzY3MzdlNGNiZGM1ZjIwZjI5YjA4MjQ1YTBjYTAzYjY5NTE3NGM3ZGJmNjVhYmFlYzQyMmFmMTIzMmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViZWY4ZWE4M2EzYzM5ODk0YmY2MTk3NWIzYWMwODlkY2Q0YTg3ZjdlYjhlZTllNmJjMWZjZGIzNjkyMTE4MTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmYTM2ODAwYWIzOGE0Nzk3ZTIwMDM3MmIzNmQyYzIzZjc1NjZmOTAzMDc0M2YwMGNjMWFjOWY2OTliY2MwYjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ae6fd33407db4afbabfc57256e02d11f",
+      "statement": "ChatStore writes are debounced 1500ms (a pending save is cancelled and rescheduled on each replace), so bursts of updates collapse into one disk write.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/core/ChatStore.kt#L37-L47",
+          "version": "repo-lines-v1:sha256:4dec6cb4ce00d45480ee629da599a4788ec5a94638ed6d50a60a5be90c889ea3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzNmEyMjg0ZjNkNTI0MjU2YWZkZTczYzEzYWNjNDFhNzNkMjliMmRmNWMxNTkzNjQ0ZmYyZDgyMDMzMTgyZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiYjJlODgxNzM1N2IyMDMxOWVmYjkzNGYzN2EwNjk3NDRjYzY1ODc1Nzg0ZWJjMDEwZmE5YjdmZmNjZGI4OWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwZjgzZWUwZTBkZGY5OWE1NmRlODY3NjQ4NjRkNTY5MThhYjMxNDExMmVjNTE4YzY2ZDczZGEyMTljZDZiZGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1d0ae8a72846440388b1c11135b8e73c",
+      "statement": "At persistence time per-conversation history is capped to the last 500 messages; older messages are silently truncated.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/core/ChatStore.kt#L55-L63",
+          "version": "repo-lines-v1:sha256:1db5a46cfa8a8c24e3307cb3f43966590e546d86d395d1cd0b6d72799161b0cd:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzBjMWYxODhmMTQyZWQ3YTgyNDY4MGIyMDcxNzJjNTUxOWJjNjE0YTQ4ZmRhN2NmMTY3ZWRiOGRkZjc5OTU2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDllMjk3YmEyZWZiZTM5YTc4YzQ0NGQ1ZGUxZDY3ZDIyOWNiMTk5ODY4ZDU2NmE5NDAxMjZiODk4ODg5YzU3ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDBiNWY3ZTgxZmIyODdhNWQ5NThiZjkzNmZmMDViZGIxYTdmYzc2N2YwYmUyYjMyZmZlZTRlMDc5MTUxMjFhZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9ef747ebe0154e298a0f27c1a2ff6652",
+      "statement": "Loading chats.json is failure-tolerant: a missing or unparsable file yields an empty ChatSnapshot, and the Json parser ignores unknown keys so snapshots written by newer schemas still load.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/core/ChatStore.kt#L38-L53",
+          "version": "repo-lines-v1:sha256:8fe80aff3e59289f1e6820dd2bba6f4741e6f4c77b91f16e14f910257f757d0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzMjRiZmZiNzkxZmIzMzZlZGJkNDIyNWRkYTg1ZGFlOWQ0MzhmYmIzZmRkYzhkNzRkYjY1NzFkNTMyYmNhMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkNzc5OTVlMWRmZmFiMjQxNDcwYzAwYzU4ZTJlZjZlOGY5MGQyZTYzZWMwOTM5ODNkYTdkMjBjZTVhZWFlZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkYWFjY2QzMTdmM2Q3NDYwY2ZhZDI5YjkxMGEyZGNkMzBmZjAwMzMzMTVkM2ViMjAxYjExMmQyNmM1N2Q0MTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7065005029a34e12bc88131a8965017b",
+      "statement": "collectIncoming() copies the persisted snapshot into the live flows before plugins start, so conversations, history, lastOpened (unread state) and tombstones survive restarts.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L94-L113",
+          "version": "repo-lines-v1:sha256:dbc171a4853dfa00a00d717fdfd82b342fc895318ae98ed93c47c3ae2ddc284f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkMWQxNTk2YWViZTkyODc2MjNlNmFhMDk0MWM5MjQ4MThkMzZiYzRjNzUyOGY5YzQ3ZWJlMGU1YjU1YjBjNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3OWE3YzJjNmNiZjNkNjEyNWQ2ZjY0Y2IxYzhhODc2Y2I1MDY4ODljNjI1NDlhYmRhZDBhNDkxMjVkYWYxZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0N2VjNjE1NTJmMjY3NzAwMjdhNTllNGVkYzlkMzBkMjg2ZjgwYTMwMDY1OGYzOThmMzIyNjNmZTMyOTQ0MTcifQ"
+        },
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/core/ChatStore.kt#L14-L29",
+          "version": "repo-lines-v1:sha256:fe771d33b819c6a2d3f25f98f7d1d17a0181937c12ef04495f953d3b9963dc01:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNTJkZjMyMDc3MTZhZmY5YjdlNjM3YmM3Y2U0MDRhY2M1MDA3ZDEzNGZjNGY3NGUwN2M2MmU2MjRmYTI1MmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViZWY4ZWE4M2EzYzM5ODk0YmY2MTk3NWIzYWMwODlkY2Q0YTg3ZjdlYjhlZTllNmJjMWZjZGIzNjkyMTE4MTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4NzQ3ODVhYTYxNDFiNzMyYzc1YzA4YmMwZDNjNDViOGQxYTU2ZjU5Y2MxZjY0ZmRlMTAxZDQwNjI2OGI4M2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4a9d39df0e92413085e8951667e8ccce",
+      "statement": "SecureStore stores plugin credentials (<pluginId>.cred.<key>), enable flags (<pluginId>.enabled), and app-level boolean flags (app.<key>, e.g. hideSourceNotifications, barSettingsLeft) in EncryptedSharedPreferences backed by an AES256-GCM Keystore master key; no plaintext credentials are written to disk.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/core/SecureStore.kt#L20-L63",
+          "version": "repo-lines-v1:sha256:f9036028d719539f61d1cf1619d656290e8ab2a3843c51bac073b42e7a5d4966:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzODc5YmJjYjU1YTY5MDIyNmRkMDM4Yjc3ZDgwNGI5YmRiYTE5ZjQ5YWNiYjlhZDY0ZGMwMjlhZGY1NTRjMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5YjYxZDc5MGZmZmVjMDRkMmUwNzM4Yjc2MmZiNWM5OGU0YzVmMjZjZDhkNDljNjUzZjcxYzk1MWMxNjViMjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4OTMwZjM5ZjQwMzUzNmMyNzYyNDU2MDJmYjVlZjc3Yzg3NjYzMzJhZTQ4NjdkNDkzYmQ1Mzk2YmEwMjk1MjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkNTMxYzFjZDE1ODgxM2VmNDgxNTM0YzhkZmM0ZWU3Njc4NmYzM2IxZWM5MWU2YTFjM2NiN2QzZDc3MDZhMzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_851733fef4914f4baf14c90c8dc52044",
+      "statement": "SecureStore is open with an injectable SharedPreferences so JVM tests pass a plain SharedPreferences file instead of Keystore-encrypted prefs; TestApp uses this to run the production AppContainer.create path unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/core/SecureStore.kt#L11-L18",
+          "version": "repo-lines-v1:sha256:69ca062058a4377c5b6421b101ca3dc5a8812768bd35dae322170c5b4f0c0136:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjIzY2I0YzEzZDY3NzU5ZDU0Zjc2NzFkNDQwMzQ5NzJkMDkwM2EzOWQwOGFmYWU3M2JiOTgxZWI5YWIwZGNmMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODcwZGYyZTA2ZGYwNTg1Mjg2Y2Y2ZjExNDEwMzIwMjNhZDJmZGNkMTdkMzIzODBhZTQwNDdmNGFiYzJlYjdkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGUwMDU5N2Q0ZDcyNTgxYzNjMWY4NzhiOTM2OTM3ZmUzMWRmYWVhZTI5OGU5NDc5NmQ2MTkwMTRjZmQ0N2Y2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTRmM2RlNzgxY2M4NjIyYzRmMjNiYmIyZWVmZTk2MmNhMTY2NTExZjBmNGUzNDg2MTE0OTJmODgzYTE2ZDY0OSJ9"
+        },
+        {
+          "resource": "repo://app/src/test/java/dev/pausa/mop/e2e/TestApp.kt#L22-L41",
+          "version": "repo-lines-v1:sha256:2053578b6b04c9b38e6d1d2403f188fb76b1a794a9651dbf65f76937dc938cad:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhOGZhOWY2YWVkZWRlMjUxNjBhMTE4MDI2ZGExMTZlOGJiMzlmZmZlYjk3ZGEwMTMyZjkwOTY1ZGRiMTEwYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmYTFmMWQ3MzNjY2YxZjllNmFjMTBiOTkzNmFlMzk1NmJjNzgyMzVkOTA5OGZmNDA4OWVmODExMzhhZmU0YmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlOTUwYjgyZGQyYzExZDc3MTc5ZDgyNDRiZmJkY2MxYTQzNGI5M2I3ODFlZjRkZmFmYjZjOTgwMzMzOWUxNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkMTQ2ZjM0YWJhYmRhYjM1ZDhkYmEwODA3YTYzYTc1YzU3NTQ1ZjFjYWFlMDkwZjQ5NzdmMDA0MDY2MmRiM2UifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-25T21:54:20.691Z"
+  }
+}

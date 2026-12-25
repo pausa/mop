@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:7f3da8c14bf62e2402a341d586503e43f0fd367a56333a62ac12483bbbf53b4b",
+  "claims": [
+    {
+      "id": "claim_faed9f3ecfb940df9e4f47e0ef8ed317",
+      "statement": "The E2E suite is blackbox: TestApp reproduces MasterApp's startup (AppContainer.create + collectIncoming + DirectorService.start) with only two deviations — SecureStore gets a plain SharedPreferences and the notification platform is pre-enabled before startup so the collector attaches.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/MasterApp.kt#L13-L18",
+          "version": "repo-lines-v1:sha256:694dca160ed26c1b133c44e9519d3fc87ce93dcb0b012b8c64269de89d1c6efc:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY3MzQ5NzE1NGMwNTJkZmIxYTQ0MDRiN2ZmZGU0OWVlM2QxNGQwMWUzNWE0NTA4NGFiMzczYmM3NjM2ZWU4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGQ3YzZlZWMwMjNhOGM1MjZhZGExZDIyYmVmZjY2NDBiNmFkMTAwYWFmY2YxNmEyMTUxNGRlOGM5MTg0NGRkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
+        },
+        {
+          "resource": "repo://app/src/test/java/dev/pausa/mop/e2e/TestApp.kt#L23-L41",
+          "version": "repo-lines-v1:sha256:ada0d275e85cd484111b17e6c4f41b35ec3b55b25f0437aaa08bb0ded6600488:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmYTFmMWQ3MzNjY2YxZjllNmFjMTBiOTkzNmFlMzk1NmJjNzgyMzVkOTA5OGZmNDA4OWVmODExMzhhZmU0YmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmNmYyY2UyZTg0ZTQ4MzUxMWY0NWU1ZjNiNmVkYmVlYjdmZTExNGZhM2FlOGVlMjJhZTIwNDJjMzM4ODNkYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkMTQ2ZjM0YWJhYmRhYjM1ZDhkYmEwODA3YTYzYTc1YzU3NTQ1ZjFjYWFlMDkwZjQ5NzdmMDA0MDY2MmRiM2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a465c70860874bf983da2646015f6fb3",
+      "statement": "TestApp namespaces getFilesDir and SharedPreferences per test instance (mop-test-N) because Robolectric reuses the same app directory per class and ChatStore's debounced writer would otherwise resurrect state across tests; PersistenceE2E.restart() re-uses a scope name to simulate a restart.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/test/java/dev/pausa/mop/e2e/TestApp.kt#L19-L23",
+          "version": "repo-lines-v1:sha256:41431f9860615b912ac9e2bd0b2af5801ae3604bf7e8d93abac1d80b8cece5ff:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcyYTQyOTM4MmIyZTE0NzE4ZTBlMzdiMDU3MGE4YTE3MDI5OTFmY2Q4NDk4Y2Q4NDA2MGE4YmY0ZjA1MDE3YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTA2ZTNhMjY3MGJlYTEzZjg5N2IwMjk4ODEwNzEyNzUyOTRjYzUyOGExNTRjZWM3ZTgzNjVlZjYxMTZmN2ZkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjlmOGE5YzdkOTk2YzZiY2MyMGFmMjZlZDhmYzFiYTA1OTQ4OTAzMjY5M2VmZjRjYTlhMmQzNzYyMTBiZGE5NyJ9"
+        },
+        {
+          "resource": "repo://app/src/test/java/dev/pausa/mop/e2e/TestApp.kt#L8-L10",
+          "version": "repo-lines-v1:sha256:5a5fd461278acd2451cbe885f6443887a21f4f009cd2f4ff643682527c915039:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM0N2RhMjFhZjVhYWMxZjBkYzFhMzYwZjQzMTdjZjlmYjJkNGM5ZDlmZjU5ZGFlMDI5OWQ3NjNmYTNmZDRiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTdjMDcwNDlhOTcxMzQ4MjFhN2U1ZmMyM2YyYmE3NDVlNDMxZTI4ZWY0ODcwOGNjYmNjZWEzZmJiYTcxNTE1MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjczYmIwNTdjMTNmODVhZjY0NDJkNDcxYzU1MjdiNDY2MTUxMjM1ZThiYTJhZTQ5YjIzOTgyNjNlMTY4ZjY3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGU4MjdjMTQwMzMwZjI0YmVlZGRmNWViNTIxZDUwYTVlZDdmNTFhMTAxMGZiYzAzMmM0ZmFlMzAwNjQ1MTdkMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_49ecde5567bf44438791a248576f1adf",
+      "statement": "MopE2E posts notifications through the real service entry point: post() builds an Android Notification and calls NotificationBusService.onNotificationPosted; StatusBarNotification is constructed reflectively because there is no public constructor of the needed shape, and shortcutId is injected via reflection into Notification.mShortcutId.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/test/java/dev/pausa/mop/e2e/MopE2E.kt#L45-L160",
+          "version": "repo-lines-v1:sha256:f9808d3718168f9bc8c240bc3b0bce9c1ac3daf246d80b8bfbe6bf37cea85712:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2MDQ2N2JjZGVkNjhjODNjYTgxOWQwNTY2MWM4M2ZlYjE4ZDljZDYwNDg5NjFiY2EwMjE3YTQwMTNhNDM0MmEwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2YTE1YWZkMWExZjkyZThmMTIyNTY3NWQxMjM1M2YzMTNlNWQ1YjQxMzMzMjYyNTEwNjBjNjI3ZGMwM2E1M2JiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5YzlkZjdlOTE4ZTcyYzczYjJiNTFhNDdmNTBkYTViYjFmNzhiNzJkNmIyMzU3Nzc1OTJlYWNkZmY2MTM0ZGJjIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_9999c041be3a46ceabeb17be1ff2b27f",
+      "statement": "NotificationBus is a process-wide object surviving Robolectric's per-test Application recreation, so tests namespace titles/texts/convKeys with a unique per-test ns string, and @After cancels leftover container/plugin coroutine scopes to stop zombie collectors still subscribed to the static flow.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/test/java/dev/pausa/mop/e2e/MopE2E.kt#L45-L53",
+          "version": "repo-lines-v1:sha256:6dde0ae5795a463e1773561eed69f76f07dff7aa180b073615d20179a1137dd9:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjA0NjdiY2RlZDY4YzgzY2E4MTlkMDU2NjFjODNmZWIxOGQ5Y2Q2MDQ4OTYxYmNhMDIxN2E0MDEzYTQzNDJhMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDlmZTZiNTYzZWFkZmY2N2M5ZjliMGQ1N2I1ZjRjODU3NzMzZTc1NDkxYTU2NzY3MDdhMWU1MWI5MzQwMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmExNWFmZDFhMWY5MmU4ZjEyMjU2NzVkMTIzNTNmMzEzZTVkNWI0MTMzMzI2MjUxMDYwYzYyN2RjMDNhNTNiYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTA1OTNjMTQ1OWMyODNlNTlkMDQ5ODhkZDA5NzhjZjQ4MjdiNTdmMDNlZGRkN2U0NjJlMzdhMmIxZmYyNjQzMCJ9"
+        },
+        {
+          "resource": "repo://app/src/test/java/dev/pausa/mop/e2e/MopE2E.kt#L55-L75",
+          "version": "repo-lines-v1:sha256:0585fa314bee1a78dac7a88350e572c452e8dce31171c6e195d7a9fbdc5dd579:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5Y2RkYTc1ZGEwMGNjODUzYWJlMTQ4YWVkNDYwMzc0ZWJkYWUwMmQwOTJkMTUyZjY3MDBmNTg4OTZmYmIwOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhNGQ4NGJiZTQ4MmZlODNjM2JhNjZlNmNlYmM2N2Q3ODRhOGIzOWU3OTIwNzE3OGFkZTg0Y2JiNWNmODVjNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlMWI3M2ZiYzRmYjA0Y2Q3NzU1MjFmNDA3ODM0NzI3N2E4M2E2OTdjMDBlOGIzODFiMTQwN2ZkMmM3NjUzMmMifQ"
+        },
+        {
+          "resource": "repo://app/src/test/java/dev/pausa/mop/e2e/MopE2E.kt#L86-L91",
+          "version": "repo-lines-v1:sha256:939b4db938f2cc4a2bc1fc7412704b0e40f79aef795b8dbbd2155ff69d0ae2ed:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGRlMmI5OGJiNTU0MDUxODZkNGZiZGI1Yjg0OTc2NzM4MzAyYTAwOWYyMTI0NjBiYTcxMmMwZmY0YjMwYjE1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDhlMWRmMWExYTNjN2E5YTFhZTkyYzk0OWY3OGJlYWZjZWVlMjIzMzY0YTZlYzdmOThhNjA5NTY4NzNiMGViYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzZlZjZlMmUzMmMwN2U0ZWFjYWNhYTAzNmM3ZjI2YWMwZjI5NmUzM2ExNDBjYWVlZDk1ZGQzOTU4OGY2ZjMxNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8905cc383ff94afc9ff2bfb7039ab3f3",
+      "statement": "CaptureAndDedupE2E covers capture of 1:1 and group (InboxStyle) posts, title-merge across notifications, Signal's null-remoteInputs action regression, unsupported-package drop, call markers into existing chats, self-echo suppression including the contact-repeats-my-text guard, convKey candidate lookup with action eviction, actionless reposts preserving cached actions, and tombstone ghost/resurrection behavior.",
+      "evidence": [
+        {
+          "resource": "repo://TESTS.org#L44-L56",
+          "version": "repo-lines-v1:sha256:d3e75f086f48194ebaf291a48259fa1ee0f4894e19d58c1eaa13113dfc29e077:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5MDA0ZDBlNGRjZTQ2ZWU4MWMzMGViNDE4MmMyYTE2MzgyNTViY2FiMDFmMzAzYmI5MzBlYzJlM2I5YmQzNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzMzVkNDQ0MTFiYTVkZjNlYTU0ODU4MzI1Y2I4MTFhMjlkMTQyYTBjZGExOTEyYmFiYzE2YTdhYjkzMjU2ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyM2E1ZDJlYmUwZDVhNjMyODM5ZjRkZDhlNjBjOWE0OWFkM2FhODM1ZjNlMzIxNTUzNmRlNTIwODQ0OGU5ZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjZGYzZGQ3NDk0NTkxY2U0MzE4YjMzMGM4ZGVhZmNjYzIzZjI3YmZjOTUxZWI5YWJmMjAxOWM3Yzg3MTQ0ZDYifQ"
+        },
+        {
+          "resource": "repo://app/src/test/java/dev/pausa/mop/e2e/CaptureAndDedupE2E.kt#L21-L330",
+          "version": "repo-lines-v1:sha256:9b6b89ab66c19f2529d261adcc44918841c126601f7b50f506b3234aa615e4cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3M2NiMWI0M2UzMTE3ODQ4MzAyMTgzMmM2NzZhYjY3ZTczYzAzZTllZjE3Y2U3YjA1YmVlYjFjNzQ1YmUwYmZkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzMWRkMGVhMmQxYWJhYmUyOGVhOGYxZjBhYzZkMTczNTlmMjk1NjYzMWUxYWFhOGYxYjNjMjJiMDlmZDg2NTQ1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_58cb9fd2a7e543f5b179c6f977992c74",
+      "statement": "UiE2E drives the real Compose UI (createAndroidComposeRule) asserting delete-dialog flows, unread badge lifecycle, reply success/failure dialog with draft preserved, and deep-link navigation for conversation ids containing spaces.",
+      "evidence": [
+        {
+          "resource": "repo://TESTS.org#L57-L64",
+          "version": "repo-lines-v1:sha256:55b642606e872cb7c7b5c60efdf1e0ae29108b689ec28a0e7c93e20f682db28b:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTUzZDRlNWVhYzZlMjEwNGRkYjdmZjJlNDA2MTEwZGZmOTljZmNhZTBmYTAwODI1M2FlYzc2OTQwNmI5YWY5OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Y2MjMwMDQ2MGI1NmY3YzMyYmZmYjM1YzFlZTg4YTFkNzkzMjNjNDNlNWY5MjVlOTlkZTRhMmE2MWMzODliNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTBhYzBhMzlhMzY4MWQwNTZiZDM4YTA5MWRhYzc0NzUxYTIzMjg0NTJiZDM3ZTkxNWNlNWM3ODFiOTIwMTgzMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGNjZTY0YTc1MTAyNTk3NmM0ZmMwZDQxZWUwZWM3ODcxM2NmZTM1NzQ4NjY1YjJjNzM4MTNhMzc4MWU4MTFkMyJ9"
+        },
+        {
+          "resource": "repo://app/src/test/java/dev/pausa/mop/e2e/UiE2E.kt#L1-L150",
+          "version": "repo-lines-v1:sha256:234aa1e7fa77afef9240ec13c1631ed5b3f9e5dc8cc5b43bccec2d63bfbb2dbf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNjhkNTRiMmZmY2E4YzlmYjM4MmIxN2NmZjU4Y2RiZmZiZmNhMGEyYjQxNWJkOTg5YzhkZTU0ZjgzYTBmOWMyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_3a0dc078e1fe471f8d5252006331f6e9",
+      "statement": "e2e/ publishes real platform messages for manual verification: send-telegram.sh (Bot API, arg 2 = chat id), send-whatsapp.sh (Meta Cloud API), send-signal.sh (signal-cli), send-all.sh sourcing gitignored e2e/secrets.env configured from secrets.env.example.",
+      "evidence": [
+        {
+          "resource": "repo://README.org#L112-L130",
+          "version": "repo-lines-v1:sha256:90ef235baf129b42f114d5a9be446a656e1202d9a82584ea494ebb57154cf6ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4M2Y3YzRjZmY4OGExMDU3ZTEwYjc4NmNkYzAzNDg5NDAwY2U1MWI4M2RhMjU1ODdkYmRiZjBkYjZmNDI3OGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiYTdiNzkyZjAwYzBjNTA0M2UyNzhkMzJiZDY5Y2VlM2ZhNGI1NzE1Y2IyNmZiOWFjZDMwODY5YTQ4MWI4ZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0YTBhN2RlYjAyMDZiOTBhMWY1NzIwOTBmMTE2ODNlY2FiYWMyNzEyMTk5ZmI1MTUzMGUyZjNkYmViZTFjYmUifQ"
+        },
+        {
+          "resource": "repo://TESTS.org#L88-L89",
+          "version": "repo-lines-v1:sha256:5fa13969304a6224af102ac7c8414225fd52e9c78d23c03c4ae0bb9449f36197:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2IwMjY5ZjZjNDFjMzMyYWRhMTA5ODUzNTBmY2E4NDg3NDZiNTRjNDA5NjUyN2M4NmJjMTU1ZDAwMzVhMTBjNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGMxNjhiMzlmZjVjZThmYzQwMzdmZjE2MDkzMWFhMGYyNWM2YTQ4OWRmYTVhN2M5NWUyNzlkM2UxZDczMmVjYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzE2YTViNWU4ZWEzNWY3YzA0Y2YwNDgzZTZmNjNiMGUwN2IzMjc0NTMwMmM4OWZkODk4NmJkODEwNzdkYjU2MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_37e2ae5b0c074ab8b6cbbf1dabbf9274",
+      "statement": "Regression workflow per AGENTS.md: compileDebugKotlin first, then testDebugUnitTest (all tests green), then assembleDebug for the installable APK; builds must stay incremental (no clean, persistent GRADLE_USER_HOME daemon) and every new feature/bugfix adds a test in app/src/test/java/dev/pausa/mop/e2e/.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L18-L38",
+          "version": "repo-lines-v1:sha256:a428d6ff4023ce34a4efbbf8c7443c223b0250a8537a239a080f074c89e719ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiMWM4ZWIxMzE4MmZlNGVkNTkyMTFhNWEzNDY0OGRjYWY5NzNlYmUzYmQyMDM3NWE4YzM0YjI1NzRhMjJiOTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyNDVjNDlmYTIzZGYyYjM2MWEwN2IwNDc0NDhkZDJhYmU4ODJjMjMyMTU0Y2M0ZTg4OWQyMzdlNjg4YzNlNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjMzI2MmMzNzU5ODAzOTVhMTg5MWRjMGNhYTc1OGVlMDExZjU2NzlkM2VmNGExMDY5NGVmMzBiMjE4NWM4MzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkNzkxNThkNDNkYTA0ZDJjN2ViOGU2MWRmODViZTVmNjIwODE3ZDRkZWI2ODZjMTdlOGUxY2JiNjFhN2NlMjcifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-25T21:54:20.691Z"
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:72cd60f0b5cf362d803fe2c5de334a3f3f2d01aef5f625f35bf023ce3665d7a6",
+  "claims": [
+    {
+      "id": "claim_6bfecff6adc74bcd9598df8942debb7e",
+      "statement": "AppNav hosts three routes (conversations as start destination, settings, chat/{conversationId}/{title}) with an implicit deep link mop://chat/{conversationId}/{title} used by Director notification taps.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/nav/AppNav.kt#L16-L39",
+          "version": "repo-lines-v1:sha256:e624f1f68dfc3faa492d4e00d2338abb968ff1bc7d159193694e5623ac36b45e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NTY4NjI0MTFjMTYzYzc5NmI3ZjFlZWM1ZjZlYWQ1OGM2YzRiNmFmZDc5YmI3ZGJjZjczYWFiYWM1ZDRkNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmYzUxNmEyOTI2ZjJlOGU4YmE2NmUxNjMwYmU3ZDZkZjBhYWEwNmU1YTJkNzUzODdhNzE1Nzk5YzBjOWJhZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5ODYwM2M3ZmI0MjMxZjg3ODA3ZjgxYzZmYTYwNzQxMjhlOWIwMjVjMzQwMzUwYmQ5MmQ1OTU4NWFhYjA1M2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_803379c431954f1b9eeab8415999959b",
+      "statement": "Route args are encoded with Uri.encode rather than URLEncoder because pathname args with spaces must become %20 not '+', otherwise title-keyed chats miss their arguments and open with an empty conversation (TESTS.org Deep-link tap 3 regression).",
+      "evidence": [
+        {
+          "resource": "repo://TESTS.org#L72-L72",
+          "version": "repo-lines-v1:sha256:56196f68c25d8b1fff4fbd9a34388396fb9fa8d466d71973ef8b0d91255ed390:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYxOTZmNjhjMjVkOGIxZmZmNGZiZDlhMzQzODgzOTZmYjlmYThkNDY2ZDcxOTczZWY4YjBkOTEyNTVlZDM5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYxOTZmNjhjMjVkOGIxZmZmNGZiZDlhMzQzODgzOTZmYjlmYThkNDY2ZDcxOTczZWY4YjBkOTEyNTVlZDM5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGRkYzc2MjJhZmVmZjQ3NWI4Y2Q3ZTBkNDllOGQyY2EwNGEwYWY2YTIwYzhhMmU1MjQzZDFhZWU1YWUzNmY3NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTIzYjIxNzJlNDlhMGQxNmFhYWJhNDU4YTlmOTM2YTQ4ZTUzMTg5NDQyNzA4ZGI2NDcwNzg4NGI4NjEyYjA4NSJ9"
+        },
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/nav/AppNav.kt#L27-L33",
+          "version": "repo-lines-v1:sha256:31286cb048d33d302738c29aa919a0dff944542647303eaa97cb86fa8666d19f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDkyZTViODhhN2JlN2QyZTYyY2I5YjA2ZDYwMjM3ODA0ZDQ0NjNjYWVhZGJkYzZhNThmZmQyNTA0YjUzNDNiOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODRhMWI5ZWMyNmYwNTBhOGIwNTQ5MmE4ZWE3NzUwZTVkMTY2NGU2NDdjYmY3ZTIxMjFhOWU5MGFmNjg5YzhiYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2Y1Yzg5MTQ0MGQ2YTY4ZWI0OGY1MzZiMjdmMDM1M2M1YzFkMjM1YmJjZjEzZWY4NzQ4YTIxYmQwZTkxMTdmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWM1NWUxOTRiODIzMzRiMDMwMjhmOGE2YzEwNzNmYjU2MmZmYjhhNDEzZDRkMDcxYjJkYTFhY2FlZDNlOTc3ZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b78599ab88294e1696fa202d0ebf540e",
+      "statement": "Taps on MOP notifications while the app is already open arrive via MainActivity.onNewIntent, which forwards to a deep-link handler that AppNav registers against the nav controller.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/MainActivity.kt#L18-L21",
+          "version": "repo-lines-v1:sha256:616285a08272e50469ab3198f209aeda5d3403990a32dfaae584fa2867bf8513:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTYyMzYyYTczYzkzNjc0NzA4Njk1MWVlOTljNWFmNTQ3ZDBlMTA5NTYyZGVlYTgyZDRhMzc0Mzg4YTc0NTY4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTQxZThiMTNlYzhkYzBmMzExODA1NWFiYmY4ZjIxYTdlZjI4YTE5OTZkNjBjNTBkYmU5YWYxNTU4YzIzN2M0MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzdhMWQ1NDkwMTAxMzVhZGVmNTIyOTQyMGUwZGZlNjllMDU4ODQ3N2EyNjg4MjU0NWNhYWNiZDI0ZWIzOTM4YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjZjODFhZGIyZGRkNDcxYmExMjFlZDFjMzZlNjY4ZGJiOWIxZmJhZmU4NTc2YzVhZjNlMDY1MDdmODNjYTdhNCJ9"
+        },
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/nav/AppNav.kt#L41-L44",
+          "version": "repo-lines-v1:sha256:3166544e3cc4c5276206542e3634ac93eb08f4b737dda805c9a8a9a0d7443503:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTNhZDQ2YWYzOTJhNzAzZjg5NGFkZDlmNzliYzZhZDgzOTA4ZTVmNzFhZDE5MTVmNzc5NWM2MTYzMGY1MDBmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWM5OWMwZmQ1NTFjZGM0ZDJjYzVjZDU5MzJhZmI3ODE1ZWYyMDkzYTVlNDhjNTNmOGFiZmY4NWJkZTFmMzhhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGJlODU4NGQxMzJhOGY4ZDYzYWUwOTg4YjIzZWU4YWQxOTg1ZjgyNmJiOTMxYmM5NjhhMmU4MzNlMWRhMjZmMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2VhOTQ3YWYwZDA1YWI2NWY5MmRkMGM3M2NjNWJiZjlhZWNlNTEyYjIzNDJkYTRhYjY4ZjgxZWFjMDliZTVlOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b2e3e1ad23474fd09d167657ca37d812",
+      "statement": "MessengerViewModel is built through an explicit viewModelFactory bound to the current activity's application because the default factory is process-cached on some paths and leaked a previous test app instance under Robolectric.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/nav/AppNav.kt#L45-L50",
+          "version": "repo-lines-v1:sha256:2a2947b24a1c69c18e4955c070b523d3b7db17c86dc4716b1c86ed698ff92b7a:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWJmNmZkMDE0MTEzMjE4NjI1YTBkZmJhZmVlYzliYWQ0ZWJkMjc0NmFhYWI0YzYwODY1MTJjYTk0NDk4ZTM1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTdiNzcxMjdjOTlkNTQ1MzdhYjMyZjZiN2E1OTlkMTM2MDA1MzllMzllODJkYjc2YWQzNTI1ZDNjZTBjNTBjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTFkZjNkZmQ1YjMyMzA1ODJkYjQ5NDYyZjg1YjcwNzRlOTZmN2JlMDhiODliMGEyOTc5OTA4Y2YzNjkzZDAwZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTgxMzczZDE0ZDcwOTgwODlkMTMyZDI0MjEwMDFhYzYxZDVlOGY0ODBhNDY0MjM0NTIxZjdjZjA1NzczZTdhZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_75a46566f739406891bdc1efeed0ed4a",
+      "statement": "Unread counts are derived in the ViewModel by combining conversations, messages and lastOpened (INCOMING and timestamp > lastOpened[id]); markOpened both persists the open time through Messenger and cancels the shade notification via DirectorService.clear.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L60-L79",
+          "version": "repo-lines-v1:sha256:ee8fbde35a6d1dba9093dc6869fba8c1b9325db3ccd5cf5e8e6cf2625430d515:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzNDRkYTAwNDk5ZTdmNDNjNmNkMGE5Y2E4NWE1ZmU5MjNjZjNiNDY4ZmQ3NzJmYjZmNmVkMjg2Mzg5YzMyMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjZTRlYzhiZTAyYjFiMDU3YzEwMWU3NzU3ZGVhN2IzNjQwM2M1Yzk2OTYyMzBhMWYxOWE5Yzg0MzZiYzYzYjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1OWFkMTg1OGQ0MDMzN2NiODNlZDFkNTkxM2U5M2Y1OTAwZjUyYmIxYmI2Yjc1NzNiYmY4ZGIxMTdhYjZlY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5OTY0MmYyMDRiMTMzOTA5YmM1ZTY5NzIwOWQ1ZTE3NWIxMzFhOWViYTAyNWJlY2IwN2Q1Nzc4ZmJjYmM1YzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a6c78dcebb9a41cc8a34b09077fdb384",
+      "statement": "send() wraps Messenger.sendMessage and reports the error message through an onDone callback instead of crashing, powering the ChatScreen 'Reply failed' dialog that preserves the draft (copies it to the clipboard).",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/ChatScreen.kt#L144-L152",
+          "version": "repo-lines-v1:sha256:aa1e736a039f268440eb5af54e70b51f98e86ace3f94bae544b23acd25037e4d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVlY2FkYTlhYzZmM2U4MjhiYjlhNDkzNGRkNTZiMjc2MWVmNTk0YWU3MjNmMWIwYWNlZTZiZTMwMGVjMWQ4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODg3MThkNjEwMDJmODlhMzA3Mjk4ODI2NmZjNGUwYTk3MTdmMTU3MGY2MmVjZTM1ZjUwMjdiYmFjZmM1ZDRiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTk5YmRlZmVlYWNhNjM0MGUwMjkwZGM4NmU4ODljODlkNWUxODlhYTViYTQ0YjU4NWIzYjcwNzM0ZjRhNjJkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2ZjYjFlYTNlZGQzNjQwNmUzZTU2ZjY3OTVhNDVkODZmOTAxMzhkMmJmN2U3NTQwNGJjOWFmMDRiZmNjMGE2YyJ9"
+        },
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L120-L131",
+          "version": "repo-lines-v1:sha256:e6ceb80f6268aa282be05564fb92e5a1bd7180cd2993714e062264c6da98290e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YmU0NjQwZTBmOGU5MjY0N2M2ZDQ0NmIxZDVkOWM4ZGVmNWFkODE2ODQ0YmIzMWIzOWE2MzMzMDE4OWJhYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3ZGI0YzdiMDRjMzhiZDU1NDE0NTEyYWFkMzQxZGMxYjcyN2FjOGRmMTMxODkzNGIzZmNhYWFhY2JhY2YwMWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljMjg5ZDg4M2IyZDI5ODFkZWQ2N2I3ZmVhNDUyMjIwZGZhZDM2OGE1OWJkMGJhZGFmNzMwNjU1OTE2ZTcxODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiYWYxYTQ0Mzg1ZWE4ODMzMzBmMTRkZDBlZTgxZDJhYjJiZTAzMTFlZTkyZTE3ZjM1NGQ5MjcxZTU3ZGJhOGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_776c21cec6ed441889f2b4d6069a1481",
+      "statement": "setHideSourceNotifications persists the app flag and applies it live to NotificationBus.cancelWhenCaptured, which the listener consults per notification; the ViewModel also exposes setBarSettingsLeft (bar order) and setPluginEnabled.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L137-L143",
+          "version": "repo-lines-v1:sha256:96f5b72e4938f87e4ec7c0ee81b9bf18562176d73748cc15ff1990843b94274a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQ3MzdjNTZkZmViNWRlOWY1YjgyZmI1YzRjZjdhNzFlOTJjMzY1YjEwNmIwYmVkOTk2Zjg0YzFlMDlmOGQzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjZlMTY1NDdiYWM0NzUyNTlkYmEyYTdhMTAyZTE0NDBiMzk5YmY1YjcwNTg3NmRkYTQzZDYyNzY2NmY4YmRjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzVjYWMyM2Q4MTBkZWE2N2E4YmNlOTcxZWZjNjg0YjVhMDE0MTkwNjY5NTM3M2E3YWY2Njk5Mzk2NzE1YTUxMCJ9"
+        },
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L93-L110",
+          "version": "repo-lines-v1:sha256:1c0dcc58b2f29fb5860002822ee561918e567a13c9e92959daec89831614be20:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkYjY0ZjhiNjBkNzRlZjZmMjBiNDk4OGM1MDVmYmY0NzljZDBhNGM4MmFiNGQxNzliNTlkNDNlNGVhNGYzMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExZjFiOGM0MWJlMzI3M2FiYWI4ZTMwN2Y3NzlhMzA3ZDI0NDk3YmQ2OThiN2U5MTFhN2IxZmVhNjZlN2FkZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiYmI1NzM4NGZjMjQyMTIwNGIxYzc3MmIyYzFhNTdlMjIwZmZhY2RhMjc3YjJjZGE3YzIyZGE5OTI2MDg4OWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9ce6cff0615548e99c80d9088eb2a6dd",
+      "statement": "ConversationsScreen uses LazyColumn(reverseLayout = true) so the newest conversation sits at the bottom of the list (thumb zone) and stays anchored on updates; a bottom bar shows Settings and per-source-app launch buttons ordered by the barSettingsLeft flag.",
+      "evidence": [
+        {
+          "resource": "repo://TESTS.org#L74-L78",
+          "version": "repo-lines-v1:sha256:4d25614719d10eea04c62b76d0e3010426622d7833ac7b3fb080d7162d15e0d5:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJlMDVhM2Y1NjQ1OGJmN2ZlMjNlZGI4MWIwMjEzOWZiMWNjM2ZjMDU0NWZjZGQzM2JkYzM4ODIwMDM0ZTIxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTEzNmExNTFiYmU4NjQ1MjY0ZjA4NjI3N2MyMGEwMTUyNzg3NmI3N2JiNmUzODZkMzc0YWMzZDRjMWRmZTdjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDBiYTBhNGJiNmE1YWJiYzZkMTgwNmFlNjc5MTViZDdjODE2MTNkM2JhYTcwOGIwZWRiMTZmNjhkM2E2NTZlOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDQ4NDJlZGRiZjVlOGM3ZTA0YWQ2NzVlZjc1ZmZlNDcxYWJkNjY2MTMyYzBmMTFkMWM0Zjg2NTY0NGRlNDlhZSJ9"
+        },
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/ConversationsScreen.kt#L96-L140",
+          "version": "repo-lines-v1:sha256:720f2ec5edfdeb1a091d34ef606912a709650154c202d52be2379d7b07e0f71e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5ZTMxNDI4NDgxNmJmNjU4ZTRhYWM0YWE5MWE2MTc2YjA1YzRhZDZmNmQwZGE0ZjU0Nzg0ZGQ5NjQ1OWU4ZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNGJkN2Y3YzEyYjI2N2YxMTc5MTA5NTk5NjVhZTY1ODRjMTYwNmE1ZDY0OTExYThhMDZjOGYyNmZkMWExYzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1YTkxNDdiYjQ0NzVhNzQ3ZDY0ZjdlNzQ2NmZlYjE4ZTliMjM3NTg5NWYxN2Q2ZTAzOTY5NGMwYjkwYjJjMmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1YWEyM2U4M2QzNDk4ZmQ1OGZmMzMyYjUyYzk3NjM2ODcyMTM4NWY1YWUyOWNkMjBkMDA5NThiMTljZjJjZWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a456447a847f4628a2220aea41810b69",
+      "statement": "ChatScreen also reverses layout so the newest bubble anchors next to the input bar with IME open; bubbles support long-press copy-to-clipboard, text passes through linkified() using Linkify.WEB_URLS, and the open-in-app button sits inside the input row.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/ChatScreen.kt#L167-L176",
+          "version": "repo-lines-v1:sha256:f16e6cc2c08634472d477fb64408e6d7e14c4a9b5fe4981e797299f9ea0cdc62:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlMDQzMTgzNjhlYmUwZmNjNTlhMmQ5ZWMxZmY2YTk4OGIyMDYzMThhNDM3ZDlmNjdhYWYyZGM1NjA2NzhmZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwMDIzNjZkZjk5YWM2ODRhMTg5MzhlNzY5MDY0MzMzZjgxNGY1ZTc3MTlhMDNhOTQ1ZmE0MDRmY2FmNjQ5ZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxYmIxNTQxNGRhNGFlNWNmNGI4MTM3YzYzZjY0NDUwNWVlNTg1MWI4NDNiM2Y5NTA5NThjMWFmNzE3NWVhZjQifQ"
+        },
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/ChatScreen.kt#L96-L135",
+          "version": "repo-lines-v1:sha256:8fe1d16c2541008795b3da4521a326c709e7b5810761a03bd9a8e1e3698fd796:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5ZmFkYTA2Y2U4NTk0NGMxOTEwZWU3YTYyOTE4NzNjNzdjOTVkYzI2NDA5MzkxNjgzZmU1ZTYwMDRiZGVkMWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1M2UyNDBkOWYzNDU4YjdjZjFjZWM0YTNjNTFiYWIwZWFjMzQ3OTRiMTM3MzUyNzRmYmViZTJlNTllODUwNDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0MTc4ZjQ0ZTFmNTY2NmE3MTI4ZjExMzU0ZmZhOThiMDlkNmUzMDIwYTE2NzVmZTc4ZTQ2NmE2ZWZkMDg5MTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkM2Q0OTU2NzllZTE1OGQ3NTE1OTFjY2E3YjMyMGJiOTAzNzA3M2VhMjlkYjUzNGU3MTMxYzdkODQxMjZhNjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d5bc5e2f12f3416c9d231c29ee10496e",
+      "statement": "The ViewModel's deleteConversation tombstones the conversation in Messenger and also removes its Director notification so the shade cannot resurrect it.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L192-L195",
+          "version": "repo-lines-v1:sha256:493338af33befda50f8d28f4a4047a169c3c7bc853c28d65e4b5d56814ec7296:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzMyMGJjYTY4MWI3N2RjMjQwNDFiYzRmYzMzMzk2ZjQ2OWRkYWY0MTcyNzY5ZTdiOTczOWE5NjBkNjNkNDczNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2U4YWY0MDNkNzI2NjMwMjg2NzEwMzhhOTIwZWI2YzEyNjFkYTczZmY4YjQ2YTZkZmJmYTk2NzA0YTIzNzVlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDkwOGEyNGMyZjYxNTFmNDM5MGJkMmJhYjhmYjhmOGE2YTQ1OWZhZmYxN2YyOTU1ZmMxOWYxMDUwZTAyNGY4YiJ9"
+        },
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L132-L136",
+          "version": "repo-lines-v1:sha256:84196eecdd9c4b33a05a43fed91e91486b908901bb226fbdcc9623221a57abd3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGNlMWFlNzQ4OGIxY2RjYWZiMjNkNzk4ZTA2NTY4ZTQzODMxYjEwNTIyM2IwODgxNmEyMTM3MWRmOTBhMTIwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTA2MzcxZWJlNjAyYjY2NzEyMzRiOTM5NTRhMmI5MWIxNDEyMDNlNTU4NTY2NGI4NmRkZWFkZmYyMjAwNDM4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzc5Zjc4ZjI2NWRlZWRkMjAxZjNiN2M2ZDg2MWNkMzdiODc5ZGIyYmNmMzgxN2YwNWQ1Nzc0ZTMyOWM1YzEzNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c3ea236482fd4eb8b174626568f33a3d",
+      "statement": "Source-app launching (sourceApps list of installed supported packages, launchSourceApp, appIcon) queries PackageManager at runtime; under Robolectric none are installed, so that part of the main-screen bar is device-manual per TESTS.org.",
+      "evidence": [
+        {
+          "resource": "repo://TESTS.org#L13-L15",
+          "version": "repo-lines-v1:sha256:3ba7be8ff443d24994976e23f5b616634bc9c1cd5986bd916cb90f71afe098dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjJlNGMxMDMxZDEzZThlM2NhOTY4NjYxN2MzYmIwMGNhYmZkMDg4NTc2ZGYxOGQ3YzU1ZWE4Nzk0MjJlMmMzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGUwZmQzZjk2YWE2M2E4MWVmNGM1ZDY3Nzg0YmI0NGI5YjJkZDdiMTRkY2FhN2ZkOGYwM2E3MzNiOWMyNTVhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjA1OGRlNzllZjZjZWI2ODMwMGRlMzAxZTIwODViYTUxZmQwYTVjOGFjZGRkMDVjYTQ1ZTQzNDg1ODE3YTU0NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDM3ZjYxYjRkNjBmMGU0OGNlOWUwOTFhMGUxZTZiNTFmMGU2OTE3MzljODE4YWQwNmY2MTdhOWQ3YTA3MWU1MyJ9"
+        },
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L145-L170",
+          "version": "repo-lines-v1:sha256:7a14cc3d5f7d15b3209d2ec88421983b8bd422b0d169589f67cb035683afef4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4NmNlZjhjMDk2N2E0MmI3ZWRiYzhjNTE3MWE5OTRhY2UyYTYzOWU1YzE2YzhmODU0YmQ1MDU5NzMwOTI2NDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlOTNlZDc5ZDU0MTNmMDQ0NDI5OWFhOTgxZDIwNjA1MGI1YzliZDhlMjhkNmY3OGM4ZWJlYTdkMjYzM2NiZDQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-25T21:54:20.691Z"
+  }
+}

@@ -15,6 +15,9 @@
   to prompt which one to tackle
 - manual test checklist lives in `TESTS.org` (user keeps statuses) — whenever we fix a bug,
   add or update the matching check there
+- repository memory lives in `openwiki/` — after implementing a feature/bugfix (or when
+  architecture, behavior, tests or build/workflow change), run an OpenWiki `update` pass
+  and revise the affected page(s) so claims and prose stay true to the source
 - automated tests: every new feature/bugfix must come with a new (or updated) test in the
   JVM E2E suite (`app/src/test/java/dev/pausa/mop/e2e/`, blackbox via Robolectric; extend
   the harness rather than poking internals); keep TESTS.org's "Automated coverage" table
@@ -53,3 +56,20 @@ gradle --console=plain assembleDebug        # debug APK
   up-to-date checks make re-compiles take seconds.
 - Do not pass `--no-daemon`; let the daemon persist across builds (it caches the
   toolchain and configuration).
+
+<!-- OPENWIKI:START -->
+
+## OpenWiki
+
+This repository has a generated `openwiki/` evidence index. It is optional just-in-time context, not required startup reading.
+
+- Do not enumerate, preload, or search wikis at task start. Use retrieval when the user asks for it, when unfamiliar architecture or dependency behavior materially affects the task, or when source inspection leaves an important uncertainty. Stop once the question is grounded.
+- When those conditions apply and OpenWiki retrieval tools are available, use `openwiki_search` for just-in-time context and `openwiki_read` for the relevant complete sections. If search returns `workspace_required`, ask which listed workspace to use and retry with its ID.
+- Use `openwiki_list_workspaces` or `openwiki_list_wikis` when workspace membership itself needs to be discovered.
+- If the retrieval tools are unavailable, read `openwiki/quickstart.md` and follow its links to the relevant pages.
+- Treat source code and tests as authoritative. A brief's unknowns and review items are verification gaps, not automatic requirements.
+- Prefer the narrowest quiet validation that proves the changed behavior. Preserve complete failure output.
+
+Use the repository's documented maintenance process to refresh generated pages after source changes. Check its configuration and completed runs before relying on automatic updates. Do not hand-edit generated OpenWiki pages unless explicitly asked; prefer updating source code/docs and letting OpenWiki regenerate.
+
+<!-- OPENWIKI:END -->

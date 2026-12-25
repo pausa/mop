@@ -1,5 +1,20 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-25 — OpenWiki init + wiki-maintenance rule
+
+- Generated `openwiki/` from current source + tests: quickstart, core architecture
+  (Messenger/PluginRegistry/DI), notification-bridge pipeline, persistence (chats.json,
+  SecureStore), UI layer (nav/deep-links/screens), background services (Director+manifest),
+  testing/verification (Robolectric harness, e2e scripts). 7 pages, claim-cited.
+- AGENTS.md: new rule — run an OpenWiki `update` pass whenever code/architecture/tests
+  or the build workflow change, so `openwiki/` claims stay true to the source.
+- Removed GitHub Action `.github/workflows/openwiki-update.yml` (unused; user doesn't
+  run GitHub Actions).
+- Patched installed OpenWiki v0.11.0 (`dist/ingestion/code-mode.js`, `if (options.createWorkflow)`
+  → `if (false)`, original kept as `code-mode.js.orig`): (re-)init no longer generates the
+  `.github/workflows/openwiki-update.yml` cron it hard-codes. Reverted automatically on any
+  OpenWiki package upgrade — re-apply if a workflow file reappears.
+
 * 2026-12-24 — Open-chat unread fix, bubble copy/links, hide-captured toggle
 
 - Read-state: message landing in an OPEN chat no longer counts unread — ChatScreen marks opened on

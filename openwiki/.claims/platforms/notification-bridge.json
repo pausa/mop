@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:2e1bbe5b69abc0e38761bef1bb6844f6816a6ba7124cb5ef4ff415b55b613bff",
+  "claims": [
+    {
+      "id": "claim_dfc3d94fd2c3448fa8648c30d5d59d92",
+      "statement": "The notification bridge is implemented by three cooperating pieces: NotificationBusService (system-bound NotificationListenerService running extraction/dedup), the static NotificationBus object (Routed flow, PendingIntent caches, echo tracking), and NotificationBusPlugin (PlatformPlugin turning deltas into Messages and replying via RemoteInput).",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L28-L48",
+          "version": "repo-lines-v1:sha256:939a0e19eead846a4002214607f4a9cd7e2695fd4338b8514eb4b95bb7e5696f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwZDBhNTMwZGQ5NDFmNmU3NWY1ZmExZDBmOGFlNmE5MzU1MzZiODRmZDM0ZjM1Zjk2ZGJmZmUwNmQ4YjM2NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExYWFjNjNhZGQ4NjI1MGZjYmEwMGM4Y2ExNmEwYjc4MjFmYmQxZjJlYWVmMzdjZDEzNmRiYzY3YTVkNTg4MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5NGRkNDdjZWRjNjQ3ZGNhM2M0OGFjY2M0YzMzMDdlOGRmMjhhZDJiNTc3YmJjNGRkNzhlMzJjZWY3Y2RjYjAifQ"
+        },
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L291-L373",
+          "version": "repo-lines-v1:sha256:f8e2f03082d19e84a03ad27ce958ccf7b4b602b0d01b07b51810d0e85cd5ac17:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3YTUxOWY0NjJkOTA5ZTMwOTk4NTMzZDI3YTgxZWFjYWEzN2IwMTgwMTRiMTdhYjVkZjNiOGEwY2Q3NDgwMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjMDczMWQ5YThkMWE0MDY5NWEyYjIyMTZkMmU2NTgxMzEyMjkxZDJkZTRhZDA2NWFmYmU4NGE2Nzc4ZjQxYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmMDA2NzJjZTAyNTUzOWUyOGQ1ZjdjMDNhNGM3NDJjZjJmNzU2MzQ5YmVmODBiNzhjM2UyOTdkZDFiYzNmMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzNjhiNWY2YzY1YTQ1YzFmZjgwODFhNTAzMWNjNTVmZWY4NjBhZDFkZWNmZGRlNjAyNmNiNTZjZGVkNjhhZTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1a1305f191bb413881226e9f5e3df2b8",
+      "statement": "Interception is restricted to SUPPORTED_PACKAGES = WhatsApp, WhatsApp Business, Telegram, Signal; any other package is logged once and ignored.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L169-L172",
+          "version": "repo-lines-v1:sha256:7500f2b7c0c1765d871bb33c00447ba5ab27c02a4bd498c8f4ca281e91355519:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjg0ZmRlY2M1MWQ0MGZmNzIwNjY0YjU5YmJmMTE3YjA3YmVjYjk1OWVlY2JmZmEzNzQ0NjNhZTZmYzRmNmRhZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGFiZmEzOTI0NzUyNDU2OTE4MmYxMmIzMjVkNzk3OGNkNjcyNjJkMjMyMjgxYTgyYjU0NmI4ZGY4NjU2OGM0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2FmZTVhNTA4YzVmMWIyMzQwMzU1ZmRlYmNhNzFjYmFlMWYzODE1NzhhOTM4M2VkNTU3NTBiMTEzYTY5MjdiMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTgxYzdkYTE0MTM4NjBhYmZiODFlNGE1NWE2ODk0YWFmYmM1MzBiYTdhMzEwZjI0NjVkNWFjOWY1YzA2ZmZkYyJ9"
+        },
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L55-L58",
+          "version": "repo-lines-v1:sha256:8f5a86f066573d32d6679a5656c025b876fc5387d73fc9048512f55a4fcf715c:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZmMWVhM2E3ODExZGZmYmFlNjk5MzgxMzQwMWRlMWYzZWUxNTJiYjgwNmY3ODU2MzBiNGIxMGQwN2UyZjQ3MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzU5N2U2OWQzOGUwZDE0MDgwOWZmMDhjNjY5OGM4ZDgwZDdlMzRmZDA2OGMwNDY4YjhmMTc3NzAyNmE2NjMxNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzZhZTBkZDAzOTZhOTZhYzQyNmVlOTJhZDlmMGVjMzJhYzNiMDUxMzUyMjU3OWY0NjhiZGQ1NTEzYjAwZmUxYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2EzYWUxOTU2ZTg4NzIyYzk2ZTY5MDhkMGVkYTA5MDIwNWE5YzRjNmI2Y2YxMDVjMTRmYjJjOWNlOWViMTdjYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8ab5ad2420c24c84bcd1b55370054082",
+      "statement": "Message extraction prefers NotificationCompat.MessagingStyle (per-message sender/text, last 20 kept), falls back to InboxStyle EXTRA_TEXT_LINES for bundled summaries, then to EXTRA_BIG_TEXT/EXTRA_TEXT with sbn.postTime as timestamp.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L249-L277",
+          "version": "repo-lines-v1:sha256:a08e77c44f6b0cbd6dcec031de0caa43bb0b8b887f301cc0220f2d8003775d76:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzMWRmMzJkNzBiYjQyMzZiZjFkZmFjNjhhYjM4MDQxOWQwMTVkYzFkNTNiMzEwN2ViOTVjOTA5ZjBmNmZjYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0OGYyOGE1NGFhZmQ5NzU3NTdiNDFlNDA4YjliODUzODQwOTk1ZTk3OGJmZDRmZjc5ZDJhY2RlNGFjMTNkNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0YjE0ZGNkYjZjNzcyOGU2NjU2Y2I5ODRiNWIwYzAxMTQ1MTM4ZmUxOWE1OTg4OGE1NzRlMDZkNTEwM2RkY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1MDlhMjI2N2Q2NTA2ODI3YTFmNTRlNzA1YjNjYzNhYTg5OTRlNTczODA1YjhkMTdhMjNmODVkNDdjNDQzYjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_88cb4ced26774e02a7a5fd8588d456d1",
+      "statement": "The conversation key is derived per notification as shortcutId, else title, else first sender, else pkg/notificationId; reply actions (remoteInputs non-empty) and contentIntents are cached under that key and refreshed replace-on-better: an actionless repost never evicts a previously cached action — dead actions are only removed at send failure via evictReplyAction.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L179-L215",
+          "version": "repo-lines-v1:sha256:8db0675726751577d539ad254961203537473e96744ae36086c27fd4bed07b49:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViY2QxZDkzNTliMjdhMDFmM2QxNTQ4MGFkYTU1Yzk4OGY1OWQzZjdmMmZjZDRlNjAwYjQzZmE0NDZhZGFlOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljNzMyYzc5OTg4ZGQ3ZDVjYTM0ZTFhZDVkZTM0MmI3NmQ4MjhhNGVkMTUxZjk1NTlmODUzZTk2ZjQ5ZGM5YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxN2IzZDI0NDcyYjUyOTkxZjU4YjE2MjNjMDg0MDBiZDc3YmI0YTI4YzAwZjcxODlhMGZlZDk1ZjJhM2MzOTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0c77ce73cf0e4170a088fe2fa74c072b",
+      "statement": "Per-notification dedup maintains a seen set per convKey of previously extracted StyleMsgs; retainAll(current)+add(new) yields only never-seen deltas so listener reconnects re-posting full style history produce no duplicates.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L199-L209",
+          "version": "repo-lines-v1:sha256:9b755a3248192823b15e82741d480e7bfbe9b908561cb4d778aa8eeb4b52c5b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNTZiYzcxZTY1NjI4MWI4NTA1OWIxOGY5ZWUzOGYwMjMxZjNkM2Q0ODdhN2ViYzIyN2EwYTJiMDY0OTk0ZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiZGY3ZGRlYzRkMDZiMGU5OWFjZDYzNjJmNDMwNjdkNzhkMWRhNjljYmZmODQzNDZjOTJjNjZiOTMyOGE5YmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhYjcxYTRhZjFkYmU0OTI1ZTc4YWM0OWI0ZGRiZDk0MTY0NGI3ZDQwOTMzMjA1MGYzMDYwMWQ0ZmM3MzNmM2YifQ"
+        },
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L284-L287",
+          "version": "repo-lines-v1:sha256:ae2452aab49dd279611a16de5c5215d6e80c014f728b0bb269d48e1500fa09eb:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdiZjBjOGUyYzdlM2FlNzY4NmRjNWY5ZTM4ZmM2NGFjOGUyODU0NzFhOWIzNjc0NTljNjk4NzRhMWIxM2Y5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjgxNzZkZDNkZjcyZmRhMjkwZTA1M2YyZjRmNDM2ZDcyM2FlZmU5NDcyYTM5NTJkYjM4MGZhNzJjZmY0MTg5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGYwMDY3MmNlMDI1NTM5ZTI4ZDVmN2MwM2E0Yzc0MmNmMmY3NTYzNDliZWY4MGI3OGMzZTI5N2RkMWJjM2YxMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_802c92308ce1414791cd8d3750e9c385",
+      "statement": "Self-echo suppression: a StyleMsg with sender equal to the style's own user name is always an echo; any other non-null sender is authoritative and never suppressed; senderless messages (WhatsApp echo reposts) are suppressed only when the text was marked by MOP's own send within 120 seconds (markSent records each send; ECHO_WINDOW_MS=120000).",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L113-L127",
+          "version": "repo-lines-v1:sha256:28c63fe9d9fd09f512c8e74ae766ee9f31be6be08dc39b97b3bbad70a45bb14b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMWFmNzVmZGRhYTQxZWY3ODAyOWQzNGIzNTRjZjYxMGJjNzFlMDQ3YzIyNzgwYzg4ODFhMzJlYmRiOWU5ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzOWFkZDE2Y2E2NThkYzgxMzFjNzZkYjc4NDlkNGIzMmE0YmU5MWI2YmFiMjg1ZWY2YzY4MTgwNDUxNTE0NzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkNTkyMDdjZjU5NDUxOWJiMTAwOGU4MjAxZWU1NGM3NGYyY2RjNTYwZjQ0OWFhZGYyODQyZTUxNmZhNWZjZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiNTFjMDJmM2Q1MTNkNGMyYzA2NjcxODg3YjZkN2JmZTNjNTRmNjZiOTNiODI2Njc5ZGI2ZjMxY2FkMDM0NTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_16cd7a6dee19462292d985eeb8a444b4",
+      "statement": "onPosted returns true when the notification carried only own-echo content so the service cancels it from the shade; with reduce-clutter enabled it also returns true to cancel routed-or-deduped notifications, but never for call notifications or un-extractable ones.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L198-L218",
+          "version": "repo-lines-v1:sha256:c378c6146f26d5d56a63d1d745095c710c3d2bb67511eaaf9932354110ff0d76:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5MDA5MmIzOGVlYTlhOTEwM2YwYzY0YzkzNGUzNzkxMWQ0ZmVjY2JjZjBjMTVjYzEyOTNmOTJjNTdiNmRmMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyZjg0NDcyM2ZkZDJmZWQ4NWQyMTY0N2RkMDUxYzgxNmU5ZDljMDRmOGNlNzhmZWMxOGE2MzE1ZWUwYjA3YzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzZTQ4YzJhZGRlOTUxMDA4YzQ0Mzc3M2NlMWJjYThmYzc3ZGUxYmJlNjdmMzExMmIxMjcxNWVjMDcxMzI4YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4OWE2YzA0NmY3ZDdlNjI1ZmNiMmFjZmUwNDMzMGJhMWUxZjMxMGUwMjczODcwM2Y5MDUyOTdkNzRkNzM4YTcifQ"
+        },
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L293-L304",
+          "version": "repo-lines-v1:sha256:7651204d5fb333778f4c60118240a35687af45a37ba75a2cc294e4d7cb2069d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlZjlhNjJiYjkzYWYwZDM5NDdlZjMwN2IwMjA4NWMzN2ZhYjg2YmE4OGNmOTQ3NmVhZTIzOTczZDBkYmRiOTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkZDA0NjFjOWMzNzU5M2Y2MTE0ODcyMGUxOWVhYjdjMzk0ODk5ODcxNDFlZjAxNDA0ZjlmYmVlZjBkZWFjMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxZDFlNzFkMTRkNWNkOWY0MzVkYmRiZjkyZjk2ZmI0YmJmNjIzYjg1Y2Y4MDMyNTdjMzcyMTVjMzVjNjNmMTIifQ"
+        },
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L60-L65",
+          "version": "repo-lines-v1:sha256:b3ee6330a74266f1858a75bdda9676ffd81bf699d18fe29ed14ece706579c6be:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDU2YjAxOWQxZjkzODNmYzgzNzIwM2M2Y2QyODJmM2EzNjI5NmM1MjljNTRmNThlMzA0Nzk1NDZkZTdjNWU5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzc2N2ViZGI3OGM0YzNkY2Y2ZDQ1N2RjZTk1OWEwZDJhMjU4MDVkYTEzZWEzYmEyOWNhMWEyMjBhODA1Y2IzMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTRkMjA5NjA3MmYwNjg4MzJjOTI5NDRjZjNlNTBlZThhYTYyZmRjY2JhNDZiNGMwY2FlYjNiZDFmNjdjYWY1NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_55a4c4e90b1a46fc9c7ba5277faf4778",
+      "statement": "Call notifications (CATEGORY_CALL) never create a conversation: routed into an existing conversation of the same title with a phone-emoji prefix, otherwise dropped.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L374-L392",
+          "version": "repo-lines-v1:sha256:96aacce6951c81aee87b736c414cf149c285fdd4051325a9ab9c8b363d65c915:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkZjliNGViZjBkOTUyNzkyY2U1NmI3NzcwOTM2ZjMzOGUzMDA4ODhhMmU5YWQxY2JjYjBhYTZlMDRmYTZlOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMDE4MjA3OTFjZDBiMDI5OTA3NGI4OGQ5NzUyZmViNTc0MjVmMzJlY2MzNmM2YzA0MDAwYzZmYWMyNjNkODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkMDgyMmMyYzI4MmFiODIyZTRmNzZjYTk5NjA2MWM1MWEwYjQ4NzlkZWM4YzY4M2I3N2Y5OWNmZTQ4MzNmZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhYWM2ZDY4NDFiZjU2MTdkZDk2MjY3ZWUwMGQ4MzI1NDQzMTNiZWM5OWY3MDg0YjFjMTMzMDdjZGRlOTZmZmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7e9f3e99dda64483973858336231ffa2",
+      "statement": "Cold-start race: the listener can capture notifications before the plugin's collector attaches, so collectInto queues up to 128 Routed events until attach and drains the backlog before subscribing to the live flow.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L64-L98",
+          "version": "repo-lines-v1:sha256:1af505089e91d2b44bf39385a72ff98396514f17e265675fd1267c968a03ab57:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1OWFhZmIzYjUxNWM5ZDhiYzUyODA4Njk5OWVjYTRiYzcxZWYyYTY3MmZhMmE5MDIxNGIxMTU4OWVkZDczYzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNjkxNzQ2Y2QwNTgyYTljZDM3ZThmYmRmMDlkMzFjOTFlZmZkNTZhODRmZDcxNjI5OTIwNDA3YTZjNzViNWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyODc5YmZjNTU1NDM5MGJmMzRjNDE2MjUyZWQ0NDZiOWI3MDFlMGM4OWUxYzY4ZGQwZDYwNTFlODNhZDhkZDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2751e605c0d84aafb302f69e3db3d9e1",
+      "statement": "Conversations merge by display title across different convKeys (individual vs bundled posts): the first key creates notification:<convKey>, later keys bind to the same conversation via keysByConvId/bindConvKey; accepted cost: two same-titled chats merge into one.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L130-L159",
+          "version": "repo-lines-v1:sha256:178148fa33568f65f623109b4e943e19f06dd057fc808e3d4778040273f41c45:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMWU0MjBmNjEwOTk4ZjAzNmI3Y2I3MWFmZmU1MDUxN2I1NWFjNTg2NGI1MmI3MmQ3ODAxNGZkMTU3NTk4NDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxZmQ4ZDMwZjY1YzMzMTVmNGE1NDQwZTA2OTYzN2VkODMzYWY3Y2MyNzdmNGMwOTE0NzNkMGIxNGQyNjQ1MWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzN2I3MmQxZTMwOGY0NjA2YzQyZjQwMDY2M2M0NjIxMDZiNTVjYzJkODM2OGM3M2JhNjdlNzdiMTcwMmM1MzkifQ"
+        },
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L374-L401",
+          "version": "repo-lines-v1:sha256:3ba8a3b3bceaa576f15810e72850143fb7cfa590e0def3ff4883c3d1175298f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkZjliNGViZjBkOTUyNzkyY2U1NmI3NzcwOTM2ZjMzOGUzMDA4ODhhMmU5YWQxY2JjYjBhYTZlMDRmYTZlOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjM2UzM2JlYjhmMjgzMzljZWE3NjBkYzU3MzM4YzFiNzc5OThjOTdlN2U0OThiMmRhNmZkMDM4ZmM2NjI4NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkMDgyMmMyYzI4MmFiODIyZTRmNzZjYTk5NjA2MWM1MWEwYjQ4NzlkZWM4YzY4M2I3N2Y5OWNmZTQ4MzNmZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwNDk0ZGY1NDg1YzM4MDAzZGQ1ZTc1YTM5MzZhMjFmMWY2OTU2OGZjOTEzMzE0ZTMzNmMyNDcyOWIxMDc0ZDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_536ea8ee2040403f9c956c326c4dd04d",
+      "statement": "sendMessage() tries cached reply actions newest-convKey first, fills every RemoteInput result key with the text, marks the text just-sent for echo tracking, and evicts failing actions; if no action is cached (or all fail) it throws IOException telling the user to reply in the source app.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L340-L373",
+          "version": "repo-lines-v1:sha256:e744876b68a8184b275945174a9a10df5e3b08af49670ca583e93732cd83dcab:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNTliNGIxODljMDA0MGVkZjgyNGQ1YTRiZjAzNDZmY2FiOTliZTczYjZhZTZlOTYyMjM1MGJiY2EyNzg0NGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjMDczMWQ5YThkMWE0MDY5NWEyYjIyMTZkMmU2NTgxMzEyMjkxZDJkZTRhZDA2NWFmYmU4NGE2Nzc4ZjQxYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5NmZkYTA1OTBlY2JhYjQ3MzEwN2Y2N2M2NGI0OTA2ZjdlMjk2NWY4YTI1YmU3YzY3YjFhZjE5MzY3MmYwZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzNjhiNWY2YzY1YTQ1YzFmZjgwODFhNTAzMWNjNTVmZWY4NjBhZDFkZWNmZGRlNjAyNmNiNTZjZGVkNjhhZTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_af3b9ccb4a8943b2aca9dffb0d85e17e",
+      "statement": "openInApp() falls back in layers: send cached contentIntent of any bound convKey (exact chat), then the source package's launcher intent (front page), else return a failure reason for a toast; failures log under tag 'NotificationBridge'.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L219-L247",
+          "version": "repo-lines-v1:sha256:514f8cddafd23791bdb8350856c72edc297a81f7a62e40f1f964ac03e52e753c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1YTg4NzQwZTAzOWRjOGExZmEyNTc1MDAzZWVjMzQ3MjM3M2I2NjM2MDI2NjI5M2Y3MzI0NzMwNTczNjE5MWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxN2IzZDI0NDcyYjUyOTkxZjU4YjE2MjNjMDg0MDBiZDc3YmI0YTI4YzAwZjcxODlhMGZlZDk1ZjJhM2MzOTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3YWJlYzg1N2NjY2M2YWI1OGU1ZWQ5ZDhjYmU2MjFjOTg5MzJmNDQzOGQ3ODVjZmYyZjFlZGQ4Y2EyNWE1YjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7010823baa884dbcb13016aaccf85e3f",
+      "statement": "The plugin guards against reposts whose style re-emits the last message with a drifted timestamp by tracking lastTexts per conversation and routing only messages whose text differs from the last routed one.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L324-L326",
+          "version": "repo-lines-v1:sha256:1a33d6ed4d9a5a5b9f8afabc93071e022c2a990c7ebbcee7dcf7faada1ef91b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZhNjBjZWMxMjY2ZjE0MjllODgzNzY0MzZiYmEyOWViNWY4ZWY0NzE5Y2MyNTBmYjUyODRjMDUxNDYyNjY1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGZkOTYzNWI2NmJlNjBmM2Q3Y2UwODNjOTZhOGZhYjBhNDNmNzZjNTA5MmVlYzgyMWMyOWYzMDZiNzAyY2VkNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmViYzdmZjcwNWMxZmJhYTUwNDAzZmM5MzQ5Y2I5NGQxZjFiYjE5OTUzNTdlYThmZTI1ZGZkOGU4OTMzZWM3OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzEwODcxZGNmZjEyNmNkMjU0YzUxODBlZTk4ZTgyMDFkYWJiNzVlNDBhNTUzOWZkMjQyYjlmMTVlOTVkNmM2YSJ9"
+        },
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L395-L399",
+          "version": "repo-lines-v1:sha256:6bf3c0435c0f00cad2fcbefcd121d377f6eb7e01ab92edea4164b0f56b9c7a72:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTc3OWIyMjRlMzlkZTAyNjljZDg5NTIyY2U4ZDIzN2E0Y2QyZTJkMTFmOGZhZjUwYjEyMmIxY2I3ZDFiMzlhOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjNkZDg1MDExMjlhZWM5NzBhMmJlNjg0ZGEzN2JhMzIwYWE3OWVmZWU0NGFiYTUxZGZmMDY1MTYzMTM5MmRkNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmYxZGQ3NDRkZGYwN2QwYjZmODllNDI5ZTk5M2Y3ZDM2MTUwMWRjZDU5YjYxZGE2YWJlZGEwNTY3MmYzY2IxYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmEzYjJhYmIwODlkYTgxZmIyODk3ZjA4ZTRhNGU2YzQ1ZTRlYTQwOThmZGM2MDA0ODE2OTFhZDJjYTM5MDNlNiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-25T21:54:20.691Z"
+  }
+}
