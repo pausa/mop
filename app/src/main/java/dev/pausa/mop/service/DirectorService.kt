@@ -18,6 +18,7 @@ import dev.pausa.mop.core.PlatformPlugin
 import dev.pausa.mop.ui.nav.Routes
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -99,7 +100,7 @@ class DirectorService : android.app.Service() {
             .setStyle(style)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
-        mgr.notify(convId.hashCode(), n)
+        mgr.notify(notifId(convId), n)
 
         if (notified.add(convId)) updateGroupSummary(this)
     }
@@ -163,6 +164,18 @@ class DirectorService : android.app.Service() {
         private val titles = ConcurrentHashMap<ConversationId, String>()
         private val notified = ConcurrentHashMap.newKeySet<ConversationId>()
 
+        // Stable per-conversation notification ids (hashCode() could collide between
+        // chat ids and would clash with the fixed summary/persistent ids).
+        private val notifIds = ConcurrentHashMap<ConversationId, Int>()
+        private val nextNotifId = AtomicInteger(NOTIF_ID_MAX)
+
+        /** Stable notification id for a conversation; survives process restarts weakly
+         *  (ids re-assign on restart, harmless — just a new shade entry). */
+        fun notifId(conversationId: ConversationId): Int =
+            notifIds.computeIfAbsent(conversationId) { nextNotifId.incrementAndGet() }
+
+        private const val NOTIF_ID_MAX = 10
+
         private data class Entry(val text: String, val timestamp: Long)
 
         /** One collapsible summary when ≥2 conversations have live notifications. */
@@ -190,7 +203,7 @@ class DirectorService : android.app.Service() {
 
         /** Called when a conversation is opened: cancel its notification + refresh summary. */
         fun clear(context: Context, conversationId: ConversationId) {
-            context.getSystemService(NotificationManager::class.java).cancel(conversationId.hashCode())
+            context.getSystemService(NotificationManager::class.java).cancel(notifId(conversationId))
             if (notified.remove(conversationId)) updateGroupSummary(context)
         }
 

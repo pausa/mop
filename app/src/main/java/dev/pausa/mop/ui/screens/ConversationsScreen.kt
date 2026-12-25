@@ -106,7 +106,9 @@ fun ConversationsScreen(
                     var deleteAsked by remember(conv.id) { mutableStateOf(false) }
                     ConversationRow(
                         conversation = conv,
-                        platformName = platformNameById[conv.platformId] ?: conv.platformId,
+                        // Show the real source app name when we know the package, else the plugin name
+                        platformName = conv.sourcePackage?.let { viewModel.sourceAppName(it) }
+                            ?: platformNameById[conv.platformId] ?: conv.platformId,
                         unread = unreadCounts[conv.id] ?: 0,
                         onClick = { onOpenChat(conv) },
                         menuOpen = menuOpen,

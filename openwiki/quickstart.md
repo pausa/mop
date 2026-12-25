@@ -5,7 +5,7 @@ description: What the app is, how to build/test/install it, project conventions,
 tags: [quickstart, build, overview, conventions]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-25T21:54:20.691Z
+    at: 2026-12-25T22:47:06.678Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -17,7 +17,7 @@ sources:
     resource: repo://shell.nix
   - id: openwiki-source-e4dc0a585953bcd1b6378724
     resource: repo://TESTS.org
-generated: { by: "pi", at: "2026-12-25T21:54:20.691Z" }
+generated: { by: "pi", at: "2026-12-25T22:19:08.755Z" }
 ---
 
 # Quickstart
@@ -60,6 +60,9 @@ compile → tests (all green) → assembleDebug after each change.
   `app/src/test/java/dev/pausa/mop/e2e/` (blackbox through the harness).
 - Summaries go into `AGENT_CHANGELOG.org` (dated, ISO format).
 - Dependency changes to `shell.nix` require user approval.
+- Repository memory lives in `openwiki/`: after implementing a feature/bugfix
+  (or any architecture/test/build change), run an OpenWiki `update` pass and
+  revise the affected pages so claims stay true to the source.
 
 ## Where to go next
 

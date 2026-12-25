@@ -1,7 +1,5 @@
 package dev.pausa.mop.plugins.stub
 
-import dev.pausa.mop.core.Contact
-import dev.pausa.mop.core.ContactId
 import dev.pausa.mop.core.Conversation
 import dev.pausa.mop.core.ConversationId
 import dev.pausa.mop.core.Message
@@ -33,11 +31,6 @@ class StubPlugin : PlatformPlugin {
         Conversation(id = "$id:conv-2", platformId = id, title = "Solo Monologue"),
     )
 
-    private val contacts = listOf(
-        Contact(id = "$id:contact-1", platformId = id, displayName = "Echo"),
-        Contact(id = "$id:contact-2", platformId = id, displayName = "Self"),
-    )
-
     override suspend fun start() {}
 
     override suspend fun stop() {}
@@ -61,8 +54,6 @@ class StubPlugin : PlatformPlugin {
     }
 
     override suspend fun listConversations(): List<Conversation> = conversations
-
-    override suspend fun listContacts(): List<Contact> = contacts
 
     private fun genId(): MessageId = "${id}-${seq.incrementAndGet()}-${UUID.randomUUID()}"
 

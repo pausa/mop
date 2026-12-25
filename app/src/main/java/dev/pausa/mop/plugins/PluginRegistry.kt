@@ -19,10 +19,6 @@ class PluginRegistry {
         plugins[plugin.id] = plugin
     }
 
-    fun unregister(id: PlatformId) {
-        plugins.remove(id)
-    }
-
     fun get(id: PlatformId): PlatformPlugin? = plugins[id]
 
     fun all(): List<PlatformPlugin> = plugins.values.toList().sortedBy { it.displayName }

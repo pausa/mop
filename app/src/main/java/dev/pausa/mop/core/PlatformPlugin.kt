@@ -27,6 +27,4 @@ interface PlatformPlugin {
     suspend fun sendMessage(conversationId: ConversationId, text: String): MessageId
 
     suspend fun listConversations(): List<Conversation>
-
-    suspend fun listContacts(): List<Contact>
 }

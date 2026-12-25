@@ -1,6 +1,5 @@
 package dev.pausa.mop.plugins
 
-import dev.pausa.mop.core.Contact
 import dev.pausa.mop.core.Conversation
 import dev.pausa.mop.core.ConversationId
 import dev.pausa.mop.core.Message
@@ -26,14 +25,6 @@ class PluginRegistryTest {
     @Test
     fun get_unknown_id_returns_null() {
         assertNull(PluginRegistry().get("missing"))
-    }
-
-    @Test
-    fun unregister_removes_plugin() {
-        val registry = PluginRegistry()
-        registry.register(FakePlugin("a", "Alpha"))
-        registry.unregister("a")
-        assertNull(registry.get("a"))
     }
 
     @Test
@@ -68,6 +59,5 @@ class PluginRegistryTest {
         override suspend fun stop() {}
         override suspend fun sendMessage(conversationId: ConversationId, text: String): MessageId = "x"
         override suspend fun listConversations(): List<Conversation> = emptyList()
-        override suspend fun listContacts(): List<Contact> = emptyList()
     }
 }

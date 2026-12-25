@@ -10,13 +10,14 @@ Robolectric drives the REAL pipeline end-to-end: notifications → NotificationB
 
 | Test class | TESTS.org checks covered |
 |---|
-| CaptureAndDedupE2E | Capture 1–6 (individual + group InboxStyle + merging, Signal mark-as-read regression, unsupported packages dropped), Conversations 1–3 state layer (tombstones/ghosts/resurrect), Calls 1+3 (marker into existing chat, no new conversations), Reply 2 (pipeline part: action cached under a later convKey used after key eviction) 3/4/6 (delivered via RemoteInput, self-echo suppressed incl. same-text contact-reply guard, sent-by-me in thread) + actionless same-key repost keeps the cached reply action (WhatsApp read-state/reaction updates) |
+| CaptureAndDedupE2E | Capture 1–6 (individual + group InboxStyle + merging, Signal mark-as-read regression, unsupported packages dropped), Conversations 1–3 state layer (tombstones/ghosts/resurrect), Calls 1+3 (marker into existing chat, no new conversations), Reply 2 (pipeline part: action cached under a later convKey used after key eviction) 3/4/6 (delivered via RemoteInput, self-echo suppressed incl. same-text contact-reply guard, sent-by-me in thread) + actionless same-key repost keeps the cached reply action (WhatsApp read-state/reaction updates) + identical consecutive texts both land (repost guard keys on text+timestamp, not text alone) + same-titled chats from different apps stay separate (merge key title+package) |
 | PersistenceE2E | Persistence 1 + 1.1 (restart keeps chats/messages/read-state), deletions surviving restart |
-| UiE2E (real Compose UI) | Conversations 1+5 (delete dialog flow / cancel), unread badge appears & clears on open, Reply 3/5/6 (typed reply delivered; failure dialog with draft kept instead of crash), Main-screen app bar (Settings navigation; source-app buttons are device-manual — none installed in Robolectric), Deep-link/navigation regression: chats with spaces in id open with history |
+| UiE2E (real Compose UI) | Conversations 1+5 (delete dialog flow / cancel), unread badge appears & clears on open, Reply 3/5/6 (typed reply delivered; failure dialog with draft kept instead of crash), Main-screen app bar (Settings navigation; source-app buttons are device-manual — none installed in Robolectric), Deep-link/navigation regression: chats with spaces in id open with history + send in a chat with no owning plugin shows the failure dialog (no silent success) |
 | OneHandedUiE2E (real Compose UI) | One-handed 1–4 (list & chat newest-at-bottom ordering, open-in-app embedded in input row below the message list, IME send action delivers reply), Main-screen app bar 4 (bar-order setting flips Settings/apps sides) |
 | ReadStateUiE2E (real Compose UI) | Read-state 1 (message landing in an open chat is read, no badge after leaving) |
 | ChatBubbleUiE2E (real Compose UI) | Chat bubble 1 (long-press copies to clipboard), Chat bubble 2 (URL renders + link annotation; tapping is device-manual) |
 | ClutterToggleE2E (real Compose UI) | Notifications 4 (toggle persists + reaches the bus + capture unaffected; shade cancel itself device-manual) |
+| DirectorIdsTest (JVM unit) | Audit fix (2026-12-25): per-conversation shade-notification ids are stable, distinct, and never 1/2 (reservation-free sequential ids instead of hashCode()); actual shade behavior device-manual (Notifications 5) |
 
 Still device-manual (real apps/devices only): Setup 1, Open-in-app 1–3, deep-link tap
 from the actual shade, Telegram calls (CATEGORY_CALL parity), Calls 2, e2e/ publishes,
@@ -45,7 +46,8 @@ capture on real WhatsApp/Telegram/Signal packages' notification shapes.
 4. [X] Message in a group from each supported app → chat screen shows the correct source (open-in-app button present).
 5. [X] No duplicate chats for the same chat after several messages (individual + summary notifications must merge).
 6. [X] Chat list preview shows the *latest* message after subsequent messages (regression: preview froze at the first message; fix 2026-12-23 — also outgoing sends update it).
-7. [ ] Two different chats with identical names → check whether they wrongly merge (known phase-1 trade-off).
+7. [X] Same name in DIFFERENT apps (WhatsApp "Alice" + Telegram "Alice") → two separate chats (fix 2026-12-25: merge key is title+package, convKey namespaced per package; automated in CaptureAndDedupE2E). Same name within ONE app still merges (accepted phase-1 trade-off).
+8. [ ] Same text sent twice in a row from a real app (e.g. "ok", "ok" a minute apart) → BOTH land as messages (fix 2026-12-25: repost guard keyed on text alone dropped the second; automated in CaptureAndDedupE2E).
 
 * Calls
 1. [ ] WhatsApp call (incoming or missed) while a chat with that contact exists → no new/broken conversation; a "📞 …" call marker lands in the existing chat (fix 2026-12-23, call posts never create conversations).
@@ -94,6 +96,7 @@ capture on real WhatsApp/Telegram/Signal packages' notification shapes.
 
 3. [X] Old "mop.director" channel is gone from notification settings after update.
 4. [ ] Settings "Hide captured notifications" (added 2026-12-24): toggle on → the source app's notification is removed from the shade once MOP captures it; replies keep working, calls and un-extractable posts are never cancelled. Default off. AUTOMATED: persistence + bus flag + capture-unaffected (ClutterToggleE2E); the visible shade cancellation is device-manual.
+5. [ ] Each conversation's shade notification is independent — no chat's notification replaces another's, and opening one chat never removes a different chat's notification (fix 2026-12-25: stable sequential ids instead of hashCode(); allocator contract automated in DirectorIdsTest; shade behavior device-manual).
 
 * Read-state (added 2026-12-24)
 1. [X] A message arriving while its chat is OPEN does not count as unread afterwards (no badge when leaving the chat; regression: incoming while resumed marked the conversation unread).

@@ -4,21 +4,16 @@ import java.time.Instant
 import kotlinx.serialization.Serializable
 
 typealias PlatformId = String
-typealias ContactId = String
+
 typealias ConversationId = String
+
 typealias MessageId = String
 
 /** Local part of a conversation id ("platformId:localId" → "localId"). */
 fun ConversationId.localId(): String = substringAfter(':')
 
 @Serializable
-data class Contact(
-    val id: ContactId,
-    val platformId: PlatformId,
-    val displayName: String,
-)
 
-@Serializable
 data class Conversation(
     val id: ConversationId,
     val platformId: PlatformId,

@@ -5,7 +5,7 @@ description: Manual dependency root (AppContainer), the PlatformPlugin contract 
 tags: [architecture, di, plugin-system, messenger, state]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-25T21:54:20.691Z
+    at: 2026-12-25T22:19:08.755Z
 sources:
   - id: openwiki-source-23a54eb864058a229ce31eba
     resource: repo://app/src/main/java/dev/pausa/mop/core/AppContainer.kt
@@ -19,7 +19,7 @@ sources:
     resource: repo://app/src/main/java/dev/pausa/mop/plugins/PluginRegistry.kt
   - id: openwiki-source-671129ee48827bf6ea49e441
     resource: repo://app/src/main/java/dev/pausa/mop/plugins/stub/StubPlugin.kt
-generated: { by: "pi", at: "2026-12-25T21:54:20.691Z" }
+generated: { by: "pi", at: "2026-12-25T22:19:08.755Z" }
 ---
 
 # Core architecture: Messenger, plugins, and DI
@@ -52,9 +52,9 @@ app-level messaging state.
 ## Plugin contract
 
 `PlatformPlugin` merges the README's two roles — *Puppet* (user-initiated sends,
-conversation/contact listing) and *Director* (background receive) — into one
-<!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/core/PlatformPlugin.kt#L14-L33] file "app/src/main/java/dev/pausa/mop/core/PlatformPlugin.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
-interface ([core/PlatformPlugin.kt#L14-L33](app/src/main/java/dev/pausa/mop/core/PlatformPlugin.kt#L14-L33)):
+conversation listing) and *Director* (background receive) — into one interface
+<!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/core/PlatformPlugin.kt#L13-L29] file "app/src/main/java/dev/pausa/mop/core/PlatformPlugin.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
+([core/PlatformPlugin.kt#L13-L29](app/src/main/java/dev/pausa/mop/core/PlatformPlugin.kt#L13-L29)):
 
 ```pseudo
 interface PlatformPlugin {
@@ -64,34 +64,34 @@ interface PlatformPlugin {
     suspend stop()                   // idempotent
     suspend sendMessage(convId, text): MessageId
     suspend listConversations(): List<Conversation>
-    suspend listContacts(): List<Contact>
 }
 ```
 
 `PluginRegistry` is a process-wide id→plugin map, populated once at startup; being
 *registered* is not being *active* — `SecureStore.isEnabled` gates starting and
-<!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/plugins/PluginRegistry.kt#L15-L28] file "app/src/main/java/dev/pausa/mop/plugins/PluginRegistry.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
-listing ([plugins/PluginRegistry.kt#L15-L28](app/src/main/java/dev/pausa/mop/plugins/PluginRegistry.kt#L15-L28)).
+<!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/plugins/PluginRegistry.kt#L15-L27] file "app/src/main/java/dev/pausa/mop/plugins/PluginRegistry.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
+listing ([plugins/PluginRegistry.kt#L15-L27](app/src/main/java/dev/pausa/mop/plugins/PluginRegistry.kt#L15-L27)).
 Two plugins are registered today: the `NotificationBusPlugin` (the real phase-1
 platform) and the `StubPlugin`, an echo-only stand-in that bounces sends back as
 incoming messages after 400 ms so the app is usable with nothing configured
-<!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/plugins/stub/StubPlugin.kt#L17-L66] file "app/src/main/java/dev/pausa/mop/plugins/stub/StubPlugin.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
-([plugins/stub/StubPlugin.kt#L17-L66](app/src/main/java/dev/pausa/mop/plugins/stub/StubPlugin.kt#L17-L66)).
+<!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/plugins/stub/StubPlugin.kt#L20-L62] file "app/src/main/java/dev/pausa/mop/plugins/stub/StubPlugin.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
+([plugins/stub/StubPlugin.kt#L20-L62](app/src/main/java/dev/pausa/mop/plugins/stub/StubPlugin.kt#L20-L62)).
 
 ## Conversation id encoding
 
 A `ConversationId` is the string `"platformId:localId"`. The part before the first
 `:` routes sends back to the owning plugin; `localId()` extracts the rest
-<!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/core/Model.kt#L6-L12] file "app/src/main/java/dev/pausa/mop/core/Model.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
-([core/Model.kt#L6-L12](app/src/main/java/dev/pausa/mop/core/Model.kt#L6-L12)).
-For the notification bridge the local part is the notification `convKey`, so
+<!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/core/Model.kt#L6-L13] file "app/src/main/java/dev/pausa/mop/core/Model.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
+([core/Model.kt#L6-L13](app/src/main/java/dev/pausa/mop/core/Model.kt#L6-L13)).
 `Messenger.sendMessage` looks up `registry.get(id.substringBefore(':'))` and
-<!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L200-L206] file "app/src/main/java/dev/pausa/mop/core/AppContainer.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
-delegates ([core/AppContainer.kt#L200-L206](app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L200-L206)).
-The model types (`Contact`, `Conversation`, `Message`, `MessageDirection`) are all
+<!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L210] file "app/src/main/java/dev/pausa/mop/core/AppContainer.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
+delegates ([core/AppContainer.kt#L210](app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L210)).
+If no plugin owns the id, `sendMessage` returns `null` — and the ViewModel
+surfaces that as a send failure (see [UI layer](../ui/ui-layer.md)).
+The model types (`Conversation`, `Message`, `MessageDirection`) are all
 `@Serializable` because they are persisted verbatim to `chats.json`
-<!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/core/Model.kt#L14-L42] file "app/src/main/java/dev/pausa/mop/core/Model.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
-([core/Model.kt#L14-L42](app/src/main/java/dev/pausa/mop/core/Model.kt#L14-L42)).
+<!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/core/Model.kt#L15-L37] file "app/src/main/java/dev/pausa/mop/core/Model.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
+([core/Model.kt#L15-L37](app/src/main/java/dev/pausa/mop/core/Model.kt#L15-L37)).
 `Conversation.sourcePackage` records which app a bridged conversation came from;
 it powers "open in app".
 
@@ -124,6 +124,8 @@ Incoming message lifecycle (`recordMessage`):
   is skipped — covers listener reconnects re-emitting style history
 <!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L122-L129] file "app/src/main/java/dev/pausa/mop/core/AppContainer.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
   ([core/AppContainer.kt#L122-L129](app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L122-L129)).
+  The notification plugin runs a *second*, earlier repost guard before this (see
+  [Notification bridge](../platforms/notification-bridge.md)).
 - **Preview update + persist**: `touchConversation` only advances a conversation's
   `lastMessage/lastTimestamp` when the new message is actually newer, so
   out-of-order re-emits don't clobber a newer preview
@@ -136,9 +138,9 @@ Incoming message lifecycle (`recordMessage`):
 Other operations:
 
 - `sendMessage` delegates to the plugin, then *optimistically appends the outgoing
-  message locally*; a send failure throws and no local copy exists
-<!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L200-L221] file "app/src/main/java/dev/pausa/mop/core/AppContainer.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
-  ([core/AppContainer.kt#L200-L221](app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L200-L221)).
+  message locally*; a failed send or missing plugin returns before any local copy
+<!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L191-L207] file "app/src/main/java/dev/pausa/mop/core/AppContainer.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
+  exists ([core/AppContainer.kt#L191-L207](app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L191-L207)).
 - `deleteConversation` records a tombstone and removes conversation, history and
 <!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L155-L163] file "app/src/main/java/dev/pausa/mop/core/AppContainer.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
   lastOpened ([core/AppContainer.kt#L155-L163](app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L155-L163)).
@@ -147,8 +149,8 @@ Other operations:
   [UI layer](../ui/ui-layer.md)), not stored as counters.
 - `rebuildConversations` merges plugin-listed conversations over persisted ones
   (listed win), then filters those dead-as-of their tombstone
-<!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L169-L198] file "app/src/main/java/dev/pausa/mop/core/AppContainer.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
-  ([core/AppContainer.kt#L169-L198](app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L169-L198)).
+<!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L169-L189] file "app/src/main/java/dev/pausa/mop/core/AppContainer.kt" does not exist. Fix the href or restore the target, then delete this comment. -->
+  ([core/AppContainer.kt#L169-L189](app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L169-L189)).
 - Enable/disable: `setPluginEnabled` persists the flag, starts/stops the plugin,
   and rebuilds conversations
 <!-- openwiki: broken internal link [app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L78-L87] file "app/src/main/java/dev/pausa/mop/core/AppContainer.kt" does not exist. Fix the href or restore the target, then delete this comment. -->

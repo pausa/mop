@@ -1,5 +1,37 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-25 — Per-platform conversations + 2 audit fixes
+
+- Conversations no longer merge across apps: NotificationBusPlugin merges by (title,
+  sourcePackage) and convKey is namespaced per package ("com.whatsapp/...") so chat ids,
+  PendingIntent caches and seen-sets can't collide across apps (WhatsApp "Alice" ≠ Telegram
+  "Alice"). Same-name chats within ONE app still merge (phase-1 trade-off). Chat-list label
+  shows the source-app name (MessengerViewModel.sourceAppName). Note: existing chats.json rows
+  written by the old code keep their old merged history — delete such a chat once; new messages
+  recreate it per-platform. New CaptureAndDedupE2E test `same-titled chats from different apps
+  stay separate` (TESTS.org Capture 7 done).
+- sentByMe prune (audit): markSent sweeps entries older than ECHO_WINDOW_MS — map bounded.
+- DirectorService shade ids (audit): stable sequential ints per conversation
+  (DirectorService.notifId, start above 10) instead of convId.hashCode(); no more replacement
+  collisions between chats or with the summary/persistent ids. Contract test DirectorIdsTest;
+  shade behavior device-manual (TESTS.org Notifications 5).
+- Tests: 36/36 green; assembleDebug refreshed.
+
+* 2026-12-25 — Audit fixes: repeat-text dedup, send-null failure, dead API removal
+
+- Audit #1: NotificationBusPlugin repost guard keyed on TEXT alone dropped a real repeated
+  message ("ok" "ok" a minute apart lost the second). Guard now keys on (text, timestamp):
+  duplicates only within REPOST_GRACE_MS (5s) of the last routed message. New test
+  `identical consecutive texts are both captured`; Capture check 8 added to TESTS.org.
+- Audit #2: send to a conversation whose platform is not registered returned null id →
+  reported SUCCESS (draft vanished silently). MessengerViewModel.send reports failure now;
+  new UiE2E test asserts the "Reply failed" dialog with draft kept.
+- Audit #3: removed dead API (~30 lines): Messenger.messagesFor/refreshConversations,
+  PlatformPlugin.listContacts + Contact/ContactId + both impls, SecureStore credential
+  trio, PluginRegistry.unregister (+ its test). README still promises contacts — left to
+  the user as a doc TODO. ISSUES.org gained the four audit leftovers (sentByMe pruning,
+  hashCode notification ids, main-thread load, stale sourceApps).
+
 * 2026-12-25 — OpenWiki init + wiki-maintenance rule
 
 - Generated `openwiki/` from current source + tests: quickstart, core architecture

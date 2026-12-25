@@ -2,6 +2,7 @@ package dev.pausa.mop.e2e
 
 import android.app.PendingIntent
 import android.content.Intent
+import androidx.activity.compose.setContent
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -14,6 +15,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
 import androidx.core.graphics.drawable.IconCompat
 import dev.pausa.mop.MainActivity
+import dev.pausa.mop.ui.screens.ChatScreen
+import dev.pausa.mop.ui.screens.MessengerViewModel
+import dev.pausa.mop.ui.theme.MasterOfPuppetsTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -137,6 +141,23 @@ class UiE2E : MopE2E() {
         waitUntilText("Reply failed", exists = false)
         // draft preserved for pasting into the source app
         assertTrue(ui.onAllNodesWithText("doomed draft").fetchSemanticsNodes().isNotEmpty())
+    }
+
+    // Audit #2: a conversation whose owning platform is not registered must show the
+    // failure dialog (previously the send "succeeded" and the draft vanished)
+    @Test
+    fun `send in a chat without an owning plugin reports failure`() {
+        val vm = MessengerViewModel(app)
+        ui.activity.setContent {
+            MasterOfPuppetsTheme {
+                ChatScreen(conversationId = "ghost:1", title = "Ghost", viewModel = vm, onBack = {})
+            }
+        }
+        ui.onNodeWithText("Message").performTextInput("ghost reply")
+        ui.onNodeWithContentDescription("Send").performClick()
+        waitUntilText("Reply failed")
+        // draft kept for pasting elsewhere
+        assertTrue(ui.onAllNodesWithText("ghost reply").fetchSemanticsNodes().isNotEmpty())
     }
 
     // Main-screen app bar: Settings entry navigates (no source apps installed in Robolectric,

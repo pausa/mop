@@ -23,6 +23,18 @@
 
 * improvements
 - [ ] gif browser for tenor.com. Fine to send as links at the end of the message
+- [X] prune NotificationBus.sentByMe slowly (audit 2026-12-25; done 2026-12-25)
+  - markSent now sweeps entries older than ECHO_WINDOW_MS (2 lines); behavior unchanged —
+    lookups only matched within the window anyway; echo-suppression tests still green.
+- [X] DirectorService notification ids can collide (audit 2026-12-25; done 2026-12-25)
+  - per-conversation shade ids are now stable sequential ints from a companion map
+    (DirectorService.notifId), never 1/2 (summary/persistent); hashCode collisions impossible.
+    Contract test DirectorIdsTest; shade behavior device-manual (TESTS.org Notifications 5).
+- [ ] chats.json loads synchronously on the main thread at app start (audit 2026-12-25)
+  - fine while the snapshot is capped (500 msgs/chat); revisit only if cold start feels slow.
+- [ ] bottom-bar source apps stale after install/uninstall until process restart (audit 2026-12-25)
+  - MessengerViewModel.sourceApps is `by lazy`; recompute on resume (or observe package
+    add/remove broadcasts) when it starts to matter.
 - [X] find a way to reduce notification clutter, maybe remove original notification when intercepted?
   - settings toggle; RESUME: NotificationBusService.onNotificationPosted already cancels when
     onPosted returns true (echo-only reposts). Add SettingsScreen toggle in SecureStore, plumb into
@@ -35,11 +47,15 @@
   - rule = every interactive element below the top bar; `ChatScreen.InputBar` is the pattern.
 - [ ] icons indicating the platform of the message (Whatsapp, telegram, etc.)
   - RESUME: reuse MessengerViewModel.appIcon(pkg) (already used for launcher glyphs).
-- [ ] conversations should be persisted platform, if feasible (added 2026-12-24)
-  - worse: `NotificationBusPlugin.route()` merges by TITLE only, so WhatsApp "Alice" and Telegram
-    "Alice" collapse into ONE conversation whose platform follows whichever row arrived first.
-  - RESUME plan: merge key (title, sourcePackage) instead of bare title; render platform from
-    sourcePackage; ChatStore snapshot-version bump for existing chats.json rows.
+- [X] conversations should be persisted platform, if feasible (added 2026-12-24; done 2026-12-25)
+  - was: `NotificationBusPlugin.route()` merged by TITLE only, so WhatsApp "Alice" and Telegram
+    "Alice" collapsed into ONE conversation whose platform followed whichever row arrived first.
+  - fix: merge key is (title, sourcePackage); convKey namespaced per package
+    ("$pkg/$shortcutId-or-title") so ids/caches/seen-sets can't collide across apps; the row
+    label shows the source-app name (MessengerViewModel.sourceAppName). Same-name chats WITHIN
+    one app still merge (phase-1 trade-off). Old chats.json rows written by the old code keep
+    their (possibly cross-platform) histories — delete those chats manually once; new messages
+    recreate them per-platform.
 - [ ] "open in external app" button with custom icon per platform
   - same icon plumbing; action = NotificationBus.openInApp(context, convKey, sourcePackage).
 - [ ] app icon
@@ -53,3 +69,7 @@
 - [X] long tapping on a message should copy its contents
   - ChatScreen bubble combinedClickable + LongPress menu → LocalClipboardManager
     (pattern of the reply-failure dialog).
+- [ ] add notification blacklist
+- [ ] make theme configurable (system, dark, light)
+- [ ] add chat debug info
+  - the goal is to make it easier to report on issues found while using the app but it's not possible to connect to a laptop for logcat cals

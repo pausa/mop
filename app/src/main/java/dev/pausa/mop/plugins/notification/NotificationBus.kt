@@ -9,7 +9,6 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import dev.pausa.mop.core.Contact
 import dev.pausa.mop.core.Conversation
 import dev.pausa.mop.core.ConversationId
 import dev.pausa.mop.core.Message
@@ -111,7 +110,11 @@ object NotificationBus {
 
     /** Called when MOP itself sends a reply via RemoteInput. */
     fun markSent(text: String) {
-        sentByMe[text] = System.currentTimeMillis()
+        val now = System.currentTimeMillis()
+        // Sweep dead entries so the map can't grow without bound; lookups only
+        // match within ECHO_WINDOW_MS, so pruning older ones changes nothing.
+        sentByMe.entries.removeIf { now - it.value > ECHO_WINDOW_MS }
+        sentByMe[text] = now
     }
 
     private fun isOwnEcho(msg: StyleMsg, styleUser: String?): Boolean {
@@ -177,8 +180,11 @@ object NotificationBus {
             ?: n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
         val all = styleMessages(style, sbn)
         val firstSender = all.firstNotNullOfOrNull { it.sender }?.takeIf { it.isNotBlank() }
-        val convKey = sbn.notification.shortcutId
-            ?: title.ifBlank { firstSender ?: "$pkg/${sbn.id}" }
+        // Namespace keys per package: the same shortcutId/title in two apps must stay
+        // two chats (same-name reports come out of the SAME key before this point).
+        val baseKey = sbn.notification.shortcutId
+            ?: title.ifBlank { firstSender ?: sbn.id.toString() }
+        val convKey = "$pkg/$baseKey"
 
         // Null-safe: Signal posts actions without RemoteInputs (e.g. "mark as read").
         // Replace-on-better only: an actionless repost must NOT evict the previous action —
@@ -323,9 +329,11 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
     private val conversations = MutableStateFlow<List<Conversation>>(emptyList())
     private var collectJob: Job? = null
 
-    /** Last routed message text per conversation: guards against reposted notifications
-     * whose style re-emits the last message with a drifted timestamp (repost dedup). */
-    private val lastTexts = ConcurrentHashMap<String, String>()
+    /** Last routed (unmarked) message (text, timestamp) per conversation: guards against
+     * re-posts/re-emits of the LAST message (cross-convKey copies, drifted timestamps).
+     * A genuine re-send of the same text arrives with a NEWER timestamp; anything
+     * timestamped within REPOST_GRACE_MS of the last routed message is a repost. */
+    private val lastRouted = ConcurrentHashMap<String, Pair<String, Long>>()
 
     override suspend fun start() {
         if (collectJob != null) return
@@ -367,29 +375,30 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
 
     override suspend fun listConversations(): List<Conversation> = conversations.value
 
-    override suspend fun listContacts(): List<Contact> = emptyList()
-
     private suspend fun route(r: Routed) {
-        // The same chat can be posted under different convKeys (individual notification vs
-        // bundled summary). Merge by title instead of cloning conversations; within-clone
-        // cost: two chats sharing one name merge too (accepted for phase 1).
+        // The same chat can arrive under different convKeys (individual notification vs
+        // bundled summary). Merge by (title, source package) so WhatsApp "Alice" and
+        // Telegram "Alice" stay SEPARATE chats; same-name chats within ONE app still
+        // merge (accepted for phase 1).
         val displayTitle = r.title.ifBlank { r.convKey }
-        val existing = conversations.value.firstOrNull { it.title == displayTitle }
+        val existing = conversations.value.firstOrNull { it.title == displayTitle && it.sourcePackage == r.pkg }
         // Call notifications must never carve out a new (unusable) conversation:
-        // only report into an existing chat of the same title, else drop.
+        // only report into an existing chat of the same app+title, else drop.
         if (r.isCall && existing == null) {
-            Log.d("NotificationBus", "call dropped (no chat titled '$displayTitle')")
+            Log.d("NotificationBus", "call dropped (no chat '$displayTitle' from ${r.pkg})")
             return
         }
         val convId = existing?.id ?: "$id:${r.convKey}"
         NotificationBus.bindConvKey(convId, r.convKey)
-        val fresh = r.newMessages.filter { it.text != lastTexts[convId] }
-        fresh.lastOrNull()?.let { lastTexts[convId] = it.text }
+        val lastSeen = lastRouted[convId]
+        val fresh = r.newMessages.filter { m ->
+            !(lastSeen != null && m.text == lastSeen.first && m.timestamp <= lastSeen.second + REPOST_GRACE_MS)
+        }
         if (fresh.isEmpty()) return
         val marked = fresh.map { m -> if (r.isCall) m.copy(text = "\uD83D\uDCDE ${m.text}") else m }
         val last = marked.last()
-        // Dedup guard keys on the UNMARKED text (call re-posts keep deduping).
-        lastTexts[convId] = fresh.last().text
+        // Track the UNMARKED last routed message (call re-posts keep deduping).
+        lastRouted[convId] = fresh.last().let { it.text to it.timestamp }
         conversations.update { list ->
             (list.filterNot { it.id == convId } + Conversation(
                 id = convId,
@@ -418,5 +427,10 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
 
     companion object {
         const val ID = "notification"
+
+        /** Reposts carrying timestamps up to this much after the last routed message are
+         * duplicates of it (cross-convKey copies, drifted re-emits); genuine re-sends of
+         * the same text later than this land normally. */
+        private const val REPOST_GRACE_MS = 5_000L
     }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:72cd60f0b5cf362d803fe2c5de334a3f3f2d01aef5f625f35bf023ce3665d7a6",
+  "pageVersion": "sha256:ec4f960167fd79c3b3ddf02f62c6f2de1a13261fa8c3d93171773c391a2c1bb4",
   "claims": [
     {
       "id": "claim_6bfecff6adc74bcd9598df8942debb7e",
@@ -17,7 +17,7 @@
       "statement": "Route args are encoded with Uri.encode rather than URLEncoder because pathname args with spaces must become %20 not '+', otherwise title-keyed chats miss their arguments and open with an empty conversation (TESTS.org Deep-link tap 3 regression).",
       "evidence": [
         {
-          "resource": "repo://TESTS.org#L72-L72",
+          "resource": "repo://TESTS.org#L74-L74",
           "version": "repo-lines-v1:sha256:56196f68c25d8b1fff4fbd9a34388396fb9fa8d466d71973ef8b0d91255ed390:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYxOTZmNjhjMjVkOGIxZmZmNGZiZDlhMzQzODgzOTZmYjlmYThkNDY2ZDcxOTczZWY4YjBkOTEyNTVlZDM5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYxOTZmNjhjMjVkOGIxZmZmNGZiZDlhMzQzODgzOTZmYjlmYThkNDY2ZDcxOTczZWY4YjBkOTEyNTVlZDM5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGRkYzc2MjJhZmVmZjQ3NWI4Y2Q3ZTBkNDllOGQyY2EwNGEwYWY2YTIwYzhhMmU1MjQzZDFhZWU1YWUzNmY3NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTIzYjIxNzJlNDlhMGQxNmFhYWJhNDU4YTlmOTM2YTQ4ZTUzMTg5NDQyNzA4ZGI2NDcwNzg4NGI4NjEyYjA4NSJ9"
         },
         {
@@ -69,7 +69,7 @@
           "version": "repo-lines-v1:sha256:aa1e736a039f268440eb5af54e70b51f98e86ace3f94bae544b23acd25037e4d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVlY2FkYTlhYzZmM2U4MjhiYjlhNDkzNGRkNTZiMjc2MWVmNTk0YWU3MjNmMWIwYWNlZTZiZTMwMGVjMWQ4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODg3MThkNjEwMDJmODlhMzA3Mjk4ODI2NmZjNGUwYTk3MTdmMTU3MGY2MmVjZTM1ZjUwMjdiYmFjZmM1ZDRiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTk5YmRlZmVlYWNhNjM0MGUwMjkwZGM4NmU4ODljODlkNWUxODlhYTViYTQ0YjU4NWIzYjcwNzM0ZjRhNjJkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2ZjYjFlYTNlZGQzNjQwNmUzZTU2ZjY3OTVhNDVkODZmOTAxMzhkMmJmN2U3NTQwNGJjOWFmMDRiZmNjMGE2YyJ9"
         },
         {
-          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L120-L131",
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L121-L132",
           "version": "repo-lines-v1:sha256:e6ceb80f6268aa282be05564fb92e5a1bd7180cd2993714e062264c6da98290e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YmU0NjQwZTBmOGU5MjY0N2M2ZDQ0NmIxZDVkOWM4ZGVmNWFkODE2ODQ0YmIzMWIzOWE2MzMzMDE4OWJhYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3ZGI0YzdiMDRjMzhiZDU1NDE0NTEyYWFkMzQxZGMxYjcyN2FjOGRmMTMxODkzNGIzZmNhYWFhY2JhY2YwMWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljMjg5ZDg4M2IyZDI5ODFkZWQ2N2I3ZmVhNDUyMjIwZGZhZDM2OGE1OWJkMGJhZGFmNzMwNjU1OTE2ZTcxODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiYWYxYTQ0Mzg1ZWE4ODMzMzBmMTRkZDBlZTgxZDJhYjJiZTAzMTFlZTkyZTE3ZjM1NGQ5MjcxZTU3ZGJhOGEifQ"
         }
       ]
@@ -79,26 +79,26 @@
       "statement": "setHideSourceNotifications persists the app flag and applies it live to NotificationBus.cancelWhenCaptured, which the listener consults per notification; the ViewModel also exposes setBarSettingsLeft (bar order) and setPluginEnabled.",
       "evidence": [
         {
-          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L137-L143",
-          "version": "repo-lines-v1:sha256:96f5b72e4938f87e4ec7c0ee81b9bf18562176d73748cc15ff1990843b94274a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQ3MzdjNTZkZmViNWRlOWY1YjgyZmI1YzRjZjdhNzFlOTJjMzY1YjEwNmIwYmVkOTk2Zjg0YzFlMDlmOGQzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjZlMTY1NDdiYWM0NzUyNTlkYmEyYTdhMTAyZTE0NDBiMzk5YmY1YjcwNTg3NmRkYTQzZDYyNzY2NmY4YmRjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzVjYWMyM2Q4MTBkZWE2N2E4YmNlOTcxZWZjNjg0YjVhMDE0MTkwNjY5NTM3M2E3YWY2Njk5Mzk2NzE1YTUxMCJ9"
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L138-L147",
+          "version": "repo-lines-v1:sha256:871814dc5c4eb55b7d984aa10e61dd52446886e8f2e24da38b085857ee1e7353:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2ZTE2NTQ3YmFjNDc1MjU5ZGJhMmE3YTEwMmUxNDQwYjM5OWJmNWI3MDU4NzZkZGE0M2Q2Mjc2NjZmOGJkYzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxOTZjYWNjYTc1OTIzMDFkYzJkZDQwNzE0NGVlOWY3OGVlZGE2YTMzY2RkMjhmZTg1ZTU5YzIxZGVkZTFhYTMifQ"
         },
         {
-          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L93-L110",
-          "version": "repo-lines-v1:sha256:1c0dcc58b2f29fb5860002822ee561918e567a13c9e92959daec89831614be20:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkYjY0ZjhiNjBkNzRlZjZmMjBiNDk4OGM1MDVmYmY0NzljZDBhNGM4MmFiNGQxNzliNTlkNDNlNGVhNGYzMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExZjFiOGM0MWJlMzI3M2FiYWI4ZTMwN2Y3NzlhMzA3ZDI0NDk3YmQ2OThiN2U5MTFhN2IxZmVhNjZlN2FkZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiYmI1NzM4NGZjMjQyMTIwNGIxYzc3MmIyYzFhNTdlMjIwZmZhY2RhMjc3YjJjZGE3YzIyZGE5OTI2MDg4OWMifQ"
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L84-L100",
+          "version": "repo-lines-v1:sha256:5f1aa57674640a3726a00c6a35182a029a98d1f4cb0e40ed750db68d9e63650f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViNzk1YzM2NjNlNDhjNjU5OWJmNDMwYzc4MTljMzYwYWNiNWNkNWVjZTZhMDA3NDcyYTBlODE5MzQ4ZmY0MjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyMGM1YWJiNjliNjYwZGU5NTFjODA4MmI1Mzg2MTg3ZWYwMTI1ZWE4YzEyOThiM2JjZmYwZjc1N2FiMjNjYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwMzJkMjU5ZGE3OGRjNmJiZjEwZDA4Y2YwM2EyZjYzYTU4ZTEzYzcwZWViMzc0MGM0NTkyNzFhMGFkNjhiNGUifQ"
         }
       ]
     },
     {
       "id": "claim_9ce6cff0615548e99c80d9088eb2a6dd",
-      "statement": "ConversationsScreen uses LazyColumn(reverseLayout = true) so the newest conversation sits at the bottom of the list (thumb zone) and stays anchored on updates; a bottom bar shows Settings and per-source-app launch buttons ordered by the barSettingsLeft flag.",
+      "statement": "ConversationsScreen uses LazyColumn(reverseLayout = true) so the newest conversation sits at the bottom of the list (thumb zone) and stays anchored on updates; a bottom bar shows Settings and per-source-app launch buttons ordered by the barSettingsLeft flag; row labels prefer the real source-app name (via MessengerViewModel.sourceAppName) over the plugin display name when the conversation records a sourcePackage.",
       "evidence": [
         {
-          "resource": "repo://TESTS.org#L74-L78",
-          "version": "repo-lines-v1:sha256:4d25614719d10eea04c62b76d0e3010426622d7833ac7b3fb080d7162d15e0d5:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJlMDVhM2Y1NjQ1OGJmN2ZlMjNlZGI4MWIwMjEzOWZiMWNjM2ZjMDU0NWZjZGQzM2JkYzM4ODIwMDM0ZTIxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTEzNmExNTFiYmU4NjQ1MjY0ZjA4NjI3N2MyMGEwMTUyNzg3NmI3N2JiNmUzODZkMzc0YWMzZDRjMWRmZTdjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDBiYTBhNGJiNmE1YWJiYzZkMTgwNmFlNjc5MTViZDdjODE2MTNkM2JhYTcwOGIwZWRiMTZmNjhkM2E2NTZlOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDQ4NDJlZGRiZjVlOGM3ZTA0YWQ2NzVlZjc1ZmZlNDcxYWJkNjY2MTMyYzBmMTFkMWM0Zjg2NTY0NGRlNDlhZSJ9"
+          "resource": "repo://TESTS.org#L74-L79",
+          "version": "repo-lines-v1:sha256:a1565f96ee8c0151fb2f5662d724ae833816a1ed61daeb6741a3ab6535cc37f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYxOTZmNjhjMjVkOGIxZmZmNGZiZDlhMzQzODgzOTZmYjlmYThkNDY2ZDcxOTczZWY4YjBkOTEyNTVlZDM5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjFjNDVlZDNlYTVkMjU2OWQxNzMwYTJkOGI1ZmI2MmYwZmY5NjZhNzkxMTQ0OTU5MzIyNDM3NjlkNWM5ZjY0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGRkYzc2MjJhZmVmZjQ3NWI4Y2Q3ZTBkNDllOGQyY2EwNGEwYWY2YTIwYzhhMmU1MjQzZDFhZWU1YWUzNmY3NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2Y2OWIzZWJiYzg1Yjg0ZWY5Zjc3ZmYzNTNiZTdhNmNiY2FkYjZkNTg1MzY5N2ViZGE2OGM1NzM0Y2Q1M2E5OCJ9"
         },
         {
           "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/ConversationsScreen.kt#L96-L140",
-          "version": "repo-lines-v1:sha256:720f2ec5edfdeb1a091d34ef606912a709650154c202d52be2379d7b07e0f71e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5ZTMxNDI4NDgxNmJmNjU4ZTRhYWM0YWE5MWE2MTc2YjA1YzRhZDZmNmQwZGE0ZjU0Nzg0ZGQ5NjQ1OWU4ZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNGJkN2Y3YzEyYjI2N2YxMTc5MTA5NTk5NjVhZTY1ODRjMTYwNmE1ZDY0OTExYThhMDZjOGYyNmZkMWExYzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1YTkxNDdiYjQ0NzVhNzQ3ZDY0ZjdlNzQ2NmZlYjE4ZTliMjM3NTg5NWYxN2Q2ZTAzOTY5NGMwYjkwYjJjMmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1YWEyM2U4M2QzNDk4ZmQ1OGZmMzMyYjUyYzk3NjM2ODcyMTM4NWY1YWUyOWNkMjBkMDA5NThiMTljZjJjZWEifQ"
+          "version": "repo-lines-v1:sha256:191f2a0b6d116c522fd51a366febe24e7849e86a02ed458ea5be3293877b0f4d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5ZTMxNDI4NDgxNmJmNjU4ZTRhYWM0YWE5MWE2MTc2YjA1YzRhZDZmNmQwZGE0ZjU0Nzg0ZGQ5NjQ1OWU4ZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1YTkxNDdiYjQ0NzVhNzQ3ZDY0ZjdlNzQ2NmZlYjE4ZTliMjM3NTg5NWYxN2Q2ZTAzOTY5NGMwYjkwYjJjMmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0ZWE5MTY4ZjFmMWYzM2JkOTZjNjAxNjA5NTIzYTRmYzhlNzQwMTQ1MWMwYzg1YjJmNzQ5MWNlMzQ3ZDYxYWIifQ"
         }
       ]
     },
@@ -118,35 +118,49 @@
     },
     {
       "id": "claim_d5bc5e2f12f3416c9d231c29ee10496e",
-      "statement": "The ViewModel's deleteConversation tombstones the conversation in Messenger and also removes its Director notification so the shade cannot resurrect it.",
+      "statement": "The ViewModel's deleteConversation tombstones the conversation in Messenger and also removes its Director notification (cancelled by the stable per-conversation id) so the shade cannot resurrect it.",
       "evidence": [
         {
-          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L192-L195",
-          "version": "repo-lines-v1:sha256:493338af33befda50f8d28f4a4047a169c3c7bc853c28d65e4b5d56814ec7296:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzMyMGJjYTY4MWI3N2RjMjQwNDFiYzRmYzMzMzk2ZjQ2OWRkYWY0MTcyNzY5ZTdiOTczOWE5NjBkNjNkNDczNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2U4YWY0MDNkNzI2NjMwMjg2NzEwMzhhOTIwZWI2YzEyNjFkYTczZmY4YjQ2YTZkZmJmYTk2NzA0YTIzNzVlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDkwOGEyNGMyZjYxNTFmNDM5MGJkMmJhYjhmYjhmOGE2YTQ1OWZhZmYxN2YyOTU1ZmMxOWYxMDUwZTAyNGY4YiJ9"
+          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L204-L208",
+          "version": "repo-lines-v1:sha256:5b037cdcf521ef523e6cc121e0f60dc105da1926b80d6f43835c24019a760e85:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGI5Mjg2ZWM5ZGYwYzI4Mzg0ZGZhMTcyMTQ0ZjIyZDBlNzI2NjYxMWY1YmI4OTVjYjdlNDE4ZDBiMjlmZWU2OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWJiMmE0NzE0YmZmM2EyZDZhOTQ5ZTliYzU2ODE3NWViZDdlMDJhZGU5MDM1MThhMWE1NGU5NjU4MTZlZjI4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDkwOGEyNGMyZjYxNTFmNDM5MGJkMmJhYjhmYjhmOGE2YTQ1OWZhZmYxN2YyOTU1ZmMxOWYxMDUwZTAyNGY4YiJ9"
         },
         {
-          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L132-L136",
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L133-L137",
           "version": "repo-lines-v1:sha256:84196eecdd9c4b33a05a43fed91e91486b908901bb226fbdcc9623221a57abd3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGNlMWFlNzQ4OGIxY2RjYWZiMjNkNzk4ZTA2NTY4ZTQzODMxYjEwNTIyM2IwODgxNmEyMTM3MWRmOTBhMTIwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTA2MzcxZWJlNjAyYjY2NzEyMzRiOTM5NTRhMmI5MWIxNDEyMDNlNTU4NTY2NGI4NmRkZWFkZmYyMjAwNDM4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzc5Zjc4ZjI2NWRlZWRkMjAxZjNiN2M2ZDg2MWNkMzdiODc5ZGIyYmNmMzgxN2YwNWQ1Nzc0ZTMyOWM1YzEzNCJ9"
         }
       ]
     },
     {
       "id": "claim_c3ea236482fd4eb8b174626568f33a3d",
-      "statement": "Source-app launching (sourceApps list of installed supported packages, launchSourceApp, appIcon) queries PackageManager at runtime; under Robolectric none are installed, so that part of the main-screen bar is device-manual per TESTS.org.",
+      "statement": "Source-app launching (sourceApps list of installed supported packages, launchSourceApp, appIcon, sourceAppName) queries PackageManager at runtime; under Robolectric none are installed, so that part of the main-screen bar and the source-app labels are device-manual per TESTS.org.",
       "evidence": [
         {
-          "resource": "repo://TESTS.org#L13-L15",
-          "version": "repo-lines-v1:sha256:3ba7be8ff443d24994976e23f5b616634bc9c1cd5986bd916cb90f71afe098dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjJlNGMxMDMxZDEzZThlM2NhOTY4NjYxN2MzYmIwMGNhYmZkMDg4NTc2ZGYxOGQ3YzU1ZWE4Nzk0MjJlMmMzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGUwZmQzZjk2YWE2M2E4MWVmNGM1ZDY3Nzg0YmI0NGI5YjJkZDdiMTRkY2FhN2ZkOGYwM2E3MzNiOWMyNTVhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjA1OGRlNzllZjZjZWI2ODMwMGRlMzAxZTIwODViYTUxZmQwYTVjOGFjZGRkMDVjYTQ1ZTQzNDg1ODE3YTU0NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDM3ZjYxYjRkNjBmMGU0OGNlOWUwOTFhMGUxZTZiNTFmMGU2OTE3MzljODE4YWQwNmY2MTdhOWQ3YTA3MWU1MyJ9"
+          "resource": "repo://TESTS.org#L13-L20",
+          "version": "repo-lines-v1:sha256:909bc41fe28ab848e4936953649c793a1b1c5efc7ae5a49378034d5994e6c18e:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQxZGM5MzA2Y2Y0NmU2ODU3N2QwZTI4ODVkMjNmZjc1ODg0YWJmNTEzMzRmNjczOTgxY2FmYmYzNzI1YzUyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGNiMzgyMzFlMjhkZDQ2ZWYwNGUzMjc4ZGIxYTRjNTA1OTcwMDhkNWQ4MmMwZjI0MTYxNjM0ZmY4MzVmZGZmMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjA1OGRlNzllZjZjZWI2ODMwMGRlMzAxZTIwODViYTUxZmQwYTVjOGFjZGRkMDVjYTQ1ZTQzNDg1ODE3YTU0NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDU5MzU1NDY2Y2NlZGRkZjIxOGE1YWY3ODUyZThlZTBjMDFjZDc4NWI1ZmU1MzA2MmY0Y2QwODkxMmE4NzRmNSJ9"
         },
         {
-          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L145-L170",
-          "version": "repo-lines-v1:sha256:7a14cc3d5f7d15b3209d2ec88421983b8bd422b0d169589f67cb035683afef4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4NmNlZjhjMDk2N2E0MmI3ZWRiYzhjNTE3MWE5OTRhY2UyYTYzOWU1YzE2YzhmODU0YmQ1MDU5NzMwOTI2NDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlOTNlZDc5ZDU0MTNmMDQ0NDI5OWFhOTgxZDIwNjA1MGI1YzliZDhlMjhkNmY3OGM4ZWJlYTdkMjYzM2NiZDQifQ"
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L154-L178",
+          "version": "repo-lines-v1:sha256:3d179727d250c9507142ec7e6def2e03fd7cfe98bcf2b9eb0a33bbe3534fb4e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyZTBiZDc1OWY0Y2Q1YzJmZTIxZjc4ZWQzNGQ0NDdiNDZmODE1NmNkZDRlYzljYzc3OTk3NGY5MTU5NTExNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzYTBiYzI5NDhkMmY3NmU1YTBmNjg2MDc3ZDNkMGEzYjE3ODZkNjQ3NjFhNDMyYjdmYTBlM2JlZGM0Zjc1YjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwMTU0YjlhNjFlNTYyYTZiMTgzOGQ2ZWQxMmZlNTBkN2M3NDk3OTRlOGUzMjg5NmUzZTY5NmYwOWI2N2Y1Y2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmYTE5MmYxMjlkNTQ3ZGJmMTU2OGVhZmRhZmExZTZhOTA2MjEzODUzM2NkNjc5YjZjMThmYmFhNDlhYTc3YTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f016532b8ad547e1a6e4a837e22cb767",
+      "statement": "send() wraps Messenger.sendMessage and reports failure through onDone for BOTH a thrown exception and a null result id (no owning platform), powering the ChatScreen 'Reply failed' dialog that preserves the draft; before the 2026-12-25 fix a null id was reported as success and the draft vanished.",
+      "evidence": [
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/core/AppContainer.kt#L192-L193",
+          "version": "repo-lines-v1:sha256:fd44bc4a147a0543da5b070e1975c69b15f07f2fc00057a2cf89a4bb0e286dfe:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NjYTgwOGJmODI5ZjcwNGU1MGJiM2UzMWE3MjkxMzZmNGIzMGI5NTc1ZmRkODg4ODM5NjFkOWI0NWViZWVmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDA1NGZkNTlkY2NmYTJmODNiMjViZDZmMDcwMmU5YTRjODhlNjIxYzEzNjU0OWRlNmVmMGEwMTM5ZDdhZDUyNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWViNGFiOTAwMjdmZTI5YWZlN2Y0M2VjOGQ2MGMyM2Q2ZjBjY2YwN2RkOTA2MzkwNWFkY2RlYWVlMDQyMGViZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjY5N2ViMzg4YjI0ZDRhYzgwNTNjZjUxMDYzODRjMmIzOWZjNTlhMWNjYzcyYTc1NmVjZDVkZjMzYTllMDlmNiJ9"
+        },
+        {
+          "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L102-L112",
+          "version": "repo-lines-v1:sha256:ee857edc393905b0ba374eb89dc1814b84eeb9ae380338ec8a2877e98fb6803d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiYzI5NTA0ZjUxYmJlZmZmYzAxMzg4NzE4MmU4YjA2NjRkMDYyYTYxM2FkNDlkNjhjN2UyN2Q5ZmQwZTM0ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2YmVmMDAwNDA5M2E2NTEyMGVjMmRiZTI2MTdhNjUyNzBkZWRiNTg5MTNmMWJkNmEwZGUzOTMwMzg5ZDI4ODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjZjA4NjYzNTJhY2YyODM4NWNkNzc4OTJjZTcyOWUyZDM2MGViZGRjYmViMmRmMjNkODdkMjgxZDdiNjQ0YzkifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-25T21:54:20.691Z"
+    "at": "2026-12-25T22:47:06.678Z"
   }
 }

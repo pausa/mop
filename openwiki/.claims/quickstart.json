@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6d09973da4e92b2492e2cf00d94ce1a342aa294c34ff7626949d7139cc0dbba5",
+  "pageVersion": "sha256:7d350ebef9a99f08255060e1e5d5e9dfc010edf9043642bc1f644dcd6c25f3a7",
   "claims": [
     {
       "id": "claim_27ba57c6c99b43668cdca30f14aecba8",
@@ -11,7 +11,7 @@
           "version": "repo-lines-v1:sha256:ae542041cb3e58ea9e6e8896ce5b8eedcbe86223324f5d42ddda6e08872dab15:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzYTA3ZjYzZDI5MmJmZjNjODgyNTc4MzdlNGUyNGZkZjAyYTAzOTY4ZDFlNTJiMGIwYTQxNjBlMzkyYzNmZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMjg1YThiZDY5MDNhZWEwNzRjNTg4YjFiY2VkYTRmNDNiMGIwMzMzYjJmYWRmY2VhNDZjNzYyNzc1NjFjN2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmMmU5YjU1MzQyYTNhMWY1NTgyYzkyMDEwMDY4ZjJkZTk1ZDgxMjNmMGI0YzA2Y2RkODRmNzc2NzFjYmY0NjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyODU3ZTQwMjk2ZjRlMGEwZTVjNmMyZjc0MWNlMGU3MmI5YTVkZTY0NTNjOTc4ZWM2YTE0NWE5NjA3ZWJlZGYifQ"
         },
         {
-          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L28-L55",
+          "resource": "repo://app/src/main/java/dev/pausa/mop/plugins/notification/NotificationBus.kt#L27-L54",
           "version": "repo-lines-v1:sha256:a059ee6104b1f19f22da7e5d204fbceb59819f26d440c8f166dfc602f0390c52:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwZDBhNTMwZGQ5NDFmNmU3NWY1ZmExZDBmOGFlNmE5MzU1MzZiODRmZDM0ZjM1Zjk2ZGJmZmUwNmQ4YjM2NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2ZjFlYTNhNzgxMWRmZmJhZTY5OTM4MTM0MDFkZTFmM2VlMTUyYmI4MDZmNzg1NjMwYjRiMTBkMDdlMmY0NzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExYWFjNjNhZGQ4NjI1MGZjYmEwMGM4Y2ExNmEwYjc4MjFmYmQxZjJlYWVmMzdjZDEzNmRiYzY3YTVkNTg4MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5M2EyMjk0YTk3NzgzNmU4NGVjMDEzNmNlOTE0ZjNlNzZiOTllOGRhYjQ3OWU2ODNhNzJkNjhjYjQ1OWIxNGIifQ"
         }
       ]
@@ -21,7 +21,7 @@
       "statement": "Build/toolchain conventions: normal machines build inside nix-shell (deps in shell.nix); sandboxed environments export JAVA_HOME/PATH/ANDROID_HOME/GRADLE_USER_HOME pointing at ./tools and /workspace/.gradlehome; the mandated sequence per change is compileDebugKotlin, then testDebugUnitTest all green, then assembleDebug, and clean builds are forbidden to preserve incrementality.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L18-L40",
+          "resource": "repo://AGENTS.md#L21-L43",
           "version": "repo-lines-v1:sha256:214e58fb3b8558596622a64f1c1b2ee6e8fa5e5a4ec3caa733ddb51795fff1d8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiMWM4ZWIxMzE4MmZlNGVkNTkyMTFhNWEzNDY0OGRjYWY5NzNlYmUzYmQyMDM3NWE4YzM0YjI1NzRhMjJiOTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjYzczOGFhZWZjMmI3MjhiYjJlZGQ3ZGM0MzVjM2Q0MGQ1ZjllZmZkOTgwZmE1YzNjZWNjMjZmZTFkYzIzZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjMzI2MmMzNzU5ODAzOTVhMTg5MWRjMGNhYTc1OGVlMDExZjU2NzlkM2VmNGExMDY5NGVmMzBiMjE4NWM4MzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiNzVlN2M4MTExMTdjYzgzMTYwZmU0YmZlZDRiNDgzMWQzMGVkMmI4ODg2NmE1Njk5MDlhOWJhMzE3YWMxMjMifQ"
         },
         {
@@ -32,31 +32,31 @@
     },
     {
       "id": "claim_25b6da1675c342de80654b43ff6b3676",
-      "statement": "Process rules from AGENTS.md: new work items may only be taken from ISSUES.org backlog on user prompt, every feature/bugfix must add a Robolectric E2E test under app/src/test/java/dev/pausa/mop/e2e and keep TESTS.org's automated-coverage table in sync, changelog entries are dated in ISO format in AGENT_CHANGELOG.org, and shell.nix dependency additions require user approval.",
+      "statement": "Process rules from AGENTS.md: new work items may only be taken from ISSUES.org backlog on user prompt, every feature/bugfix must add a Robolectric E2E test under app/src/test/java/dev/pausa/mop/e2e and keep TESTS.org's automated-coverage table in sync, changelog entries are dated in ISO format in AGENT_CHANGELOG.org, shell.nix dependency additions require user approval, and repository memory in openwiki/ must be revised via an OpenWiki update pass after code/architecture/test changes.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L1-L18",
-          "version": "repo-lines-v1:sha256:1e374c3a2fdac147a5e0a4d755af98e295bab0d9e7317de03d4da8af8f51a876:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwYjY3MzcwY2NhZGQ3Mzk0ZjZlMmJkNWU0YjU0ZmZjNzkzYzUwYzljMWJjZTZlMzAxYzc5NzU5ODM0M2E0YzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiMWM4ZWIxMzE4MmZlNGVkNTkyMTFhNWEzNDY0OGRjYWY5NzNlYmUzYmQyMDM3NWE4YzM0YjI1NzRhMjJiOTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxYmQzM2VlNWQyNzQ4NTdjNWRkNGUyMjk3NmFlZDFiYmM2M2RhYjdiZmNmMjAxNzI1Njc1ZWU0YjMyNWUwOTcifQ"
+          "resource": "repo://AGENTS.md#L1-L29",
+          "version": "repo-lines-v1:sha256:c85d4b930ac76e65ca01eba4e717bc498773eb410bd1378947dfede6840afe1f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwYjY3MzcwY2NhZGQ3Mzk0ZjZlMmJkNWU0YjU0ZmZjNzkzYzUwYzljMWJjZTZlMzAxYzc5NzU5ODM0M2E0YzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzOTZiMTY3NjI4YTIyNGE3YmY5OWZlOWM0ZDE0YTAxY2FiMDI3ODk3MjljMDIyMGFiYTI3YzRmYmM2YzE1OGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiZTY3NmYzMDk2ZmU4MjFkNGNkZDE4N2NhOGJmNjBmNjE4YzFkZDdjZjlmMTZhMjdmOTVkOGI0ZmJhNWRhYjIifQ"
         }
       ]
     },
     {
       "id": "claim_f33990af07e24802bbcddd442b44de9f",
-      "statement": "shell.nix provides the local dev environment (JDK17/gradle/android via tools directories in this sandbox); TESTS.org holds the manual device checklist plus the automated-coverage mapping table; e2e/*.sh publish real messages per platform with secrets in gitignored e2e/secrets.env.",
+      "statement": "shell.nix provides the local dev environment (JDK17/gradle/android via tools directories in this sandbox); TESTS.org holds the manual device checklist plus the automated-coverage mapping table (including the JVM-unit DirectorIdsTest); e2e/*.sh publish real messages per platform with secrets in gitignored e2e/secrets.env.",
       "evidence": [
         {
           "resource": "repo://README.org#L112-L130",
           "version": "repo-lines-v1:sha256:90ef235baf129b42f114d5a9be446a656e1202d9a82584ea494ebb57154cf6ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4M2Y3YzRjZmY4OGExMDU3ZTEwYjc4NmNkYzAzNDg5NDAwY2U1MWI4M2RhMjU1ODdkYmRiZjBkYjZmNDI3OGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiYTdiNzkyZjAwYzBjNTA0M2UyNzhkMzJiZDY5Y2VlM2ZhNGI1NzE1Y2IyNmZiOWFjZDMwODY5YTQ4MWI4ZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0YTBhN2RlYjAyMDZiOTBhMWY1NzIwOTBmMTE2ODNlY2FiYWMyNzEyMTk5ZmI1MTUzMGUyZjNkYmViZTFjYmUifQ"
         },
         {
-          "resource": "repo://TESTS.org#L1-L25",
-          "version": "repo-lines-v1:sha256:a15ba16272226de88e36ac0bef4939b1b563e6a2ed76e55639ed01d967cd9eac:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhYTY0MTBiODUxMmY5MTg4ZDY0MjY1ODFlOWQ4M2RmNmI0ZWMyYTY3YWI3ZDlkZjg1ZmIyNWY1YzU1ZWZlNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMGViZmNiODk0YmRmYjYwMzczNzI1YWY4M2Q1YjUwNTM3NGVkNGI4NmM2NmE1ODlhYTk0Y2I0ZjgwMjM2MGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2MGJhMjJmOWJmODM2MzA4YTk3MzBmNjE5MmJhMjk5NGQ0ZTZiMjFhYmFhYmY1YTkzZDJmNjRhZDA2NTViZGIifQ"
+          "resource": "repo://TESTS.org#L1-L26",
+          "version": "repo-lines-v1:sha256:92521b20ef14b70ff0a8c84334a623ac7bd6e8d1814f741e86cf3f1e3fca6d15:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhYTY0MTBiODUxMmY5MTg4ZDY0MjY1ODFlOWQ4M2RmNmI0ZWMyYTY3YWI3ZDlkZjg1ZmIyNWY1YzU1ZWZlNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMGViZmNiODk0YmRmYjYwMzczNzI1YWY4M2Q1YjUwNTM3NGVkNGI4NmM2NmE1ODlhYTk0Y2I0ZjgwMjM2MGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2MGJhMjJmOWJmODM2MzA4YTk3MzBmNjE5MmJhMjk5NGQ0ZTZiMjFhYmFhYmY1YTkzZDJmNjRhZDA2NTViZGIifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-25T21:54:20.691Z"
+    "at": "2026-12-25T22:47:06.678Z"
   }
 }

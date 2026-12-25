@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d8695a6c716499f21d4699ec3b7d4d2728ef2234471d2ce8a3bd758bb5977954",
+  "pageVersion": "sha256:d00fa5ad2a91d383cca0f30ab1fafe57b9639b6391ae772846f4f28f8fd0c5ec",
   "claims": [
     {
       "id": "claim_5fcacbfeece348d28a547cfed70c48c6",
       "statement": "DirectorService is a foreground service of type dataSync that collects every registered plugin's incoming Flow and re-publishes each message as a unified MOP notification; its persistent low-importance notification keeps collection alive beyond background-execution limits.",
       "evidence": [
         {
-          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L29-L69",
+          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L30-L70",
           "version": "repo-lines-v1:sha256:900266327ee76c394de5214155a423ec6b862af7392a558ea2afb368df06d6a1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMGFmYjNmYzExZTZlNWY4MGRmZjJmOTgwNzg2NzliNmQ3Y2E2MGNlM2Y0ODI1N2Y2MWRiZjk1M2M4MWI4MTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0NTRlNDU5ZjNmNTIzMWVmYzZiNjNhZjc1YWY2OTVhZDVlZGZhMjViZWQyODVmY2E1ODdjZWRiZGFhZWU1MmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4YTk3MWYxNWNmNDMyNDJiMTk3ZWY4OTI0MjUwYTFhNjQxNzgyMmQzN2NjYjBmNmYxOWFhMzNlYWVkMWZlZGUifQ"
         }
       ]
@@ -21,36 +21,36 @@
           "version": "repo-lines-v1:sha256:694dca160ed26c1b133c44e9519d3fc87ce93dcb0b012b8c64269de89d1c6efc:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY3MzQ5NzE1NGMwNTJkZmIxYTQ0MDRiN2ZmZGU0OWVlM2QxNGQwMWUzNWE0NTA4NGFiMzczYmM3NjM2ZWU4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGQ3YzZlZWMwMjNhOGM1MjZhZGExZDIyYmVmZjY2NDBiNmFkMTAwYWFmY2YxNmEyMTUxNGRlOGM5MTg0NGRkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
         },
         {
-          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L197-L204",
+          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L210-L217",
           "version": "repo-lines-v1:sha256:2d4defbd0108155db07fc6b8c5f039ac2ffca9d8e9ccb570411e8fba53552372:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTZhYjJhNjk1NDNlZTc2MWJjYTg3OTc5ZGQ5ZDE3NzkzMmU3ZDlhZWM1NjkxMzFjZTlhMDRhMDk5ZTA3ZTM2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjNmZjFiMTRkZjU2MTdjYWMyMWZhNTIwOGE2NzEyNTY1MTcyOWIxNTJlMDA3NWJlOTJhNTQwYTJjYWQzMDk1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzY3ZWYwNTExNTRiMmNjNDM4MzY2NDZjMTEyMmU0NmIxN2U2ODFlYjI1YmVjNjBhZWY5MWZiMzcyNmY4NDFiMSJ9"
         },
         {
-          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L54-L59",
+          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L55-L60",
           "version": "repo-lines-v1:sha256:c2ed6cb68219fe8975bbd406c5c4e1899eba98f786405e850b2a75b044828260:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTEwYjQyMDc4NWY0NGFmNjM0MmJiNTI0NGUwMTRmMDkyZjBkZGRjODAxM2I1NzZlMGI4YTZiNzczOGE5NmQzZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmYwZDc1OTUwZGYwZmY5YTNlZTk2NjM5ZGNjOGZmNWVhZWRiNDBkNjgyYmVhOTI2MjJiNTIwZGQ4ODdkOTNlOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmY3MzE5ZmM3NDAyMTlmN2M2YTBkMmJiYmQ5OWVjZDNhMDEwYjM4NjQ4Yzg4MWYxMmQzMWNkZjdkNDY2MWU5MyJ9"
         }
       ]
     },
     {
       "id": "claim_b5572aa51f584c6a83ab8a5cf1b848a3",
-      "statement": "Per-message Director notifications use MessagingStyle with the last 20 messages kept in memory per conversation, notify under convId.hashCode(), and their tap PendingIntent opens the implicit deep link mop://chat/{conversationId}/{title}.",
+      "statement": "Per-message Director notifications use MessagingStyle keeping the last 20 messages per conversation in memory, post under the stable per-conversation id from DirectorService.notifId (never a hashCode()), and their tap PendingIntent opens the implicit deep link mop://chat/{conversationId}/{title}.",
       "evidence": [
         {
-          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L155-L158",
-          "version": "repo-lines-v1:sha256:73f4fa2846f55f553782d84e2ad06c4ae9873d1b58266505eff291311b6e85c2:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDJiNGRjNDEyNzA4YzZhODc5Y2MxMTUwNjY0ZDRhYjc2OWY2OTMxYTFkMjE3MjgzMWJkNjE1Y2MyYmY4Nzc2MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmZjNzg0N2E4YmMyNTI3YzljY2UzNTRlZWE1ZjM0ODExZWVjNzExNmIxNTViZmJmNmIwYzJmMzAyY2VkMzBkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjhmZmRlZTMxNTYxMGJiMjhiNTc0ZjUyODEwMTg5OTdhNzRmMTJhNTdmYmEzOWEzOTNlODA4ZTQyMzA5YjVkYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmVjYmJiYTZjNDI3NTE5ZmNiZTA1MGY4NWM3MjNmMTk4MmEzODMyMGNlNDEwZDhkZTFjNTI4NTYxYzkzOTZhOCJ9"
+          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L167-L177",
+          "version": "repo-lines-v1:sha256:fd15f2692252cb5ab69e1a56da3897cfdb9a343a6ef5b2bbcf39d87350021c5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MjM5N2VmMWE3ZmUwNjk3N2VmYjBiZDAwOGYxMmNiZGI0MTUyNWYyYmQxMTk1MDliM2Q2M2U5ODlmYmNkODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlYmNjNjcyYjRiNjliYTc3ZDIzZTJhNzgzYjUwOTRlMmVkYWM5MmFjNGUwOTk3YTdmMzBlYzQ3ZTcxZGJhM2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0YWZjYmI0M2VmNzA2MjJkNDYwZjcwY2U5NDQ4OWYxNzlmNjBhOWY2NDIwYTM2YTMwZWQwMDk1ZmUxN2Y4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViMDExMjBmMjhmZTQ1NGVkY2Y0OTMyMmQ4ZGY5OTA0NWU4NGQzZmVkZjE4ZDE4N2NmYTMyMzBmYmE2OGRjN2EifQ"
         },
         {
-          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L72-L105",
-          "version": "repo-lines-v1:sha256:8336d9e486a49741590943378614377a517ce179d44fa4366ae594476b02da38:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4MTRmNjNlZGRlZTNmYjk1OTY5MGQzNjIzZTU3YjY4NWY0OTg4ZGEyNmM4Y2FhMDBiMDYxZGMwMDBlZGIxZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5NmM1ZjFmNTc4ZWFmMWUzMDA3NmNmMDI3YjBiY2ViYzk1OTI5MmJiZDYwNWU1NTUxNDdhZjRlOThkZjNkNDcifQ"
+          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L73-L106",
+          "version": "repo-lines-v1:sha256:d9ac20f015d88980d43c43e6cf9515f9ed3689b9898097d87f3ad11ef875a8c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4MTRmNjNlZGRlZTNmYjk1OTY5MGQzNjIzZTU3YjY4NWY0OTg4ZGEyNmM4Y2FhMDBiMDYxZGMwMDBlZGIxZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5NmM1ZjFmNTc4ZWFmMWUzMDA3NmNmMDI3YjBiY2ViYzk1OTI5MmJiZDYwNWU1NTUxNDdhZjRlOThkZjNkNDcifQ"
         }
       ]
     },
     {
       "id": "claim_a247460703e34074beced0efd518d2f1",
-      "statement": "Grouping state (histories, titles, notified sets) lives on DirectorService's companion object because the service is single-instance per process; this lets MessengerViewModel clear conversation notifications via DirectorService.clear without binding to the service.",
+      "statement": "Grouping state (histories, titles, notified sets) and the per-conversation notification-id map live on DirectorService's companion object because the service is single-instance per process; this lets MessengerViewModel clear conversation notifications via DirectorService.clear without binding to the service.",
       "evidence": [
         {
-          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L160-L195",
-          "version": "repo-lines-v1:sha256:54d75228bac75b477756c7854eda6b011a179b9a5d6e59d10973d646c58361d8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4Njc3MWRkNzY2NWEyNmYxYWVjZmQ0Y2FkOTdkY2U3MmI0YWE2N2U5YzcwOGI5N2FmMGU4NDYzYWM2MzVmMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxN2UyZGNjNGViMDJkYjRmNTBlODU5YzE4ZjUxZmQxOTdhMDM1MDk5MzFlYjA2M2FjNTY2YTFlNzQ0NmUxNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5MDhhMjRjMmY2MTUxZjQzOTBiZDJiYWI4ZmI4ZjhhNmE0NTlmYWZmMTdmMjk1NWZjMTlmMTA1MGUwMjRmOGIifQ"
+          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L161-L208",
+          "version": "repo-lines-v1:sha256:60334ee6d7c5dd60321cb4c326f5a21d5917e79357571005672eb10930d23031:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4Njc3MWRkNzY2NWEyNmYxYWVjZmQ0Y2FkOTdkY2U3MmI0YWE2N2U5YzcwOGI5N2FmMGU4NDYzYWM2MzVmMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxN2UyZGNjNGViMDJkYjRmNTBlODU5YzE4ZjUxZmQxOTdhMDM1MDk5MzFlYjA2M2FjNTY2YTFlNzQ0NmUxNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5MDhhMjRjMmY2MTUxZjQzOTBiZDJiYWI4ZmI4ZjhhNmE0NTlmYWZmMTdmMjk1NWZjMTlmMTA1MGUwMjRmOGIifQ"
         }
       ]
     },
@@ -59,7 +59,7 @@
       "statement": "DirectorService maintains an InboxStyle group summary (notify id 2) when two or more conversations have live notifications, and cancels it when fewer remain.",
       "evidence": [
         {
-          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L169-L192",
+          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L182-L205",
           "version": "repo-lines-v1:sha256:d57adbbe2ad214e5afbdac8121621e756aa2cde5e6bace65302ae5bf3d512d9d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiOTY1NzU0ZGMzYWRlOGI4ZWNlYjYxYTdmNDBjMjJlNjRlZWUxZjgzYTQ5OTE5MWY2ZjUxMjg5NWJjOWYyNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczMjBiY2E2ODFiNzdkYzI0MDQxYmM0ZmMzMzM5NmY0NjlkZGFmNDE3Mjc2OWU3Yjk3MzlhOTYwZDYzZDQ3MzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5MTY0ZDYzMDAyYTBmMzA5ZjdjMTFiNTNkZTFhMzQ3N2IyODUyMzhjY2UwYmEzNWM0ZmM1ZmRmY2EwNGMwMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhMmE3NTc0ZjExOGE1MWU5NjQ1Y2QzOTFmOGExMjMzZWM1YmMxMGUyYmIzNzc1NzAwMTRiZjY2M2RmODI3YWEifQ"
         }
       ]
@@ -69,7 +69,7 @@
       "statement": "ensureChannel creates channels 'mop.director.messages' (default importance) and 'mop.director.service' (low, badge off) and deletes the obsolete legacy channel 'mop.director' so stale settings entries disappear.",
       "evidence": [
         {
-          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L107-L126",
+          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L108-L127",
           "version": "repo-lines-v1:sha256:8a63d9a43159377ec3c2688127052cb6e658b79df899ad9ac5bd124259cba5b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmNmIzMDdjNzc1OGRjNDY0MWRlNWVmYzU1NzFhNmY0ZDY1MmM0NTQ5M2I5ZTUxMDMyZDY4MTc1MzE3OTcxZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkZjI4MGVlZTM0ZmRlNGI4NmU3YjAzZDhkMGYyMGE3ZTJjOTBkNTUwMGY3ZTRiOTY2YjE3ZWVlYTk3NDliYmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkYjQ3YWU3YzhiMGQ4OGU1NDZjZGViZTE4OTRjNzM4MjgwM2Y0OTFmYzEzZmIwNTBmYzE2OTI0ODI1OWJkYzQifQ"
         }
       ]
@@ -83,7 +83,7 @@
           "version": "repo-lines-v1:sha256:7c3e1a825fdf8bce9799ae53890ee289b561cf92a50657833f92605ab95d749e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYzY3M2NhMWMwMThjZWU5ZTU0MzkxMDc4ZWFmNGZjY2IzN2JhZDEzZDM2MTgwMTQwN2MwODNjMDQwODM5ZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkNDg1YmJiNjQ5ZTFkYjc2ZTE2MDUyZDZiMjRiOTM4NThhNjgwYTkxOWRlMDkzOTE0YWE0ZDBkY2NhM2E1YjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzMzY4NzRjOTFhMGYxYWJhOTU1OWY0OGMzYTQ0ZGJkMTc3OGI3NGZjZDhjZWYwMzNlNWI2MjE4YWUzOGNhZjkifQ"
         },
         {
-          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L61-L70",
+          "resource": "repo://app/src/main/java/dev/pausa/mop/service/DirectorService.kt#L62-L71",
           "version": "repo-lines-v1:sha256:36a46e2c5f43ba1e642a0db4da9468be09cc4958f1be568b580dbf90eb7eac46:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMzlmMDJmZTk1YzBhYjE3YzQ2MzBkNTk4YzkzNWIzMThiMTNmZGFhNWJhOTU5OTEwMWFiNGYxMmVmMGJhOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwZWMwYjIyMGVmMmVjYjMwY2NiZjc3M2RjNjliODcyOGY2YjY5NWMzMmMxZDgzNTBjOTkyMTdjZDVhM2E4M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3MjU2NTU5MjYxMjYwYjg0MGJhMjQyMDI5Zjk5OGY1ODY0NjE5OGE0ZDFlNjBiM2U5ZDEzY2JmYmUxNTU3ZTUifQ"
         }
       ]
@@ -129,6 +129,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-25T21:54:20.691Z"
+    "at": "2026-12-25T22:47:06.678Z"
   }
 }

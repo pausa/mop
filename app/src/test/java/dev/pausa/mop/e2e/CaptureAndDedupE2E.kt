@@ -70,6 +70,31 @@ class CaptureAndDedupE2E : MopE2E() {
         assertEquals(1, conversations().count { it.title == t })
     }
 
+    // Capture (audit #1 regression): the same text sent twice in a row must BOTH land —
+    // repost guard dedups by (text, timestamp), not text alone
+    @Test
+    fun `identical consecutive texts are both captured`() {
+        val t = title("Repeater")
+        chatPost(WHATSAPP, t, "Alice" to "ok", at = { 1_000L })
+        chatPost(WHATSAPP, t, "Alice" to "ok", at = { 61_000L }) // 60s later, same text
+        val conv = conv(t)
+        eventually { if (messagesOf(conv.id).size == 2) true else null }
+        assertEquals(listOf("ok", "ok"), messagesOf(conv.id).map { it.text })
+    }
+
+    // Same name across DIFFERENT apps → separate conversations (merge key = title + package)
+    @Test
+    fun `same-titled chats from different apps stay separate`() {
+        val t = "Twins $ns" // exact same title for both packages
+        chatPost(WHATSAPP, t, "Alice" to "from whatsapp")
+        chatPost(TELEGRAM, t, "Alice" to "from telegram")
+        eventually { if (conversations().count { it.title == t } == 2) true else null }
+        val convs = conversations().filter { it.title == t }
+        assertEquals(listOf(WHATSAPP, TELEGRAM).toSet(), convs.map { it.sourcePackage }.toSet())
+        assertEquals(2, convs.map { it.id }.toSet().size)
+        assertEquals(listOf("from telegram"), convs.first { it.sourcePackage == TELEGRAM }.lastMessage?.let { listOf(it) })
+    }
+
     // Capture 2 + dedup between individual and bundled summary of the same chat
     @Test
     fun `telegram group inbox-style summary captured, merges with chat of same title`() {

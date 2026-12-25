@@ -103,7 +103,8 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             runCatching { messenger.sendMessage(conversationId, text) }
                 .fold(
-                    onSuccess = { onDone(null) },
+                    // null id = no plugin owns this conversation: report failure, not success
+                    onSuccess = { id -> onDone(if (id == null) "no platform owns this conversation; it may have been dropped" else null) },
                     onFailure = { onDone(it.message ?: "Send failed") },
                 )
         }
@@ -170,6 +171,11 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
 
     fun appIcon(pkg: String): Drawable? =
         runCatching { getApplication<Application>().packageManager.getApplicationIcon(pkg) }.getOrNull()
+
+    /** Display name of a bridged conversation's source app (e.g. "WhatsApp"); null when
+     *  the package isn't one of the installed supported apps. */
+    fun sourceAppName(pkg: String): String? =
+        sourceApps.firstOrNull { it.pkg == pkg }?.name
 }
 
 /** A bridged source app shown in the main screen's launch menu. */

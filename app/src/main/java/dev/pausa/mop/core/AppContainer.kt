@@ -173,10 +173,6 @@ class Messenger(
         return byId.values.sortedByDescending { it.lastTimestamp ?: 0L }
     }
 
-    suspend fun refreshConversations() {
-        rebuildConversations()
-    }
-
     private suspend fun rebuildConversations() {
         val listed = mutableListOf<Conversation>()
         registry.all().forEach { plugin ->
@@ -210,9 +206,6 @@ class Messenger(
         persist()
         return id
     }
-
-    fun messagesFor(conversationId: ConversationId): List<Message> =
-        _messages.value[conversationId].orEmpty()
 
     private fun ConversationId.platformId(): PlatformId = substringBefore(':')
 
