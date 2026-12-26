@@ -1,5 +1,24 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-26 — Chat debug info sheet (bug triage from the phone)
+
+- New: bridged chats get a top-bar ⓘ ("Debug info") opening a bottom sheet with a
+  monospace snapshot + "Copy snapshot" button, so duplication/ghost bugs can be
+  reported without logcat (ISSUES.org "add chat debug info"). Chosen fields map
+  1:1 to the open bugs: bound convKeys + seen counts (single→inbox duplication),
+  `via=` extraction branch, raw style `sender=` (null ⇒ "You" merge — WhatsApp
+  ghost chat), lastRouted + repost grace, sentByMe + echo window, process start.
+- =NotificationBus=: =styleMessages= now returns a (branch-label, msgs) pair; label
+  rides =Routed.via= into the plugin; new =BusDebug= accessor (+ public
+  =ECHO_WINDOW_MS=).
+- =NotificationBusPlugin=: memory-only capped =msgMeta= (convId → newest-50 capture
+  facts, never persisted) + =debug(convId)= plain-text composer.
+- =MessengerViewModel.debugSnapshot()= (null for non-bridged chats);
+  =ChatScreen= shows the sheet for =sourcePackage != null=. Message/Model and
+  chats.json untouched (memory-only, per decision).
+- Automated: =DebugInfoE2E= (two convKeys → one chat; sheet asserts bound keys,
+  both vias, named + null senders). TESTS.org table + new manual check added.
+
 * 2026-12-26 — Split-screen "open in app": added and reverted (dead end)
 
 - Attempted: Settings toggle adding =FLAG_ACTIVITY_LAUNCH_ADJACENT= (then also

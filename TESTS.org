@@ -20,6 +20,7 @@ Robolectric drives the REAL pipeline end-to-end: notifications → NotificationB
 | DirectorIdsTest (JVM unit) | Audit fix (2026-12-25): per-conversation shade-notification ids are stable, distinct, and never 1/2 (reservation-free sequential ids instead of hashCode()); actual shade behavior device-manual (Notifications 5) |
 | PlatformIconsE2E (real Compose UI) | Source apps (2026-12-26): bar has NO source button before its package is installed; after a fake PM install + pause/resume cycle "Open WhatsApp" appears WITHOUT a process restart (sourceApps StateFlow); captured chat opens showing "Open in app". Badge/icon rendering itself device-manual (Robolectric resolves no PM icons) |
 | AppIconComposableTest (JVM compose) | AppIcon paths (2026-12-26): resolvable icon renders as Image with the given description (no fallback); null icon OR null package renders the fallback |
+| DebugInfoE2E (real Compose UI) | Chat debug info (2026-12-26): chat top bar shows Debug for bridged chats; the sheet lists bound convKeys with seen counts, extraction branch (via=), raw style sender incl. null ⇒ "You", sentByMe/window values, and a Copy snapshot action (clipboard content itself device-manual) |
 
 | SleepCaptureE2E (real Compose UI) | Notifications 7 (automated part: Settings "Run while device sleeps" row launches the battery-optimization exemption request with our package URI; DirectorService manifest declares remoteMessaging FGS type; overnight capture itself device-manual) |
 
@@ -92,6 +93,9 @@ capture on real WhatsApp/Telegram/Signal packages' notification shapes.
 * Chat bubble (added 2026-12-24)
 1. [X] Long-press a message in an open chat → its text is on the clipboard (+"Copied" toast).
 2. [X] Message containing a URL → URL underlined in the bubble; tap opens it in the browser/app (tapping device-manual).
+
+* Chat debug info (added 2026-12-26)
+1. [ ] Bridged chat → top-bar ⓘ → debug sheet shows the notification-bridge state: bound convKeys with seen counts, extraction branch (style/inbox/extras), raw sender per routed message (null = the "You" merge), lastRouted + windows, process start. AUTOMATED: DebugInfoE2E (content + presence); sheet layout/copy-to-clipboard on a real screen is device-manual — capture "Copy snapshot" output into ISSUES.org when reporting dup/ghost bugs.
 
 * Persistence & dedup
 1. [X] Force-stop MOP → chats/messages still there after reopen.

@@ -18,6 +18,9 @@ import dev.pausa.mop.core.PlatformId
 import dev.pausa.mop.core.PlatformPlugin
 import dev.pausa.mop.core.localId
 import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
@@ -40,6 +43,8 @@ data class Routed(
     val convKey: String,
     val title: String,
     val newMessages: List<StyleMsg>,
+    /** styleMessages extraction branch that produced these (debug sheet: dup/ghost triage). */
+    val via: String,
     /** Call notification (CATEGORY_CALL): never creates a conversation, only
      *  reports into the existing chat of the same title. */
     val isCall: Boolean = false,
@@ -127,7 +132,7 @@ object NotificationBus {
         return System.currentTimeMillis() - sentAt <= ECHO_WINDOW_MS
     }
 
-    private const val ECHO_WINDOW_MS = 120_000L
+    const val ECHO_WINDOW_MS = 120_000L
 
     /** Messages from one chat can arrive under different convKeys (individual post vs
      *  bundled summary) but merge into one convId; reply sends try every key's cached
@@ -165,6 +170,25 @@ object NotificationBus {
         replyActions.values.remove(action)
     }
 
+    /** Debug facts of a conversation, surfaced in the in-chat debug sheet (memory only). */
+    data class BusDebug(
+        val bootedAtMs: Long,
+        /** All convKeys merged into this conversation — new key of an existing chat is
+         *  the single→inbox duplication suspect. */
+        val boundKeys: List<String>,
+        /** seen-set size per bound convKey: a re-scan turning "fresh" happened here. */
+        val seenCounts: Map<String, Int>,
+        val sentByMeCount: Int,
+    )
+
+    /** Process-relative context for the debug sheet (meta captured before this is stale). */
+    val bootedAtMs: Long = System.currentTimeMillis()
+
+    fun debug(convId: String): BusDebug {
+        val keys = convKeys(convId).toList()
+        return BusDebug(bootedAtMs, keys, keys.associateWith { seen[it]?.size ?: 0 }, sentByMe.size)
+    }
+
     /** Listener-side extraction + dedup + action caching, invoked per posted notification.
      *  Returns true when the notification carries only own-echo content and should
      *  be cancelled from the shade (WhatsApp self-echo after RemoteInput replies). */
@@ -178,7 +202,7 @@ object NotificationBus {
         val style = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(n)
         val title = style?.conversationTitle?.toString()
             ?: n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
-        val all = styleMessages(style, sbn)
+        val (via, all) = styleMessages(style, sbn)
         val firstSender = all.firstNotNullOfOrNull { it.sender }?.takeIf { it.isNotBlank() }
         // Namespace keys per package: the same shortcutId/title in two apps must stay
         // two chats (same-name reports come out of the SAME key before this point).
@@ -216,7 +240,7 @@ object NotificationBus {
             Log.d(TAG, "self-echo suppressed pkg=$pkg conv=$convKey (${fresh.size} msgs)")
             return true
         }
-        emit(Routed(pkg, convKey, title, real, isCall))
+        emit(Routed(pkg, convKey, title, real, via, isCall))
         return cancelWhenCaptured && !isCall
     }
 
@@ -252,7 +276,9 @@ object NotificationBus {
     internal const val TAG = "NotificationBridge"
 
     @Suppress("DEPRECATION") // getSender() is the fallback when no Person was attached
-    private fun styleMessages(style: NotificationCompat.MessagingStyle?, sbn: StatusBarNotification): List<StyleMsg> {
+    /** Returns the extraction branch label ("messaging-style" / "inbox-lines" /
+     *  "extras-text", also recorded per message for the debug sheet) with the messages. */
+    private fun styleMessages(style: NotificationCompat.MessagingStyle?, sbn: StatusBarNotification): Pair<String, List<StyleMsg>> {
         val post = sbn.postTime
         // Preferred: MessagingStyle (individual notifications, WhatsApp/Signal/Telegram chats).
         val fromStyle = style?.messages
@@ -265,7 +291,7 @@ object NotificationBus {
             }
             ?.filter { it.text.isNotEmpty() }
             .orEmpty()
-        if (fromStyle.isNotEmpty()) return fromStyle.takeLast(MAX_STYLE_HISTORY)
+        if (fromStyle.isNotEmpty()) return "messaging-style" to fromStyle.takeLast(MAX_STYLE_HISTORY)
 
         // Bundled summaries (e.g. Telegram group/multi-group posts) use InboxStyle lines.
         val lines = sbn.notification.extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
@@ -273,11 +299,11 @@ object NotificationBus {
             ?.map { it.toString() }
             ?.filter { it.isNotBlank() }
             .orEmpty()
-        if (lines.isNotEmpty()) return lines.takeLast(MAX_STYLE_HISTORY).map { StyleMsg(null, it, post) }
+        if (lines.isNotEmpty()) return "inbox-lines" to lines.takeLast(MAX_STYLE_HISTORY).map { StyleMsg(null, it, post) }
 
         // Last resort: single big/text content.
-        val text = extrasText(sbn) ?: return emptyList()
-        return listOf(StyleMsg(null, text, post))
+        val text = extrasText(sbn) ?: return "extras-text" to emptyList()
+        return "extras-text" to listOf(StyleMsg(null, text, post))
     }
 
     private fun extrasText(sbn: StatusBarNotification): String? =
@@ -328,6 +354,19 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
 
     private val conversations = MutableStateFlow<List<Conversation>>(emptyList())
     private var collectJob: Job? = null
+
+    /** Per-message capture metadata for the debug sheet (memory only, newest last, capped):
+    *  which convKey it arrived under, how text was extracted, raw style sender (null ⇒
+    *  title merges as "You" — the WhatsApp ghost-chat suspect). */
+    private data class MsgMeta(val text: String, val timestamp: Long, val sender: String?, val via: String, val convKey: String)
+
+    private val msgMeta = ConcurrentHashMap<String, ArrayDeque<MsgMeta>>()
+
+    private fun rememberMeta(convId: String, m: MsgMeta) {
+        msgMeta.compute(convId) { _, q ->
+            (q ?: ArrayDeque()).apply { addLast(m); while (size > 50) removeFirst() }
+        }
+    }
 
     /** Last routed (unmarked) message (text, timestamp) per conversation: guards against
      * re-posts/re-emits of the LAST message (cross-convKey copies, drifted timestamps).
@@ -396,7 +435,6 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
         }
         if (fresh.isEmpty()) return
         val marked = fresh.map { m -> if (r.isCall) m.copy(text = "\uD83D\uDCDE ${m.text}") else m }
-        val last = marked.last()
         // Track the UNMARKED last routed message (call re-posts keep deduping).
         lastRouted[convId] = fresh.last().let { it.text to it.timestamp }
         conversations.update { list ->
@@ -404,12 +442,14 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
                 id = convId,
                 platformId = id,
                 title = displayTitle,
-                lastMessage = last.text,
-                lastTimestamp = last.timestamp,
+                lastMessage = marked.last().text,
+                lastTimestamp = marked.last().timestamp,
                 sourcePackage = r.pkg,
             )).sortedByDescending { it.lastTimestamp ?: 0L }
         }
-        marked.forEach { m ->
+        marked.forEachIndexed { i, m ->
+            val s = fresh[i]
+            rememberMeta(convId, MsgMeta(m.text, s.timestamp, s.sender, r.via, r.convKey))
             flow.emit(
                 Message(
                     id = genId(),
@@ -417,9 +457,31 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
                     platformId = id,
                     text = m.text,
                     direction = MessageDirection.INCOMING,
-                    timestamp = m.timestamp,
+                    timestamp = s.timestamp,
                 ),
             )
+        }
+    }
+
+    /** Plain-text debug snapshot for the in-chat sheet (bug reports straight from the
+    *  phone; duplication = two bound keys / ghost "You" chat = sender=<null> lines). */
+    fun debug(convId: String): String {
+        val b = NotificationBus.debug(convId)
+        val fmt = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
+        fun ts(ms: Long) = fmt.format(Date(ms))
+        return buildString {
+            appendLine("now=${ts(System.currentTimeMillis())} processStart=${ts(b.bootedAtMs)}")
+            appendLine("conv=$convId")
+            appendLine("bound convKeys (seen-count):")
+            if (b.boundKeys.isEmpty()) appendLine("  (none bound this session)")
+            b.seenCounts.forEach { (key, n) -> appendLine("  $key seen=$n") }
+            val lr = lastRouted[convId]
+            appendLine("lastRouted: " + (lr?.let { "\"${it.first.take(60)}\" @ ${ts(it.second)}" } ?: "-") + " (repost grace ${REPOST_GRACE_MS}ms)")
+            appendLine("sentByMe=${b.sentByMeCount} (echo window ${NotificationBus.ECHO_WINDOW_MS}ms)")
+            appendLine("routed since process start (sender=<null> merges under the title as You):")
+            msgMeta[convId]?.forEach { m ->
+                appendLine("  via=${m.via} key=${m.convKey} sender=${m.sender ?: "<null>"} ts=${ts(m.timestamp)} \"${m.text.take(60)}\"")
+            }
         }
     }
 

@@ -14,6 +14,7 @@ import dev.pausa.mop.core.PlatformId
 import dev.pausa.mop.core.localId
 import dev.pausa.mop.service.DirectorService
 import dev.pausa.mop.plugins.notification.NotificationBus
+import dev.pausa.mop.plugins.notification.NotificationBusPlugin
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -167,6 +168,13 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
         )
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         getApplication<Application>().startActivity(intent)
+    }
+
+    /** Plain-text debug snapshot of the notification-bridge state for this chat
+    *  (bug triage from the device); null for non-bridged platforms. */
+    fun debugSnapshot(conversationId: ConversationId): String? {
+        val plugin = registry.get(conversationId.substringBefore(':')) as? NotificationBusPlugin
+        return runCatching { plugin?.debug(conversationId) ?: "" }.getOrNull()?.ifEmpty { null }
     }
 
     /** "Open in app": exact chat via cached contentIntent, else the source app's launcher. */

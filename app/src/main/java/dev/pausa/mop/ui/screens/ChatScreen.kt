@@ -21,24 +21,30 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,6 +60,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -84,8 +91,10 @@ fun ChatScreen(
     // Bridged conversations can always be opened in the app they came from.
     val sourcePkg = conversations.firstOrNull { it.id == conversationId }?.sourcePackage
     val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
     var draft by remember { mutableStateOf("") }
     var sendFailure by remember { mutableStateOf<String?>(null) }
+    var debugSheet by remember { mutableStateOf<String?>(null) }
 
     // Mark as read on entry AND whenever a message lands while the chat is open;
     // otherwise the new arrival would count as unread (timestamp > lastOpened).
@@ -107,6 +116,20 @@ fun ChatScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                // Bridged chats only: the debug snapshot exists for the notification bridge.
+                actions = {
+                    if (sourcePkg != null) {
+                        IconButton(onClick = {
+                            debugSheet = viewModel.debugSnapshot(conversationId)
+                                ?: run {
+                                    Toast.makeText(context, "no debug info", Toast.LENGTH_SHORT).show()
+                                    null
+                                }
+                        }) {
+                            Icon(Icons.Filled.Info, contentDescription = "Debug info")
+                        }
                     }
                 },
             )
@@ -150,6 +173,37 @@ fun ChatScreen(
                     }
                 },
             )
+        }
+    }
+
+    // Send failures (stale/missing reply action after force-stop): offer opening the
+    // source chat, where the user can reply from the notification/app directly.
+    // Chat debug info (bug triage from the phone): notification-bridge state + copy-out.
+    debugSheet?.let { snapshot ->
+        ModalBottomSheet(
+            onDismissRequest = { debugSheet = null },
+            sheetState = rememberModalBottomSheetState(),
+        ) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+            ) {
+                Text("Debug info", style = MaterialTheme.typography.titleMedium)
+                // Selectable, so long-press-native selection also works; Copy is one tap.
+                SelectionContainer {
+                    Text(
+                        snapshot,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                    )
+                }
+                TextButton(onClick = {
+                    clipboard.setText(AnnotatedString(snapshot))
+                    Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+                }) { Text("Copy snapshot") }
+            }
         }
     }
 
