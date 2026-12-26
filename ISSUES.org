@@ -1,5 +1,8 @@
 * bugs
-- [ ] telegram channels notifications are not intercepted
+- [X] telegram channels notifications are not intercepted (done 2026-12-26, already fixed in
+  styleMessages fallback chain: MessagingStyle → InboxStyle EXTRA_TEXT_LINES → extrasText
+  EXTRA_BIG_TEXT/EXTRA_TEXT; regression test CaptureAndDedupE2E `telegram channel post captured
+  via plain title-text extras`)
   - RESUME: channel posts render via custom RemoteViews or plain EXTRA_TITLE/TEXT; extract path in
     `NotificationBus.styleMessages` (MessagingStyle → EXTRA_TEXT_LINES InboxStyle → extrasText fallback).
     Capture one such notification with logcat (extras.keySet() logged when `no messages extracted`)

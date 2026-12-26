@@ -5,7 +5,7 @@ description: Compose navigation with mop:// deep links, Conversations/Chat/Setti
 tags: [ui, compose, navigation, viewmodel, deep-links]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-25T22:47:06.678Z
+    at: 2026-12-26T10:06:18.455Z
 sources:
   - id: openwiki-source-23a54eb864058a229ce31eba
     resource: repo://app/src/main/java/dev/pausa/mop/core/AppContainer.kt

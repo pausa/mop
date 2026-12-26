@@ -5,7 +5,7 @@ description: JVM Robolectric E2E suite driving the real pipeline, the blackbox h
 tags: [testing, robolectric, e2e, gradle, verification]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-25T22:47:06.678Z
+    at: 2026-12-26T10:06:18.455Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -25,7 +25,7 @@ sources:
     resource: repo://README.org
   - id: openwiki-source-e4dc0a585953bcd1b6378724
     resource: repo://TESTS.org
-generated: { by: "pi", at: "2026-12-25T22:47:06.678Z" }
+generated: { by: "pi", at: "2026-12-26T10:06:18.455Z" }
 ---
 
 # Testing and verification
@@ -62,7 +62,7 @@ The suite is *blackbox against the real app*, not unit tests of internals:
 
 | Class | Scope (mirror of `TESTS.org` "Automated coverage") |
 | --- | --- |
-| `CaptureAndDedupE2E` | capture/dedupe of individual + group (InboxStyle) posts, merging by title+package (same name across apps stays separate; same name within one app merges), echo suppression incl. the contact-repeats-my-text guard, convKey candidates + action eviction, actionless reposts, calls, tombstone ghosts/resurrection, and **identical consecutive texts both landing** (the repost guard keys on text+timestamp, fix 2026-12-25) |
+| `CaptureAndDedupE2E` | capture/dedupe of individual + group (InboxStyle) posts, merging by title+package (same name across apps stays separate; same name within one app merges), echo suppression incl. the contact-repeats-my-text guard, convKey candidates + action eviction, actionless reposts, calls, tombstone ghosts/resurrection, **identical consecutive texts both landing** (the repost guard keys on text+timestamp, fix 2026-12-25), and **Telegram channel posts captured via plain EXTRA_TITLE/EXTRA_TEXT** (no MessagingStyle/InboxStyle; extrasText fallback; reg 2026-12-26) |
 | `PersistenceE2E` | simulated restart (same prefs/files dir): chats, messages, read state, deletions survive |
 | `UiE2E` | real Compose UI: delete dialog flow, unread badge lifecycle, reply success/failure dialogs with draft preserved, bar/navigation, deep links with **spaces in ids**, and **send in a chat with no owning plugin shows the failure dialog** (no silent success) |
 | `OneHandedUiE2E` | newest-at-bottom list/chat ordering, open-in-app in input row, IME send action, bar-order setting |

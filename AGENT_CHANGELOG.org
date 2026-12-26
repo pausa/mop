@@ -1,5 +1,13 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-26 — Telegram channel capture regression test
+
+- ISSUES.org "telegram channels notifications are not intercepted" closed as already-resolved:
+  the styleMessages chain (MessagingStyle → InboxStyle EXTRA_TEXT_LINES → extrasText fallback)
+  covers channel posts; verified only by test, no production change.
+- New CaptureAndDedupE2E test `telegram channel post captured via plain title-text extras`
+  (plain EXTRA_TITLE/EXTRA_TEXT post + BigText follow-up into the same chat).
+
 * 2026-12-25 — Per-platform conversations + 2 audit fixes
 
 - Conversations no longer merge across apps: NotificationBusPlugin merges by (title,

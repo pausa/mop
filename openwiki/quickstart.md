@@ -5,7 +5,7 @@ description: What the app is, how to build/test/install it, project conventions,
 tags: [quickstart, build, overview, conventions]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-25T22:47:06.678Z
+    at: 2026-12-26T10:06:18.455Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md

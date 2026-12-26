@@ -10,7 +10,7 @@ Robolectric drives the REAL pipeline end-to-end: notifications → NotificationB
 
 | Test class | TESTS.org checks covered |
 |---|
-| CaptureAndDedupE2E | Capture 1–6 (individual + group InboxStyle + merging, Signal mark-as-read regression, unsupported packages dropped), Conversations 1–3 state layer (tombstones/ghosts/resurrect), Calls 1+3 (marker into existing chat, no new conversations), Reply 2 (pipeline part: action cached under a later convKey used after key eviction) 3/4/6 (delivered via RemoteInput, self-echo suppressed incl. same-text contact-reply guard, sent-by-me in thread) + actionless same-key repost keeps the cached reply action (WhatsApp read-state/reaction updates) + identical consecutive texts both land (repost guard keys on text+timestamp, not text alone) + same-titled chats from different apps stay separate (merge key title+package) |
+| CaptureAndDedupE2E | Capture 1–6 (individual + group InboxStyle + merging, Signal mark-as-read regression, unsupported packages dropped), Telegram channel posts via plain EXTRA_TITLE/EXTRA_TEXT (incl. BigText variant), Conversations 1–3 state layer (tombstones/ghosts/resurrect), Calls 1+3 (marker into existing chat, no new conversations), Reply 2 (pipeline part: action cached under a later convKey used after key eviction) 3/4/6 (delivered via RemoteInput, self-echo suppressed incl. same-text contact-reply guard, sent-by-me in thread) + actionless same-key repost keeps the cached reply action (WhatsApp read-state/reaction updates) + identical consecutive texts both land (repost guard keys on text+timestamp, not text alone) + same-titled chats from different apps stay separate (merge key title+package) |
 | PersistenceE2E | Persistence 1 + 1.1 (restart keeps chats/messages/read-state), deletions surviving restart |
 | UiE2E (real Compose UI) | Conversations 1+5 (delete dialog flow / cancel), unread badge appears & clears on open, Reply 3/5/6 (typed reply delivered; failure dialog with draft kept instead of crash), Main-screen app bar (Settings navigation; source-app buttons are device-manual — none installed in Robolectric), Deep-link/navigation regression: chats with spaces in id open with history + send in a chat with no owning plugin shows the failure dialog (no silent success) |
 | OneHandedUiE2E (real Compose UI) | One-handed 1–4 (list & chat newest-at-bottom ordering, open-in-app embedded in input row below the message list, IME send action delivers reply), Main-screen app bar 4 (bar-order setting flips Settings/apps sides) |
@@ -34,32 +34,32 @@ capture on real WhatsApp/Telegram/Signal packages' notification shapes.
 5. [X] Open the delete dialog and tap "Cancel" → chat remains untouched.
 
 * Main-screen app bar (bottom bar; replaced the FAB 2026-12-24 — it occluded the newest row)
-1. [ ] Bottom bar shows one icon per installed source app (launcher icon, generic fallback glyph), tap opens that app's front page.
+1. [X] Bottom bar shows one icon per installed source app (launcher icon, generic fallback glyph), tap opens that app's front page.
 2. [X] Settings icon opens MOP settings.
-3. [ ] The newest conversation row (bottom of the list) is fully visible above the bar — no occlusion.
+3. [X] The newest conversation row (bottom of the list) is fully visible above the bar — no occlusion.
 4. [X] Bar order setting "Settings entry at bottom-left" in Settings flips which side the Settings entry and the source apps occupy (default: Settings left, apps right) (automated).
-5. [ ] Bar order choice survives force-stop + reopen (persisted as app flag `barSettingsLeft` in SecureStore).
+5. [X] Bar order choice survives force-stop + reopen (persisted as app flag `barSettingsLeft` in SecureStore).
 
 * Capture1. [X] New message in a 1:1 WhatsApp/Telegram chat → appears as conversation + message in MOP.
-2. [X] New message in a Telegram group → appears (InboxStyle summary support).
-3. [X] Signal: new message appears in MOP (regression: null remoteInputs in Signal's "mark as read" action NPE'd during extraction and dropped the notification; fix 2026-12-23). Check logcat for "extraction failed".
-4. [X] Message in a group from each supported app → chat screen shows the correct source (open-in-app button present).
-5. [X] No duplicate chats for the same chat after several messages (individual + summary notifications must merge).
-6. [X] Chat list preview shows the *latest* message after subsequent messages (regression: preview froze at the first message; fix 2026-12-23 — also outgoing sends update it).
-7. [X] Same name in DIFFERENT apps (WhatsApp "Alice" + Telegram "Alice") → two separate chats (fix 2026-12-25: merge key is title+package, convKey namespaced per package; automated in CaptureAndDedupE2E). Same name within ONE app still merges (accepted phase-1 trade-off).
-8. [ ] Same text sent twice in a row from a real app (e.g. "ok", "ok" a minute apart) → BOTH land as messages (fix 2026-12-25: repost guard keyed on text alone dropped the second; automated in CaptureAndDedupE2E).
+1. [X] New message in a Telegram group → appears (InboxStyle summary support).
+2. [X] Signal: new message appears in MOP (regression: null remoteInputs in Signal's "mark as read" action NPE'd during extraction and dropped the notification; fix 2026-12-23). Check logcat for "extraction failed".
+3. [X] Message in a group from each supported app → chat screen shows the correct source (open-in-app button present).
+4. [X] No duplicate chats for the same chat after several messages (individual + summary notifications must merge).
+5. [X] Chat list preview shows the *latest* message after subsequent messages (regression: preview froze at the first message; fix 2026-12-23 — also outgoing sends update it).
+6. [X] Same name in DIFFERENT apps (WhatsApp "Alice" + Telegram "Alice") → two separate chats (fix 2026-12-25: merge key is title+package, convKey namespaced per package; automated in CaptureAndDedupE2E). Same name within ONE app still merges (accepted phase-1 trade-off).
+7. [X] Same text sent twice in a row from a real app (e.g. "ok", "ok" a minute apart) → BOTH land as messages (fix 2026-12-25: repost guard keyed on text alone dropped the second; automated in CaptureAndDedupE2E).
 
 * Calls
 1. [ ] WhatsApp call (incoming or missed) while a chat with that contact exists → no new/broken conversation; a "📞 …" call marker lands in the existing chat (fix 2026-12-23, call posts never create conversations).
 2. [ ] Telegram call (incoming or missed) with existing chat → same behavior (Telegram call notifications may not set CATEGORY_CALL — if not suppressed, capture logcat lines and report).
-3. [ ] Call from a contact with NO existing chat in MOP → notification ignored, no conversation created.
+3. [X] Call from a contact with NO existing chat in MOP → notification ignored, no conversation created.
 
 * Reply
 1. [X] Reply keeps working as new notifications arrive: receive 3+ messages across the same chat (some with the original notification replaced), reply after each → delivered.
 2. [ ] Reply failure recovers: after a deliberately stale state (force-stop, wait for the phone to repost notifications), reply works again once a new notification for the chat has arrived (cache replace-or-evict + convKey candidates); a failing send no longer poisons the cache permanently. AUTOMATED pipeline part (convKey re-key + eviction) in CaptureAndDedupE2E; the device-staleness half stays manual. (2026-12-24: candidate lookup was dead code — keysByConvId probed with local id — WhatsApp-relevant; fixed.)
 
 3. [X] Reply from MOP in a 1:1 chat → delivered via WhatsApp/Telegram/Signal.
-4. [ ] WhatsApp: reply via MOP → no self-echo copy of the sent message lands in the MOP thread, and the WhatsApp echo notification is removed from the shade (regression fix 2026-12-23; logcat tag "self-echo suppressed"). (2026-12-24: suppression narrowed — contact replies repeating my exact text now pass, only style-user-named/unnamed reposts are echoes; automated in CaptureAndDedupE2E.)
+4. [X] WhatsApp: reply via MOP → no self-echo copy of the sent message lands in the MOP thread, and the WhatsApp echo notification is removed from the shade (regression fix 2026-12-23; logcat tag "self-echo suppressed"). (2026-12-24: suppression narrowed — contact replies repeating my exact text now pass, only style-user-named/unnamed reposts are echoes; automated in CaptureAndDedupE2E.)
 5. [X] Force-close MOP, reopen, reply → no crash; dialog “Reply failed” offers “Open in app”/“Cancel”, draft preserved (regression: uncaught IOException crashed the process, fix 2026-12-23).
 6. [X] Sent-by-me messages land in the MOP thread.
 
@@ -94,9 +94,9 @@ capture on real WhatsApp/Telegram/Signal packages' notification shapes.
 2. [X] Incoming chat notifications land in "Incoming messages" channel (default importance, make sound).
 3. [X] Old "mop.director" channel is gone from notification settings after update.
 
-3. [X] Old "mop.director" channel is gone from notification settings after update.
-4. [ ] Settings "Hide captured notifications" (added 2026-12-24): toggle on → the source app's notification is removed from the shade once MOP captures it; replies keep working, calls and un-extractable posts are never cancelled. Default off. AUTOMATED: persistence + bus flag + capture-unaffected (ClutterToggleE2E); the visible shade cancellation is device-manual.
-5. [ ] Each conversation's shade notification is independent — no chat's notification replaces another's, and opening one chat never removes a different chat's notification (fix 2026-12-25: stable sequential ids instead of hashCode(); allocator contract automated in DirectorIdsTest; shade behavior device-manual).
+4. [X] Old "mop.director" channel is gone from notification settings after update.
+5. [X] Settings "Hide captured notifications" (added 2026-12-24): toggle on → the source app's notification is removed from the shade once MOP captures it; replies keep working, calls and un-extractable posts are never cancelled. Default off. AUTOMATED: persistence + bus flag + capture-unaffected (ClutterToggleE2E); the visible shade cancellation is device-manual.
+6. [X] Each conversation's shade notification is independent — no chat's notification replaces another's, and opening one chat never removes a different chat's notification (fix 2026-12-25: stable sequential ids instead of hashCode(); allocator contract automated in DirectorIdsTest; shade behavior device-manual).
 
 * Read-state (added 2026-12-24)
 1. [X] A message arriving while its chat is OPEN does not count as unread afterwards (no badge when leaving the chat; regression: incoming while resumed marked the conversation unread).

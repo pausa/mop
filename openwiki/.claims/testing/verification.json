@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:753dcb0fc84cb19000eb14f0eff0082cfe4563bb7a617fb0d64205462349ea2e",
+  "pageVersion": "sha256:20ee2fa7984fae96af75825845a19e1df3f2db890e601449972bb15031be41d6",
   "claims": [
     {
       "id": "claim_faed9f3ecfb940df9e4f47e0ef8ed317",
@@ -60,15 +60,15 @@
     },
     {
       "id": "claim_8905cc383ff94afc9ff2bfb7039ab3f3",
-      "statement": "CaptureAndDedupE2E covers capture of 1:1 and group (InboxStyle) posts, merging by title+package (same-titled chats from different apps stay separate; same-named within one app merge), Signal's null-remoteInputs action regression, unsupported-package drop, call markers into existing chats, self-echo suppression including the contact-repeats-my-text guard, convKey candidate lookup with action eviction, actionless reposts preserving cached actions, tombstone ghost/resurrection behavior, and the identical-consecutive-texts regression (repost guard keys on text+timestamp).",
+      "statement": "CaptureAndDedupE2E covers capture of 1:1 and group (InboxStyle) posts, Telegram channel posts via plain EXTRA_TITLE/EXTRA_TEXT extras (no MessagingStyle/InboxStyle; extrasText fallback, incl. a BigText follow-up into the same chat), merging by title+package (same-titled chats from different apps stay separate; same-named within one app merge), Signal's null-remoteInputs action regression, unsupported-package drop, call markers into existing chats, self-echo suppression including the contact-repeats-my-text guard, convKey candidate lookup with action eviction, actionless reposts preserving cached actions, tombstone ghost/resurrection behavior, and the identical-consecutive-texts regression (repost guard keys on text+timestamp).",
       "evidence": [
         {
           "resource": "repo://TESTS.org#L13-L20",
-          "version": "repo-lines-v1:sha256:909bc41fe28ab848e4936953649c793a1b1c5efc7ae5a49378034d5994e6c18e:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQxZGM5MzA2Y2Y0NmU2ODU3N2QwZTI4ODVkMjNmZjc1ODg0YWJmNTEzMzRmNjczOTgxY2FmYmYzNzI1YzUyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGNiMzgyMzFlMjhkZDQ2ZWYwNGUzMjc4ZGIxYTRjNTA1OTcwMDhkNWQ4MmMwZjI0MTYxNjM0ZmY4MzVmZGZmMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjA1OGRlNzllZjZjZWI2ODMwMGRlMzAxZTIwODViYTUxZmQwYTVjOGFjZGRkMDVjYTQ1ZTQzNDg1ODE3YTU0NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDU5MzU1NDY2Y2NlZGRkZjIxOGE1YWY3ODUyZThlZTBjMDFjZDc4NWI1ZmU1MzA2MmY0Y2QwODkxMmE4NzRmNSJ9"
+          "version": "repo-lines-v1:sha256:feec37c617b5dd284f7c3d0c8f824f7fa2e209d615c1dbcb41a035a2602bac6b:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2NmNzE0OTJlNTczYWFhZTQ1OWRkM2I2Njg2MWVhMDRmYzhmNzk2MGYwNzRmOTJiYzUxYTA5NjUzZWM4ODFhZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGNiMzgyMzFlMjhkZDQ2ZWYwNGUzMjc4ZGIxYTRjNTA1OTcwMDhkNWQ4MmMwZjI0MTYxNjM0ZmY4MzVmZGZmMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjA1OGRlNzllZjZjZWI2ODMwMGRlMzAxZTIwODViYTUxZmQwYTVjOGFjZGRkMDVjYTQ1ZTQzNDg1ODE3YTU0NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDU5MzU1NDY2Y2NlZGRkZjIxOGE1YWY3ODUyZThlZTBjMDFjZDc4NWI1ZmU1MzA2MmY0Y2QwODkxMmE4NzRmNSJ9"
         },
         {
-          "resource": "repo://app/src/test/java/dev/pausa/mop/e2e/CaptureAndDedupE2E.kt#L21-L355",
-          "version": "repo-lines-v1:sha256:e7693f408ac95e29ff88af4724b6bb712c2fa50e710867029c6216ae4a6a04ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MzM1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3M2NiMWI0M2UzMTE3ODQ4MzAyMTgzMmM2NzZhYjY3ZTczYzAzZTllZjE3Y2U3YjA1YmVlYjFjNzQ1YmUwYmZkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzMWRkMGVhMmQxYWJhYmUyOGVhOGYxZjBhYzZkMTczNTlmMjk1NjYzMWUxYWFhOGYxYjNjMjJiMDlmZDg2NTQ1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://app/src/test/java/dev/pausa/mop/e2e/CaptureAndDedupE2E.kt#L21-L379",
+          "version": "repo-lines-v1:sha256:2075d22463fae99774105e063de3b60b883d57eec5f1110ab84c73621baaa765:eyJzZWxlY3RlZExpbmVDb3VudCI6MzU5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3M2NiMWI0M2UzMTE3ODQ4MzAyMTgzMmM2NzZhYjY3ZTczYzAzZTllZjE3Y2U3YjA1YmVlYjFjNzQ1YmUwYmZkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzMWRkMGVhMmQxYWJhYmUyOGVhOGYxZjBhYzZkMTczNTlmMjk1NjYzMWUxYWFhOGYxYjNjMjJiMDlmZDg2NTQ1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -131,6 +131,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-25T22:47:06.678Z"
+    "at": "2026-12-26T10:06:18.455Z"
   }
 }

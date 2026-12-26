@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ec4f960167fd79c3b3ddf02f62c6f2de1a13261fa8c3d93171773c391a2c1bb4",
+  "pageVersion": "sha256:e65147d3f7971e4f3065454ebf410b47e38ab88a8d37e976d6ad796bd8e28a94",
   "claims": [
     {
       "id": "claim_6bfecff6adc74bcd9598df8942debb7e",
@@ -135,8 +135,8 @@
       "statement": "Source-app launching (sourceApps list of installed supported packages, launchSourceApp, appIcon, sourceAppName) queries PackageManager at runtime; under Robolectric none are installed, so that part of the main-screen bar and the source-app labels are device-manual per TESTS.org.",
       "evidence": [
         {
-          "resource": "repo://TESTS.org#L13-L20",
-          "version": "repo-lines-v1:sha256:909bc41fe28ab848e4936953649c793a1b1c5efc7ae5a49378034d5994e6c18e:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQxZGM5MzA2Y2Y0NmU2ODU3N2QwZTI4ODVkMjNmZjc1ODg0YWJmNTEzMzRmNjczOTgxY2FmYmYzNzI1YzUyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGNiMzgyMzFlMjhkZDQ2ZWYwNGUzMjc4ZGIxYTRjNTA1OTcwMDhkNWQ4MmMwZjI0MTYxNjM0ZmY4MzVmZGZmMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjA1OGRlNzllZjZjZWI2ODMwMGRlMzAxZTIwODViYTUxZmQwYTVjOGFjZGRkMDVjYTQ1ZTQzNDg1ODE3YTU0NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDU5MzU1NDY2Y2NlZGRkZjIxOGE1YWY3ODUyZThlZTBjMDFjZDc4NWI1ZmU1MzA2MmY0Y2QwODkxMmE4NzRmNSJ9"
+          "resource": "repo://TESTS.org#L12-L22",
+          "version": "repo-lines-v1:sha256:005a623759154e20c22527037ebcbd8579c3593b733cdc6b6f90b31c5ac23fba:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkODg5NGQwYWQxYjBjNGI3YzFkMDU0NjQzYjczMzUwYzNiOGFkMzU2Nzk5ODU5YTA2ZTdkNDBiNWQ5YTcxYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4NGU1MjZjMTIwZThjZmZlNDU1ZmMxZDJmM2I5YmNjMjQ3NmJmZGViZGYzM2Y5MjZmMjA3NDA0ZDAzNGQ0YjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyZWRlNmFkNDc2ZDIwMmE4ODNlOTc5YmRhNTBlNTM1OWExNTY5ZDcwYWQzYzMyN2FmNjllMWFiYmZkMTFjNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0OTJhMGJmZDEyMTBhMDRiZjU0ZTljYzAwNmUzNjM4NDJjYThkOWY5ZTJiMjAxZGZiOTBhM2E1ZDY3Yjg4NWMifQ"
         },
         {
           "resource": "repo://app/src/main/java/dev/pausa/mop/ui/screens/MessengerViewModel.kt#L154-L178",
@@ -161,6 +161,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-25T22:47:06.678Z"
+    "at": "2026-12-26T10:06:18.455Z"
   }
 }

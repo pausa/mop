@@ -120,6 +120,30 @@ class CaptureAndDedupE2E : MopE2E() {
         assertEquals(convId, conv(t).id)
     }
 
+    // Regression (ISSUES.org "telegram channels not intercepted"): CHANNEL posts carry no
+    // MessagingStyle and (usually) no InboxStyle lines — only EXTRA_TITLE/EXTRA_TEXT, often
+    // behind custom RemoteViews. The extrasText fallback must capture them.
+    @Test
+    fun `telegram channel post captured via plain title-text extras`() {
+        val ch = title("Cat Channel")
+        post(TELEGRAM) {
+            setContentTitle(ch)
+            setContentText("regular channel post")
+        }
+        val conv = conv(ch)
+        assertEquals(TELEGRAM, conv.sourcePackage)
+        assertEquals(listOf("regular channel post"), messagesOf(conv.id).map { it.text })
+
+        // subsequent big-text post updates the SAME chat (key = title, dedup across posts)
+        post(TELEGRAM) {
+            setContentTitle(ch)
+            setContentText("short preview")
+            setStyle(NotificationCompat.BigTextStyle().bigText("long channel post body"))
+        }
+        eventually { messagesOf(conv.id).lastOrNull()?.text?.takeIf { it == "long channel post body" } }
+        assertEquals(listOf("regular channel post", "long channel post body"), messagesOf(conv.id).map { it.text })
+    }
+
     // Capture 3 (regression: Signal's null-remoteInputs "mark as read" action NPE'd extraction)
     @Test
     fun `signal notification with non-reply action still captured`() {
