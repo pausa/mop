@@ -19,6 +19,8 @@ Robolectric drives the REAL pipeline end-to-end: notifications → NotificationB
 | ClutterToggleE2E (real Compose UI) | Notifications 4 (toggle persists + reaches the bus + capture unaffected; shade cancel itself device-manual) |
 | DirectorIdsTest (JVM unit) | Audit fix (2026-12-25): per-conversation shade-notification ids are stable, distinct, and never 1/2 (reservation-free sequential ids instead of hashCode()); actual shade behavior device-manual (Notifications 5) |
 
+| SleepCaptureE2E (real Compose UI) | Notifications 7 (automated part: Settings "Run while device sleeps" row launches the battery-optimization exemption request with our package URI; DirectorService manifest declares remoteMessaging FGS type; overnight capture itself device-manual) |
+
 Still device-manual (real apps/devices only): Setup 1, Open-in-app 1–3, deep-link tap
 from the actual shade, Telegram calls (CATEGORY_CALL parity), Calls 2, e2e/ publishes,
 capture on real WhatsApp/Telegram/Signal packages' notification shapes.
@@ -97,6 +99,7 @@ capture on real WhatsApp/Telegram/Signal packages' notification shapes.
 4. [X] Old "mop.director" channel is gone from notification settings after update.
 5. [X] Settings "Hide captured notifications" (added 2026-12-24): toggle on → the source app's notification is removed from the shade once MOP captures it; replies keep working, calls and un-extractable posts are never cancelled. Default off. AUTOMATED: persistence + bus flag + capture-unaffected (ClutterToggleE2E); the visible shade cancellation is device-manual.
 6. [X] Each conversation's shade notification is independent — no chat's notification replaces another's, and opening one chat never removes a different chat's notification (fix 2026-12-25: stable sequential ids instead of hashCode(); allocator contract automated in DirectorIdsTest; shade behavior device-manual).
+7. [ ] Messages sent while the device sleeps are captured without waiting for wake-up (fix 2026-12-26: Settings "Run while device sleeps" → battery-optimization exemption + Director as remoteMessaging FGS; first overnight check pending 2026-12-26). Device-manual: verify the exemption is granted (Settings shows the status line, no button) and that an overnight e2e message appears in MOP without opening it first.
 
 * Read-state (added 2026-12-24)
 1. [X] A message arriving while its chat is OPEN does not count as unread afterwards (no badge when leaving the chat; regression: incoming while resumed marked the conversation unread).

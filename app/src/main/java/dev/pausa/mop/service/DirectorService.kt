@@ -44,8 +44,10 @@ class DirectorService : android.app.Service() {
             this,
             NOTIF_ID,
             persistentNotification(),
+            // remoteMessaging (API 34): built for message-relay services; unlike dataSync
+            // it is exempt from Android 15's 6-hour dataSync FGS runtime timeout.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+                android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING
             } else {
                 0
             },

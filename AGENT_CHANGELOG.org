@@ -1,5 +1,20 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-26 — Capture while the device sleeps (Doze fix)
+
+- Bug: notifications intercepted only at wake, never while asleep — the listener's binder
+  callbacks are deferred while the process is frozen/dead in Doze. Root fix is two-fold:
+- Battery-optimization exemption: =REQUEST_IGNORE_BATTERY_OPTIMIZATIONS= permission;
+  new Settings row "Run while device sleeps" (status + Exempt button) fires
+  =ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS= with our package; =MessengerViewModel=
+  gained =isIgnoringBatteryOptimizations()/requestIgnoreBatteryOptimizations()=.
+- DirectorService foreground type =dataSync= → =remoteMessaging= (API 34+): built for
+  message relay, exempt from Android 15's 6-hour =dataSync= FGS timeout that would kill
+  the process overnight once targetSdk bumps to 35.
+- New =SleepCaptureE2E= (2 tests: row launches the exemption request intent with
+  package URI; manifest declares =remoteMessaging= FGS type). Overnight capture itself
+  is device-manual (TESTS.org Notifications 7).
+
 * 2026-12-26 — Stable debug signing key
 
 - adb "signature changed" after sandbox cleanup: the debug keystore lived in ~HOME/.android,

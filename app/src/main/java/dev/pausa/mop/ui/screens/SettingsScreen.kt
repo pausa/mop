@@ -59,6 +59,29 @@ fun SettingsScreen(viewModel: MessengerViewModel, onBack: () -> Unit) {
                 )
                 HorizontalDivider()
             }
+            item {
+                // Battery-optimization exemption: Doze otherwise freezes the process and
+                // captures land only when the device wakes. Recomputed (not remembered)
+                // so the row refreshes when the user returns from the system dialog.
+                val exempt = viewModel.isIgnoringBatteryOptimizations()
+                val hint = if (exempt) {
+                    "Exempt from battery optimization — messages are captured while the device sleeps"
+                } else {
+                    "Exempt from battery optimization so messages are captured while the device sleeps"
+                }
+                ListItem(
+                    headlineContent = { Text("Run while device sleeps") },
+                    supportingContent = { Text(hint) },
+                    trailingContent = {
+                        if (!exempt) {
+                            Button(onClick = { viewModel.requestIgnoreBatteryOptimizations() }) {
+                                Text("Exempt")
+                            }
+                        }
+                    },
+                )
+                HorizontalDivider()
+            }
             if (plugins.any { it.id == NotificationBusPlugin.ID }) {
                 item {
                     val context = LocalContext.current

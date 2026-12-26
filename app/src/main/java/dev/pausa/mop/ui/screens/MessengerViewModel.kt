@@ -16,6 +16,8 @@ import dev.pausa.mop.service.DirectorService
 import dev.pausa.mop.plugins.notification.NotificationBus
 import android.content.Intent
 import android.graphics.drawable.Drawable
+import android.net.Uri
+import android.os.PowerManager
 import android.provider.Settings
 import android.widget.Toast
 import androidx.core.app.NotificationManagerCompat
@@ -123,6 +125,24 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
 
     fun openNotificationAccessSettings() {
         val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        getApplication<Application>().startActivity(intent)
+    }
+
+    /** Battery-optimization exemption: without it Doze/the app freezer defers
+     *  notification capture until the device wakes. */
+    fun isIgnoringBatteryOptimizations(): Boolean {
+        val app = getApplication<Application>()
+        return app.getSystemService(PowerManager::class.java)
+            ?.isIgnoringBatteryOptimizations(app.packageName) == true
+    }
+
+    fun requestIgnoreBatteryOptimizations() {
+        val app = getApplication<Application>()
+        val intent = Intent(
+            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+            Uri.parse("package:${app.packageName}"),
+        )
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         getApplication<Application>().startActivity(intent)
     }
