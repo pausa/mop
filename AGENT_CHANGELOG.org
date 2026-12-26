@@ -1,5 +1,15 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-26 — OpenWiki removed
+
+- `openwiki/` deleted and the AGENTS.md update-pass mandate dropped: on this small repo
+  agents never consulted it during tasks, while the update tax came due on every change
+  (one-test change → 3 page reconciliation jobs). Research verdict: pre-compiled wikis pay
+  off on big codebases, not small ones.
+- AGENTS.md now keeps repository memory in the human-curated files and warns to regenerate
+  a wiki ("pi install npm:openwiki" + OpenWiki init) if the project outgrows a fresh agent
+  session.
+
 * 2026-12-26 — Telegram channel capture regression test
 
 - ISSUES.org "telegram channels notifications are not intercepted" closed as already-resolved:
