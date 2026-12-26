@@ -20,6 +20,13 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // stable debug key so reinstalls keep the same signature across sandbox rebuilds
+    signingConfigs {
+        getByName("debug") {
+            storeFile = rootProject.file("debug.keystore")
+        }
+    }
+
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false

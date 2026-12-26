@@ -1,5 +1,12 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-26 — Stable debug signing key
+
+- adb "signature changed" after sandbox cleanup: the debug keystore lived in ~HOME/.android,
+  which got wiped. Committed a repo-owned ~debug.keystore~ (debug creds, 10000-day validity)
+  and pointed the debug =signingConfig= at it in ~app/build.gradle.kts~. One more uninstall
+  needed the first time (device still holds the old sandbox signature); never again after.
+
 * 2026-12-26 — OpenWiki removed
 
 - `openwiki/` deleted and the AGENTS.md update-pass mandate dropped: on this small repo
