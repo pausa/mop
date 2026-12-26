@@ -1,5 +1,17 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-26 — Animated GIF previews in the picker
+
+- Symptom (device): previews rendered static — Coil's default singleton decodes
+  an animated GIF's FIRST frame only (BitmapFactory), no animated decoder
+  registered.
+- Fix: =coil-gif= artifact (same version, no new lib) + app-wide loader in
+  =MasterApp.onCreate=: =ImageDecoderDecoder.Factory()= on API 28+,
+  =GifDecoder.Factory()= on 26–27 (=Coil.setImageLoader=). No picker/UI change;
+  hardware bitmaps disabled by the factory for animated targets.
+- Device-manual: previews animate (TESTS.org GIF 2 note); Robolectric can't show
+  animation.
+
 * 2026-12-26 — GIF picker diagnostics (logcat tag MopGif)
 
 - Picker path was fully silent on failure (every error rendered as "No results").

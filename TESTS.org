@@ -77,7 +77,7 @@ capture on real WhatsApp/Telegram/Signal packages' notification shapes.
 
 * GIF picker
 1. [ ] Settings → paste a KLIPY API key (partner.klipy.com → Add Platform; test key = 100 req/h, production free on request) → open a chat → GIF button appears (no key ⇒ no button).
-2. [ ] Sheet search box placeholder reads exactly "Search KLIPY" (API-Terms attribution requirement). Blank search shows trending results with animated previews; typing filters results.
+2. [ ] Sheet search box placeholder reads exactly "Search KLIPY" (API-Terms attribution requirement). Blank search shows trending results with animated previews (not static first frames); typing filters results.
 3. [ ] Tap a GIF → sheet closes, URL is in the draft (appended after any typed text) → send → link lands in the real app, bubble link is tappable.
 4. [ ] Picker shows "No results" → =adb logcat -s MopGif= names the cause (HTTP code + key length, unparseable-body, or swallowed exception).
 

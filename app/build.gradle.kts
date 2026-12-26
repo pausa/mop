@@ -82,6 +82,7 @@ dependencies {
     implementation(libs.security.crypto)
     implementation(libs.serialization.json)
     implementation(libs.coil.compose)
+    implementation(libs.coil.gif)
 
     debugImplementation(libs.compose.ui.tooling)
 
