@@ -98,3 +98,5 @@
 - [X] add chat debug info
   - the goal is to make it easier to report on issues found while using the app but it's not possible to connect to a laptop for logcat cals
 - [ ] preview for links in chats
+- [ ] klipy API key is displayed plaintext in the settings field. It should be hidden and should not be possible to copy it
+- [ ] file attachments
