@@ -1,5 +1,28 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-26 — Platform icons + live source-app list
+
+- Conversation rows show a platform badge: source-app launcher icon (16 dp) at the
+  avatar's bottom-right, with the app name as contentDescription; absent when the icon
+  can't load (e.g. package uninstalled).
+- Chat screen "Open in app" button (input row) now uses the source app's own launcher
+  icon instead of the generic =OpenInNew= glyph; fallback stays.
+- Shared =AppIcon(pkg, loader, description, modifier, fallback)= composable in
+  ConversationsScreen.kt (used by rows, bottom-bar =SourceAppButton=, chat InputBar).
+- Fixed as a side effect (ISSUES item): =MessengerViewModel.sourceApps= was =by lazy=
+  → cached stale after install/uninstall until process restart. Now a =StateFlow=
+  refreshed at init, on a package-add/remove =BroadcastReceiver=, and on the
+  conversation screen resume; =sourceAppName= reads the flow.
+- New tests: =PlatformIconsE2E= (bar empty before install; "Open WhatsApp" button
+  appears after fake install + resume, no restart; chat shows "Open in app" icon path)
+  and =AppIconComposableTest= (loaded icon renders Image w/ description; null icon or
+  null pkg renders fallback). Robolectric can't resolve PM icons at all → loaded-path
+  driven by a synthetic =BitmapDrawable=; badge/button LOOKS on device = manual
+  (TESTS.org "Platform icons").
+- Suite flake note: CaptureAndDedupE2E timing =eventually(4000 ms)= failed twice under
+  full-suite load, green in isolation and on full rerun — pre-existing sensitivity,
+  watch but don't chase yet.
+
 * 2026-12-26 — Capture while the device sleeps (Doze fix)
 
 - Bug: notifications intercepted only at wake, never while asleep — the listener's binder

@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,6 +42,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.text.style.TextAlign
@@ -61,7 +65,17 @@ fun ConversationsScreen(
     val unreadCounts by viewModel.unreadCounts.collectAsStateWithLifecycle()
     val pluginNames by viewModel.allPlugins.collectAsStateWithLifecycle()
     val barSettingsLeft by viewModel.barSettingsLeft.collectAsStateWithLifecycle()
+    val sourceApps by viewModel.sourceApps.collectAsStateWithLifecycle()
     val platformNameById = pluginNames.associate { it.id to it.displayName }
+
+    // Recompute the installed source apps on entry: package installs/uninstalls that
+    // happened while the app was dead are only visible from here (broadcasts missed).
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) viewModel.refreshSourceApps() }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("MasterOfPuppets") }) },
@@ -77,11 +91,11 @@ fun ConversationsScreen(
                 if (barSettingsLeft) {
                     settingsIcon()
                     Spacer(Modifier.weight(1f))
-                    viewModel.sourceApps.forEach { app ->
+                    sourceApps.forEach { app ->
                         SourceAppButton(app, viewModel::appIcon) { viewModel.launchSourceApp(app.pkg) }
                     }
                 } else {
-                    viewModel.sourceApps.forEach { app ->
+                    sourceApps.forEach { app ->
                         SourceAppButton(app, viewModel::appIcon) { viewModel.launchSourceApp(app.pkg) }
                     }
                     Spacer(Modifier.weight(1f))
@@ -106,6 +120,7 @@ fun ConversationsScreen(
                     var deleteAsked by remember(conv.id) { mutableStateOf(false) }
                     ConversationRow(
                         conversation = conv,
+                        iconLoader = viewModel::appIcon,
                         // Show the real source app name when we know the package, else the plugin name
                         platformName = conv.sourcePackage?.let { viewModel.sourceAppName(it) }
                             ?: platformNameById[conv.platformId] ?: conv.platformId,
@@ -143,6 +158,7 @@ fun ConversationsScreen(
 @Composable
 private fun ConversationRow(
     conversation: Conversation,
+    iconLoader: (String) -> Drawable?,
     platformName: String,
     unread: Int,
     onClick: () -> Unit,
@@ -152,7 +168,14 @@ private fun ConversationRow(
     onDelete: () -> Unit,
 ) {
     ListItem(
-        leadingContent = { Avatar(initial = conversation.title.firstOrNull()?.uppercase() ?: "?") },
+        leadingContent = {
+            Avatar(
+                initial = conversation.title.firstOrNull()?.uppercase() ?: "?",
+                platformPkg = conversation.sourcePackage,
+                platformName = platformName,
+                iconLoader = iconLoader,
+            )
+        },
         headlineContent = { Text(conversation.title) },
         supportingContent = {
             val last = conversation.lastMessage.orEmpty()
@@ -185,23 +208,40 @@ private fun SourceAppButton(
     iconLoader: (String) -> Drawable?,
     onLaunch: () -> Unit,
 ) {
-    val bitmap = remember(app.pkg) { iconLoader(app.pkg)?.toBitmap()?.asImageBitmap() }
     IconButton(onClick = onLaunch) {
-        if (bitmap == null) Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open ${app.name}")
-        else Image(bitmap = bitmap, contentDescription = "Open ${app.name}")
+        AppIcon(app.pkg, iconLoader, "Open ${app.name}") {
+            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open ${app.name}")
+        }
     }
 }
 
-/** Circle with the conversation's initial, standing in for a contact/platform avatar. */
+/** Source-app launcher icon (or [fallback] when pkg/icon can't load); [contentDescription] for TalkBack. */
 @Composable
-private fun Avatar(initial: String) {
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        modifier = Modifier.size(40.dp),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(initial, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+internal fun AppIcon(
+    pkg: String?,
+    iconLoader: (String) -> Drawable?,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    fallback: @Composable () -> Unit,
+) {
+    val bitmap = remember(pkg) { pkg?.let(iconLoader)?.toBitmap()?.asImageBitmap() }
+    if (bitmap != null) Image(bitmap = bitmap, contentDescription = contentDescription, modifier = modifier)
+    else fallback()
+}
+
+/** Circle with the conversation's initial; bottom-end platform badge (source-app icon) when bridged. */
+@Composable
+private fun Avatar(initial: String, platformPkg: String?, platformName: String, iconLoader: (String) -> Drawable?) {
+    Box {
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            modifier = Modifier.size(40.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(initial, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            }
         }
+        AppIcon(platformPkg, iconLoader, platformName, fallback = {}, modifier = Modifier.align(Alignment.BottomEnd).size(16.dp))
     }
 }

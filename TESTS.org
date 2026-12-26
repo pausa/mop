@@ -18,6 +18,8 @@ Robolectric drives the REAL pipeline end-to-end: notifications → NotificationB
 | ChatBubbleUiE2E (real Compose UI) | Chat bubble 1 (long-press copies to clipboard), Chat bubble 2 (URL renders + link annotation; tapping is device-manual) |
 | ClutterToggleE2E (real Compose UI) | Notifications 4 (toggle persists + reaches the bus + capture unaffected; shade cancel itself device-manual) |
 | DirectorIdsTest (JVM unit) | Audit fix (2026-12-25): per-conversation shade-notification ids are stable, distinct, and never 1/2 (reservation-free sequential ids instead of hashCode()); actual shade behavior device-manual (Notifications 5) |
+| PlatformIconsE2E (real Compose UI) | Source apps (2026-12-26): bar has NO source button before its package is installed; after a fake PM install + pause/resume cycle "Open WhatsApp" appears WITHOUT a process restart (sourceApps StateFlow); captured chat opens showing "Open in app". Badge/icon rendering itself device-manual (Robolectric resolves no PM icons) |
+| AppIconComposableTest (JVM compose) | AppIcon paths (2026-12-26): resolvable icon renders as Image with the given description (no fallback); null icon OR null package renders the fallback |
 
 | SleepCaptureE2E (real Compose UI) | Notifications 7 (automated part: Settings "Run while device sleeps" row launches the battery-optimization exemption request with our package URI; DirectorService manifest declares remoteMessaging FGS type; overnight capture itself device-manual) |
 
@@ -42,7 +44,8 @@ capture on real WhatsApp/Telegram/Signal packages' notification shapes.
 4. [X] Bar order setting "Settings entry at bottom-left" in Settings flips which side the Settings entry and the source apps occupy (default: Settings left, apps right) (automated).
 5. [X] Bar order choice survives force-stop + reopen (persisted as app flag `barSettingsLeft` in SecureStore).
 
-* Capture1. [X] New message in a 1:1 WhatsApp/Telegram chat → appears as conversation + message in MOP.
+* Capture
+1. [X] New message in a 1:1 WhatsApp/Telegram chat → appears as conversation + message in MOP.
 1. [X] New message in a Telegram group → appears (InboxStyle summary support).
 2. [X] Signal: new message appears in MOP (regression: null remoteInputs in Signal's "mark as read" action NPE'd during extraction and dropped the notification; fix 2026-12-23). Check logcat for "extraction failed".
 3. [X] Message in a group from each supported app → chat screen shows the correct source (open-in-app button present).
@@ -74,6 +77,10 @@ capture on real WhatsApp/Telegram/Signal packages' notification shapes.
 1. [X] Tap the MOP notification while app is closed → opens that chat.
 2. [X] Tap while app is open on another screen → navigates to that chat.
 3. [X] Regression 2026-12-24: open a chat whose conversation id CONTAINS SPACES (title-keyed chats, e.g. groups without shortcutId) from the main list → message history shows, not an empty screen (chat navigation encoded '+' instead of '%20'; fix + automated coverage).
+
+* Platform icons (added 2026-12-26)
+1. [ ] Bridged conversation row: avatar's bottom-right carries the source app's launcher icon badge (TalkBack reads the app name); unresolvable package → no badge, initial avatar intact.
+2. [ ] Chat screen "Open in app" button (input row) shows the source app's own icon instead of the generic OpenInNew glyph.
 
 * One-handed layout (fixed 2026-12-24)
 1. [X] Conversations list: most recent conversation at the *bottom* (newest in thumb zone); new conversations appear at the bottom and stay anchored there.

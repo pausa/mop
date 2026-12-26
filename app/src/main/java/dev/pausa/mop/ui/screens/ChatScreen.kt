@@ -81,7 +81,7 @@ fun ChatScreen(
     val messages = messagesMap[conversationId].orEmpty()
     val conversations by viewModel.conversations.collectAsStateWithLifecycle()
     // Bridged conversations can always be opened in the app they came from.
-    val inSourceApp = conversations.firstOrNull { it.id == conversationId }?.let { conv: Conversation -> conv.sourcePackage } != null
+    val sourcePkg = conversations.firstOrNull { it.id == conversationId }?.sourcePackage
     val clipboard = LocalClipboardManager.current
     var draft by remember { mutableStateOf("") }
     var sendFailure by remember { mutableStateOf<String?>(null) }
@@ -122,7 +122,8 @@ fun ChatScreen(
             }
             InputBar(
                 draft = draft,
-                inSourceApp = inSourceApp,
+                sourcePackage = sourcePkg,
+                iconLoader = viewModel::appIcon,
                 onDraftChange = { draft = it },
                 onOpenInApp = { viewModel.openSourceApp(conversationId) },
                 onSend = {
@@ -230,7 +231,8 @@ private fun MessageBubble(msg: Message) {
 @Composable
 private fun InputBar(
     draft: String,
-    inSourceApp: Boolean,
+    sourcePackage: String?,
+    iconLoader: (String) -> android.graphics.drawable.Drawable?,
     onDraftChange: (String) -> Unit,
     onSend: () -> Unit,
     onOpenInApp: () -> Unit,
@@ -242,10 +244,13 @@ private fun InputBar(
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // Secondary actions embedded next to the input (thumb zone, one-handed).
-        if (inSourceApp) {
+        // Secondary actions embedded next to the input (thumb zone, one-handed);
+        // the icon is the source app's own (generic fallback when it can't load).
+        if (sourcePackage != null) {
             IconButton(onClick = onOpenInApp) {
-                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open in app")
+                AppIcon(sourcePackage, iconLoader, "Open in app") {
+                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open in app")
+                }
             }
         }
         TextField(

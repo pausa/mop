@@ -54,9 +54,9 @@
     Contract test DirectorIdsTest; shade behavior device-manual (TESTS.org Notifications 5).
 - [ ] chats.json loads synchronously on the main thread at app start (audit 2026-12-25)
   - fine while the snapshot is capped (500 msgs/chat); revisit only if cold start feels slow.
-- [ ] bottom-bar source apps stale after install/uninstall until process restart (audit 2026-12-25)
-  - MessengerViewModel.sourceApps is `by lazy`; recompute on resume (or observe package
-    add/remove broadcasts) when it starts to matter.
+- [X] bottom-bar source apps stale after install/uninstall until process restart (audit 2026-12-25; done 2026-12-26)
+  - sourceApps became a StateFlow refreshed at init, on package add/remove broadcasts, and on
+    the conversation screen resume; the PlatformIconsE2E "install while running" test pins it.
 - [X] find a way to reduce notification clutter, maybe remove original notification when intercepted?
   - settings toggle; RESUME: NotificationBusService.onNotificationPosted already cancels when
     onPosted returns true (echo-only reposts). Add SettingsScreen toggle in SecureStore, plumb into
@@ -67,8 +67,9 @@
   - long-press message actions (copy/delete/reply) via a bottom sheet, never centered dialogs;
   - once above feel normal, slim the top bars further (back-only or gesture-only);
   - rule = every interactive element below the top bar; `ChatScreen.InputBar` is the pattern.
-- [ ] icons indicating the platform of the message (Whatsapp, telegram, etc.)
-  - RESUME: reuse MessengerViewModel.appIcon(pkg) (already used for launcher glyphs).
+- [X] icons indicating the platform of the message (added 2026-12-26; done 2026-12-26)
+  - conversation-row avatar carries a 16 dp bottom-right badge with the source app's launcher icon
+    (contentDescription = app name); no badge when the icon can't resolve. Device look test manual.
 - [X] conversations should be persisted platform, if feasible (added 2026-12-24; done 2026-12-25)
   - was: `NotificationBusPlugin.route()` merged by TITLE only, so WhatsApp "Alice" and Telegram
     "Alice" collapsed into ONE conversation whose platform followed whichever row arrived first.
@@ -78,8 +79,9 @@
     one app still merge (phase-1 trade-off). Old chats.json rows written by the old code keep
     their (possibly cross-platform) histories — delete those chats manually once; new messages
     recreate them per-platform.
-- [ ] "open in external app" button with custom icon per platform
-  - same icon plumbing; action = NotificationBus.openInApp(context, convKey, sourcePackage).
+- [X] "open in external app" button with custom icon per platform (added 2026-12-26; done 2026-12-26)
+  - chat input-row "Open in app" button renders the source app's launcher icon via shared
+    AppIcon composable; generic OpenInNew glyph only as fallback. Same plumbing as the row badge.
 - [ ] app icon
 - [ ] support all notifications that have a reply action
   - maybe toggle in settings + blacklist; RESUME: replace NotificationBus.SUPPORTED_PACKAGES gate

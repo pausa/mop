@@ -14,7 +14,10 @@ import dev.pausa.mop.core.PlatformId
 import dev.pausa.mop.core.localId
 import dev.pausa.mop.service.DirectorService
 import dev.pausa.mop.plugins.notification.NotificationBus
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.PowerManager
@@ -70,9 +73,28 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
     private val _enabledMap = MutableStateFlow<Map<PlatformId, Boolean>>(emptyMap())
     val enabledMap: StateFlow<Map<PlatformId, Boolean>> = _enabledMap.asStateFlow()
 
+    /** Installed source apps (WhatsApp/Telegram/Signal/...) for launching new chats
+     *  from the main screen and for platform icons/labels. Refreshed at init and on
+     *  package add/remove broadcasts so install/uninstall doesn't need a process restart. */
+    private val _sourceApps = MutableStateFlow<List<SourceApp>>(emptyList())
+    val sourceApps: StateFlow<List<SourceApp>> = _sourceApps.asStateFlow()
+
+    private val pkgEvents = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == Intent.ACTION_PACKAGE_ADDED || intent?.action == Intent.ACTION_PACKAGE_REMOVED) {
+                refreshSourceApps()
+            }
+        }
+    }
+
     init {
         _allPlugins.value = registry.all()
         refreshEnabled()
+        refreshSourceApps()
+        getApplication<Application>().registerReceiver(
+            pkgEvents,
+            IntentFilter(Intent.ACTION_PACKAGE_ADDED).apply { addAction(Intent.ACTION_PACKAGE_REMOVED) },
+        )
         // Mirror the messenger's message store into a VM-owned flow the UI observes.
         viewModelScope.launch {
             messenger.messagesFlow.collect { _messagesByConv.value = it }
@@ -165,11 +187,10 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
         _barSettingsLeft.value = left
     }
 
-    /** Installed source apps (WhatsApp/Telegram/Signal/...) for launching new chats
-     *  from the main screen. Empty when none are visible via package-visibility. */
-    val sourceApps: List<SourceApp> by lazy {
+    /** Installed source apps visible via package-visibility (empty for none). */
+    fun refreshSourceApps() {
         val pm = getApplication<Application>().packageManager
-        NotificationBus.SUPPORTED_PACKAGES.mapNotNull { pkg ->
+        _sourceApps.value = NotificationBus.SUPPORTED_PACKAGES.mapNotNull { pkg ->
             runCatching {
                 val info = pm.getApplicationInfo(pkg, 0)
                 SourceApp(pkg, pm.getApplicationLabel(info).toString())
@@ -195,7 +216,7 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
     /** Display name of a bridged conversation's source app (e.g. "WhatsApp"); null when
      *  the package isn't one of the installed supported apps. */
     fun sourceAppName(pkg: String): String? =
-        sourceApps.firstOrNull { it.pkg == pkg }?.name
+        sourceApps.value.firstOrNull { it.pkg == pkg }?.name
 }
 
 /** A bridged source app shown in the main screen's launch menu. */
