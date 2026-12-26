@@ -4,13 +4,19 @@ import android.app.PendingIntent
 import android.content.Intent
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.swipeUp
 import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
 import androidx.core.graphics.drawable.IconCompat
@@ -158,6 +164,43 @@ class UiE2E : MopE2E() {
         waitUntilText("Reply failed")
         // draft kept for pasting elsewhere
         assertTrue(ui.onAllNodesWithText("ghost reply").fetchSemanticsNodes().isNotEmpty())
+    }
+
+    // Scroll-to-newest: sending while deep in older history pulls the list back down
+    @Test
+    fun `sending while scrolled up scrolls back to the newest message`() {
+        val t = title("Scroll Chat")
+        val who = Person.Builder().setName(t).build()
+        post("com.whatsapp") {
+            val style = NotificationCompat.MessagingStyle(Person.Builder().setName("You").build())
+                .setConversationTitle(t)
+            repeat(60) { style.addMessage("h$it $ns", System.currentTimeMillis(), who) }
+            setStyle(style)
+            addAction(
+                NotificationCompat.Action.Builder(
+                    android.R.drawable.ic_dialog_info, "Reply",
+                    PendingIntent.getBroadcast(
+                        app, 0, Intent("mop.e2e.REPLY.$ns").setPackage(app.packageName),
+                        PendingIntent.FLAG_MUTABLE,
+                    ),
+                ).addRemoteInput(androidx.core.app.RemoteInput.Builder("text").setLabel("Reply").build())
+                    .build(),
+            )
+        }
+        registerReplySink()
+        waitUntilText(t)
+        ui.onNodeWithText(t).performClick()
+        val newest = "h59 $ns"
+        waitUntilText(newest) // newest bubble composed at the bottom
+        // Read older history: deterministic semantics scroll (injected drags don't move the
+        // list reliably under Robolectric LEGACY)
+        ui.onNode(hasScrollAction()).performScrollToIndex(19) // ≈ h40: deep in history
+        waitUntilText(newest, exists = false) // newest no longer even composed
+        ui.onNodeWithText("Message").performTextInput("jump $ns")
+        ui.onNodeWithContentDescription("Send").performClick()
+        val sent = requireNotNull(eventually { replyReceiver.received.firstOrNull() })
+        assertEquals("jump $ns", MopE2E.replyIntentOf(sent)?.getCharSequence("text"))
+        waitUntilText("jump $ns") // sent bubble composed → the list jumped back to the newest
     }
 
     // Main-screen app bar: Settings entry navigates (no source apps installed in Robolectric,

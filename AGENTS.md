@@ -13,6 +13,8 @@
 - bug reports and improvement ideas are collected by the user in `ISSUES.org` — read it to know
   the current backlog, but do *not* implement items on your own initiative: wait for the user
   to prompt which one to tackle
+- work flow: before implementing anything, summarise the approach in chat and wait
+  for the user's approval; do not touch code before that
 - manual test checklist lives in `TESTS.org` (user keeps statuses) — whenever we fix a bug,
   add or update the matching check there
 - repository memory is the human-curated files themselves (README.org, AGENTS.md,

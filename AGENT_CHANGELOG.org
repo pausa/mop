@@ -1,5 +1,20 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-26 — Chat auto-scrolls to the newest message
+
+- Bug: while a chat was open, a sent or newly arrived message could require manual
+  scrolling to become visible.
+- Fix: =ChatScreen= now drives the =LazyColumn= with =rememberLazyListState= and runs
+  =animateScrollToItem(0)= on every message-list change. Guarded to not hijack the
+  scroll while the user reads older history — incoming messages only snap back when
+  already at the bottom; the user's own outgoing send always jumps to the newest.
+- New regression test =UiE2E.sending while scrolled up scrolls back to the newest
+  message=: seeds a 60-message chat, scrolls deep via the deterministic
+  =performScrollToIndex= semantics action (injected touch drags do not move the list
+  under Robolectric LEGACY), sends from the input bar, asserts the sent bubble gets
+  composed (=waitUntilText=) — fails without the fix, passes with it. Added to the
+  UiE2E automated row; manual check =One-handed 5= in TESTS.org.
+
 * 2026-12-26 — Platform icons + live source-app list
 
 - Conversation rows show a platform badge: source-app launcher icon (16 dp) at the

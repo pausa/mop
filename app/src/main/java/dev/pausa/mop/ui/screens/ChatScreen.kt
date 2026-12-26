@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -90,6 +91,15 @@ fun ChatScreen(
     // otherwise the new arrival would count as unread (timestamp > lastOpened).
     LaunchedEffect(conversationId, messages.size) { viewModel.markOpened(conversationId) }
 
+    val listState = rememberLazyListState()
+    // Jump to the newest message whenever one lands — but don't hijack the scroll
+    // while the user reads older history (only their own send pulls them back down).
+    LaunchedEffect(messages.size) {
+        if (messages.isNotEmpty() && (listState.firstVisibleItemIndex == 0 || messages.last().direction == MessageDirection.OUTGOING)) {
+            listState.animateScrollToItem(0)
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -107,6 +117,7 @@ fun ChatScreen(
             // arrivals and IME resize keep it visible with no scroll hacks.
             LazyColumn(
                 Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp),
+                state = listState,
                 reverseLayout = true,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
