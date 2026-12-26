@@ -1,5 +1,17 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-26 — Split-screen "open in app": added and reverted (dead end)
+
+- Attempted: Settings toggle adding =FLAG_ACTIVITY_LAUNCH_ADJACENT= (then also
+  =FLAG_ACTIVITY_MULTIPLE_TASK= for a fresh adjacent task) to both open-out
+  paths (chat launcher fallback + bottom-bar shortcuts).
+- Device result: Telegram ignored it — split flashed, then the source app's
+  own cold-start/singleTask routing bounced to its front page; no public API
+  control over the chat-open path (contentIntent flags are frozen). Feature
+  dropped and fully reverted; no =openInSplit= flag or Settings row remains.
+- Lesson if revisited: only the source-app launcher intent is ours to flag;
+  the chat path can never be steered. Skip this direction.
+
 * 2026-12-26 — Chat auto-scrolls to the newest message
 
 - Bug: while a chat was open, a sent or newly arrived message could require manual
