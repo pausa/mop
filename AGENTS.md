@@ -31,7 +31,7 @@
   `ISSUES_ARCHIVE.org` (dated log; compact each entry to claim + commit + one-line root-cause note,
   enough to troubleshoot regressions) and leave `ISSUES.org` with the open items only
 - when the user confirms a fix or feature works, commit all staged changes with a one-liner
-  message and nothing else (leave unstaged files, e.g. `e2e/reload.sh`, untouched)
+  message and nothing else (leave unstaged files untouched)
 
 ## Compiling
 
