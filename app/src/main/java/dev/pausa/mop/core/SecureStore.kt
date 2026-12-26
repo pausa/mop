@@ -45,4 +45,11 @@ open class SecureStore(
 
     fun appFlag(key: String, default: Boolean): Boolean =
         prefs.getBoolean("app.$key", default)
+
+    /** Generic app-level string secret (e.g. the GIF-picker API key), encrypted like everything else. */
+    fun setAppString(key: String, value: String) {
+        prefs.edit().putString("app.$key", value).apply()
+    }
+
+    fun appString(key: String): String = prefs.getString("app.$key", "") ?: ""
 }

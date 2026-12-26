@@ -95,5 +95,6 @@
     (pattern of the reply-failure dialog).
 - [ ] add notification blacklist
 - [ ] make theme configurable (system, dark, light)
-- [ ] add chat debug info
+- [X] add chat debug info
   - the goal is to make it easier to report on issues found while using the app but it's not possible to connect to a laptop for logcat cals
+- [ ] preview for links in chats

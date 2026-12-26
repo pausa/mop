@@ -1,5 +1,57 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-26 — GIF picker diagnostics (logcat tag MopGif)
+
+- Picker path was fully silent on failure (every error rendered as "No results").
+- New tag =MopGif=: =KlipyGifProvider= logs kind + HTTP code + result count (key
+  length only, never the key); =MessengerViewModel.searchGifs= logs the exception
+  it otherwise swallowed. =parseKlipy= stays android-free (pure, JVM-tested).
+- =adb logcat -s MopGif= now names the cause (401/403 vs unparseable vs empty).
+
+* 2026-12-26 — GIF backend: Tenor → KLIPY (Tenor API dead since 2026-06-30)
+
+- Tenor API shut down (keys stopped Jan 13, requests fail since Jun 30 2026).
+  Verified ToS — KLIPY (ex-Tenor team): free production key via partner.klipy.com
+  form, personal/non-commercial use explicitly allowed, ads are OPT-IN monetization
+  (off by default, nothing to pay), caching thumbnails in-app explicitly permitted.
+  REQUIRED attribution: search placeholder is exactly "Search KLIPY" (kept as-is).
+- =TenorGifProvider= deleted; =KlipyGifProvider.kt=: JSON shape from the official
+  Android SDK (=api.klipy.com/api/v1/{key}/gifs/search|trending=, nested
+  =data.data[]=, =file.{hd,md,sm,xs}.url=, =customer_id= param). Blank query =
+  trending; =type:ad= items skipped; =parseKlipy()= pure + malformed→empty.
+- =AppContainer=: adds a stable per-install =klipyCustomerId= UUID (SecureStore).
+- Settings row renamed "KLIPY API key (GIF picker)" (=klipyApiKey=); ViewModel
+  tenorKey→klipyKey; picker hints/texts updated; =tenorApiKey= prefs entries (not
+  the key itself) are simply orphaned if any existed.
+- =TenorParseTest= → =KlipyParseTest= (official nested shape; ad/bare-item skips);
+  =GifPickerE2E= flows unchanged (fake provider through the =GifProvider= seam —
+  the planned-for regression isolation held: only backend files + strings moved).
+- Device bug (2026-12-26, fixed): HTTP 200 but =MopGif: ... 0 gifs= — production
+  items nest a FORMAT level inside each size (=file.hd.gif.url=, webp/mp4 beside
+  it); first parser read =file.hd.url= (third-party docs' shape) and skipped every
+  item. Reviewed thumb/webp/mp4 fallbacks kept; flat =size.url= tolerated. Pinned
+  by =KlipyParseTest= against the verbatim docs.klipy.com example.
+
+* 2026-12-26 — GIF keyboard (Tenor picker, phase-1 link send)
+
+- New isolated seam: =core/GifProvider.kt= (=[Gif]= + =search(query)=) — the hook
+  point for later bridge integrations (visitor/facade); UI + send path never see
+  Tenor specifics.
+- =plugins/gif/TenorGifProvider.kt=: Tenor API v2 over =HttpURLConnection=
+  (no new network lib); blank query → =featured= (trending); pure =parseTenor()=
+  extracted for JVM testing (malformed JSON → empty list, never throws).
+- Tenor API key stored via =SecureStore.setAppString/appString= (encrypted);
+  SettingsScreen gains a “Tenor API key (GIF picker)” row; picker button only
+  shows when a key is set (read per composition, appears after next navigation).
+- =GifPickerSheet= (ChatScreen): search box + debounced (350 ms) grid of preview
+  GIFs (Coil =AsyncImage=); tap appends =contentUrl= to the draft (trimmed,
+  blank-safe) — sending rides the existing text/link path unchanged.
+- New dependency: =io.coil-kt:coil-compose= (GIF/preview image loading).
+- Automated: =GifPickerE2E= (no key ⇒ no button; key ⇒ sheet lists fake-provider
+  results, tap inserts URL, send delivers it via RemoteInput; combined text+URL)
+  + =KlipyParseTest= (parse/ad-skip/malformed). TESTS.org table updated.
+- Device-manual left: real Tenor search/preview rendering (needs a real API key).
+
 * 2026-12-26 — Chat debug info sheet (bug triage from the phone)
 
 - New: bridged chats get a top-bar ⓘ ("Debug info") opening a bottom sheet with a

@@ -3,8 +3,10 @@ package dev.pausa.mop.core
 import android.content.Context
 import android.util.Log
 import dev.pausa.mop.plugins.PluginRegistry
+import dev.pausa.mop.plugins.gif.KlipyGifProvider
 import dev.pausa.mop.plugins.notification.NotificationBusPlugin
 import dev.pausa.mop.plugins.stub.StubPlugin
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,6 +30,22 @@ class AppContainer(
     val secureStore: SecureStore,
     val messenger: Messenger,
 ) {
+    /** GIF search seam; `var` so tests can inject a fake (read at every search call).
+     *  KLIPY: key lives in the store; customer_id is a stable per-install UUID (sent with
+     *  every search/trending call, per KLIPY's API contract). */
+    var gifProvider: GifProvider =
+        KlipyGifProvider(
+            apiKey = { secureStore.appString("klipyApiKey") },
+            customerId = {
+                var id = secureStore.appString("klipyCustomerId")
+                if (id.isBlank()) {
+                    id = UUID.randomUUID().toString()
+                    secureStore.setAppString("klipyCustomerId", id)
+                }
+                id
+            },
+        )
+
     companion object {
         fun create(context: Context, secureStore: SecureStore): AppContainer {
             val chatStore = ChatStore(context)

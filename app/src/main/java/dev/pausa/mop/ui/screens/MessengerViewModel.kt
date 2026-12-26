@@ -3,9 +3,11 @@ package dev.pausa.mop.ui.screens
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import android.app.Application
+import android.util.Log
 import dev.pausa.mop.core.ContainerHost
 import dev.pausa.mop.core.Conversation
 import dev.pausa.mop.core.ConversationId
+import dev.pausa.mop.core.Gif
 import dev.pausa.mop.core.Message
 import dev.pausa.mop.core.MessageDirection
 import dev.pausa.mop.core.Messenger
@@ -25,6 +27,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.widget.Toast
 import androidx.core.app.NotificationManagerCompat
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +35,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MessengerViewModel(app: Application) : AndroidViewModel(app) {
     private val container = (app as ContainerHost).container
@@ -220,6 +224,29 @@ class MessengerViewModel(app: Application) : AndroidViewModel(app) {
 
     fun appIcon(pkg: String): Drawable? =
         runCatching { getApplication<Application>().packageManager.getApplicationIcon(pkg) }.getOrNull()
+
+    /** GIF picker (KLIPY): key present = feature visible; read per composition, so a key
+     *  typed in Settings shows up on the next screen navigation. */
+    fun klipyKey(): String = secureStore.appString("klipyApiKey")
+
+    fun klipyKeySet(): Boolean = klipyKey().isNotBlank()
+
+    fun setKlipyKey(key: String) {
+        secureStore.setAppString("klipyApiKey", key)
+    }
+
+    /** Search via the container's [GifProvider] (injected provider read per call) —
+     *  null = no key set yet; empty list = search failed or no results. */
+    suspend fun searchGifs(query: String): List<Gif>? {
+        if (!klipyKeySet()) return null
+        return withContext(Dispatchers.IO) {
+            runCatching { container.gifProvider.search(query) }
+                .getOrElse { e ->
+                    Log.w("MopGif", "search failed for '${query.take(40)}': ${e.message}")
+                    emptyList()
+                }
+        }
+    }
 
     /** Display name of a bridged conversation's source app (e.g. "WhatsApp"); null when
      *  the package isn't one of the installed supported apps. */

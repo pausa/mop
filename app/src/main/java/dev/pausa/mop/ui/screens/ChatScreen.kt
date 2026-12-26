@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Mood
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -95,6 +96,9 @@ fun ChatScreen(
     var draft by remember { mutableStateOf("") }
     var sendFailure by remember { mutableStateOf<String?>(null) }
     var debugSheet by remember { mutableStateOf<String?>(null) }
+    var gifSheet by remember { mutableStateOf(false) }
+    // Read per composition (not a flow): a key typed in Settings appears on next navigation.
+    val gifEnabled = viewModel.klipyKeySet()
 
     // Mark as read on entry AND whenever a message lands while the chat is open;
     // otherwise the new arrival would count as unread (timestamp > lastOpened).
@@ -158,6 +162,8 @@ fun ChatScreen(
                 draft = draft,
                 sourcePackage = sourcePkg,
                 iconLoader = viewModel::appIcon,
+                showGif = gifEnabled,
+                onGif = { gifSheet = true },
                 onDraftChange = { draft = it },
                 onOpenInApp = { viewModel.openSourceApp(conversationId) },
                 onSend = {
@@ -174,6 +180,19 @@ fun ChatScreen(
                 },
             )
         }
+    }
+
+    // GIF picker: picked URLs are appended to the draft (plain link for phase 1 —
+    // the notification bridge carries text only); the user still hits send.
+    if (gifSheet) {
+        GifPickerSheet(
+            viewModel = viewModel,
+            onPick = { url ->
+                draft = if (draft.isBlank()) url else "${draft.trimEnd()} $url"
+                gifSheet = false
+            },
+            onDismiss = { gifSheet = false },
+        )
     }
 
     // Send failures (stale/missing reply action after force-stop): offer opening the
@@ -298,6 +317,8 @@ private fun InputBar(
     draft: String,
     sourcePackage: String?,
     iconLoader: (String) -> android.graphics.drawable.Drawable?,
+    showGif: Boolean,
+    onGif: () -> Unit,
     onDraftChange: (String) -> Unit,
     onSend: () -> Unit,
     onOpenInApp: () -> Unit,
@@ -316,6 +337,11 @@ private fun InputBar(
                 AppIcon(sourcePackage, iconLoader, "Open in app") {
                     Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open in app")
                 }
+            }
+        }
+        if (showGif) {
+            IconButton(onClick = onGif) {
+                Icon(Icons.Filled.Mood, contentDescription = "GIF")
             }
         }
         TextField(

@@ -81,6 +81,7 @@ dependencies {
     implementation(libs.coroutines.android)
     implementation(libs.security.crypto)
     implementation(libs.serialization.json)
+    implementation(libs.coil.compose)
 
     debugImplementation(libs.compose.ui.tooling)
 
