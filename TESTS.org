@@ -33,6 +33,7 @@ capture on real WhatsApp/Telegram/Signal packages' notification shapes.
 
 * Setup
 1. [X] Fresh install → Settings "System notification access" row → tap → grant → row reflects granted state.
+2. [ ] Launcher icon (2026-12-27): Eurasian-jay adaptive icon — orange bust + spike crest, teal striped wing patch on dark roundel; check round/squircle masks, legacy-style grid, and themed (monochrome) icon variant.
 
 * Conversations
 1. [X] Long-press a conversation in the list → dropdown shows "Delete" → tap → confirm dialog "Delete conversation" with the chat name → confirm → chat, messages and unread badge vanish from the list.

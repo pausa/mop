@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Garrulus glandarius (Eurasian jay) head/bust, side profile facing right.
+     Flat logo style; adaptive-icon foreground (108dp viewport, art inside the
+     66dp safe zone, chest/crest bleed slightly for full-bleed masks). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+
+    <!-- body+neck (orange, full-bleed bottom-left chest) -->
+    <path android:fillColor="#FF9241"
+        android:pathData="M48,54 C42,62 34,68 30,86 L78,86 C78,68 72,56 68,53 Z" />
+
+    <!-- folded wing (teal = the jay's blue patch) -->
+    <path android:fillColor="#5CBFBB"
+        android:pathData="M32,86 L35,64 C36,58 44,56 48,60 L56,86 Z" />
+
+    <!-- wing cross-stripes: black/white/black bars across the blue patch -->
+    <path android:fillColor="#1B1B1B" android:pathData="M42,56 L50,51 L52,54 L44,59 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M38,66 L48,61 L50,64 L40,69 Z" />
+    <path android:fillColor="#1B1B1B" android:pathData="M36,72 L48,66 L50,69 L38,75 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M34,80 L46,74 L48,77 L36,83 Z" />
+
+    <!-- head -->
+    <path android:fillColor="#FF9241"
+        android:pathData="M50,46 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0 z" />
+
+    <!-- crest: soft two-lobed tuft (G. glandarius carries a loose rounded crown,
+         not the spiky parrot crest of the first pass) -->
+    <path android:fillColor="#FF9241" android:pathData="M50,39 C48,31 52,25 58,25 C62,25 64,28 64,31 Z" />
+    <path android:fillColor="#FF9241" android:pathData="M62,35 C62,28 66,26.5 70,27.5 C73.5,28.5 75,31 75,35 Z" />
+
+    <!-- whitish cheek/throat, low on the face like the reference (kept inside the head silhouette) -->
+    <path android:fillColor="#F5EDE3"
+        android:pathData="M63,52 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 z" />
+
+    <!-- black moustache wrapping the white cheek -->
+    <path android:fillColor="#1B1B1B"
+        android:pathData="M77,47 C79,52 76,57 71,60 L69,57 C73,55 74,51 74,47 Z" />
+
+    <!-- eye + short, heavy corvid bill -->
+    <path android:fillColor="#1B1B1B"
+        android:pathData="M66.8,44 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0 z" />
+    <path android:fillColor="#3E2E22"
+        android:pathData="M77,44.5 L84.5,47 L77,49.5 Z" />
+</vector>

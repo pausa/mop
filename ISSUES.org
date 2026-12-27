@@ -21,7 +21,7 @@
   - long-press message actions (copy/delete/reply) via a bottom sheet, never centered dialogs;
   - once above feel normal, slim the top bars further (back-only or gesture-only);
   - rule = every interactive element below the top bar; `ChatScreen.InputBar` is the pattern.
-- [ ] app icon
+- [X] app icon (2026-12-27, commit pending): adaptive icon (=mipmap-anydpi-v26= only, minSdk 26) — Eurasian jay (=Garrulus glandarius=) bust on =#1B1B1B=: orange (FF9241) head + crest, teal (5CBFBB) wing patch with black/white bars, cream cheek + black moustache; monochrome layer = themed icons. Rendering check device-manual.
 - [ ] support all notifications that have a reply action
   - maybe toggle in settings + blacklist; RESUME: replace NotificationBus.SUPPORTED_PACKAGES gate
     with (toggle && !blacklist) + SettingsScreen UI. Reply machinery is app-agnostic already.
@@ -32,3 +32,4 @@
     the =dynamicColor= parameter, default false)
 - [ ] preview for links in chats
 - [ ] file attachments
+- [ ] take avatar from notification image

@@ -1,5 +1,18 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-27 — App icon: Eurasian jay (Garrulus glandarius)
+
+- First real icon (was manifest-default robot; ISSUES.org backlog). Adaptive icon,
+  =mipmap-anydpi-v26= only (minSdk 26 ⇒ no legacy PNGs) + =monochrome= layer so
+  Material You themed icons work; wired =android:icon/roundIcon= in the manifest.
+- =ic_launcher_foreground.xml=, hand-authored flat vector: jay bust in side profile
+  on =#1B1B1B= — orange (FF9241) head with a soft two-lobe feather tuft (v1 spiked
+  crown read parrot — redrawn against a reference photo; assistant verified the
+  render optically via image-capable model config), teal (5CBFBB) wing patch with
+  black/white cross-stripes (the jay's signature), cream cheek + black moustache,
+  short corvid bill. Art inside the 66dp safe zone (chest bleeds full-width).
+- Visual check device-manual (TESTS manual: app icon) — vector only verified
+  geometrically + resource compile in this sandbox.
 * 2026-12-27 — Conversation avatars in the primary accent
 
 - =ConversationsScreen.Avatar= circle: =primaryContainer= (baseline lavender)
