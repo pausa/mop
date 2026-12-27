@@ -1,5 +1,17 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-27 — Settings: KLIPY API key never displayed/copyable (replace-only)
+
+- Privacy fix (device request): the row previously bound the live key to a plain
+  TextField — readable, selectable, copyable.
+- Now: status-only ListItem ("Set — stored encrypted on device" / "Not set") with
+  a Replace button → =ReplaceKlipyKeyDialog=: masked input
+  (PasswordVisualTransformation + Password IME, no reveal), empty on open — the
+  stored key never enters the UI, so there is nothing to read or copy. Confirm
+  ("Save", disabled while blank) commits via =setKlipyKey=; Cancel = no-op.
+- =GifPickerE2E= settings flow updated (Replace → dialog → Save); rest unchanged.
+- TESTS.org manual note: key row shows only status; dots-only replace dialog.
+
 * 2026-12-26 — Animated GIF previews in the picker
 
 - Symptom (device): previews rendered static — Coil's default singleton decodes

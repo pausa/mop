@@ -23,7 +23,7 @@ Robolectric drives the REAL pipeline end-to-end: notifications → NotificationB
 | DebugInfoE2E (real Compose UI) | Chat debug info (2026-12-26): chat top bar shows Debug for bridged chats; the sheet lists bound convKeys with seen counts, extraction branch (via=), raw style sender incl. null ⇒ "You", sentByMe/window values, and a Copy snapshot action (clipboard content itself device-manual) |
 
 | SleepCaptureE2E (real Compose UI) | Notifications 7 (automated part: Settings "Run while device sleeps" row launches the battery-optimization exemption request with our package URI; DirectorService manifest declares remoteMessaging FGS type; overnight capture itself device-manual) |
-| GifPickerE2E (real Compose UI) | GIF picker (2026-12-26): no KLIPY key ⇒ no GIF button; key typed in the Settings row ⇒ button appears; sheet lists fake-provider results, tap inserts the GIF URL into the draft (blank draft / combined with typed text) and send delivers the plain link through RemoteInput; real KLIPY search/previews device-manual (needs a key, partner.klipy.com); JSON parsing pinned by KlipyParseTest (JVM unit) |
+| GifPickerE2E (real Compose UI) | GIF picker (2026-12-26): no KLIPY key ⇒ no GIF button; key typed in the masked Replace dialog (status row shows nothing copyable) ⇒ button appears; sheet lists fake-provider results, tap inserts the GIF URL into the draft (blank draft / combined with typed text) and send delivers the plain link through RemoteInput; real KLIPY search/previews device-manual (needs a key, partner.klipy.com); JSON parsing pinned by KlipyParseTest (JVM unit) |
 
 Still device-manual (real apps/devices only): Setup 1, Open-in-app 1–3, deep-link tap
 from the actual shade, Telegram calls (CATEGORY_CALL parity), Calls 2, e2e/ publishes,
@@ -76,7 +76,7 @@ capture on real WhatsApp/Telegram/Signal packages' notification shapes.
 3. [X] Cold start (force-stop MOP, reopen) → open-in-app works right away (listener-connected cache rebuild).
 
 * GIF picker
-1. [ ] Settings → paste a KLIPY API key (partner.klipy.com → Add Platform; test key = 100 req/h, production free on request) → open a chat → GIF button appears (no key ⇒ no button).
+1. [ ] Settings → KLIPY row shows only status ("Set — stored encrypted…" / "Not set"), never the key; Replace opens a dots-masked dialog (no reveal, empty on open; nothing copyable anywhere). Paste a key (partner.klipy.com → Add Platform; test = 100 req/h, production free on request) → Save → open a chat → GIF button appears (no key ⇒ no button).
 2. [ ] Sheet search box placeholder reads exactly "Search KLIPY" (API-Terms attribution requirement). Blank search shows trending results with animated previews (not static first frames); typing filters results.
 3. [ ] Tap a GIF → sheet closes, URL is in the draft (appended after any typed text) → send → link lands in the real app, bubble link is tappable.
 4. [ ] Picker shows "No results" → =adb logcat -s MopGif= names the cause (HTTP code + key length, unparseable-body, or swallowed exception).

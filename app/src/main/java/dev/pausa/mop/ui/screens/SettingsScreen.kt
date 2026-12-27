@@ -3,12 +3,13 @@ package dev.pausa.mop.ui.screens
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Button
@@ -19,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -28,6 +30,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.pausa.mop.plugins.notification.NotificationBusPlugin
@@ -126,26 +130,32 @@ fun SettingsScreen(viewModel: MessengerViewModel, onBack: () -> Unit) {
             }
             item {
                 // KLIPY API key enables the GIF picker (fetched live per search).
-                var key by remember { mutableStateOf(viewModel.klipyKey()) }
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text("KLIPY API key (GIF picker)", style = MaterialTheme.typography.titleSmall)
-                    TextField(
-                        value = key,
-                        onValueChange = {
-                            key = it
-                            viewModel.setKlipyKey(it)
+                // Status-only row: the stored key never enters the UI (nothing to read
+                // or copy); the masked Replace dialog is the only way to change it.
+                var hasKey by remember { mutableStateOf(viewModel.klipyKeySet()) }
+                var replaceDialog by remember { mutableStateOf(false) }
+                ListItem(
+                    headlineContent = { Text("KLIPY API key (GIF picker)") },
+                    supportingContent = {
+                        Text(
+                            if (hasKey) "Set — stored encrypted on device" else "Not set — free key: partner.klipy.com (test = 100 req/h)",
+                        )
+                    },
+                    trailingContent = {
+                        Button(onClick = { replaceDialog = true }) { Text("Replace") }
+                    },
+                )
+                HorizontalDivider()
+                if (replaceDialog) {
+                    ReplaceKlipyKeyDialog(
+                        viewModel = viewModel,
+                        onDone = {
+                            hasKey = viewModel.klipyKeySet()
+                            replaceDialog = false
                         },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("paste key to enable; empty disables") },
-                        singleLine = true,
-                    )
-                    Text(
-                        "Free key: partner.klipy.com → Add Platform — test keys do 100 req/h, " +
-                            "request Production there for unlimited. Stored encrypted on device.",
-                        style = MaterialTheme.typography.bodySmall,
+                        onDismiss = { replaceDialog = false },
                     )
                 }
-                HorizontalDivider()
             }
             item {
                 Text(
@@ -168,4 +178,41 @@ fun SettingsScreen(viewModel: MessengerViewModel, onBack: () -> Unit) {
             }
         }
     }
+}
+
+/** Masked replace-only dialog: the stored key is never shown, typed input is dots
+ *  with no reveal. Confirm applies (empty = unset → picker disabled); Cancel = no-op. */
+@Composable
+private fun ReplaceKlipyKeyDialog(
+    viewModel: MessengerViewModel,
+    onDone: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var newKey by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Replace KLIPY API key") },
+        text = {
+            Column {
+                TextField(
+                    value = newKey,
+                    onValueChange = { newKey = it },
+                    placeholder = { Text("paste new key") },
+                    supportingText = { Text("Stored encrypted on device; never displayed.") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    singleLine = true,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = newKey.isNotBlank(), onClick = {
+                viewModel.setKlipyKey(newKey)
+                onDone()
+            }) { Text("Save") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
 }

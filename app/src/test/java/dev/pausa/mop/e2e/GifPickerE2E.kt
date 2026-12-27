@@ -61,11 +61,13 @@ class GifPickerE2E : MopE2E() {
     fun `key set - picker lists fake gifs and tap inserts url into draft and sends it`() {
         app.container.gifProvider = FakeGifProvider()
 
-        // Set the key through the real Settings row (list → Settings → type → back).
+        // Set the key through the real Settings row (list → Settings → Replace dialog).
         ui.onNodeWithContentDescription("Settings").performClick()
-        ui.onNodeWithText("KLIPY API key (GIF picker)").performClick()
-        // placeholder used to find the field deterministically:
-        ui.onNodeWithText("paste key to enable; empty disables").performTextInput("test-key")
+        ui.onNodeWithText("Replace").performClick()
+        ui.waitUntil(5_000) { ui.onAllNodesWithText("Replace KLIPY API key").fetchSemanticsNodes().isNotEmpty() }
+        // placeholder used to find the (masked) field deterministically:
+        ui.onNodeWithText("paste new key").performTextInput("test-key")
+        ui.onNodeWithText("Save").performClick()
         ui.onNodeWithContentDescription("Back").performClick()
         ui.waitUntil(5_000) { ui.onAllNodesWithText("MasterOfPuppets").fetchSemanticsNodes().isNotEmpty() }
 
