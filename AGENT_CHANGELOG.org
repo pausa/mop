@@ -1,5 +1,11 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-27 — Conversation avatars in the primary accent
+
+- =ConversationsScreen.Avatar= circle: =primaryContainer= (baseline lavender)
+  → =primary= FF9241, initial text =onPrimary= (dark) — matches the fixed
+  on-accent foreground set earlier; same in light + dark.
+- Visual only; suite green, device-manual (colors only).
 * 2026-12-27 — Fix: purple foreground on accent backgrounds in dark mode
 
 - Root cause: =lightColorScheme=/=darkColorScheme= default palettes are the M3

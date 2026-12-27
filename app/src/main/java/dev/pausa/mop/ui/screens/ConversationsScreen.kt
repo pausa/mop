@@ -238,11 +238,11 @@ private fun Avatar(initial: String, platformPkg: String?, platformName: String, 
     Box {
         Surface(
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.primaryContainer,
+            color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(40.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Text(initial, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                Text(initial, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onPrimary)
             }
         }
         AppIcon(platformPkg, iconLoader, platformName, fallback = {}, modifier = Modifier.align(Alignment.BottomEnd).size(16.dp))
