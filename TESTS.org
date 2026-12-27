@@ -17,6 +17,8 @@ Robolectric drives the REAL pipeline end-to-end: notifications → NotificationB
 | ReadStateUiE2E (real Compose UI) | Read-state 1 (message landing in an open chat is read, no badge after leaving) |
 | ChatBubbleUiE2E (real Compose UI) | Chat bubble 1 (long-press copies to clipboard), Chat bubble 2 (URL renders + link annotation; tapping is device-manual) |
 | ClutterToggleE2E (real Compose UI) | Notifications 4 (toggle persists + reaches the bus + capture unaffected; shade cancel itself device-manual) |
+| ThemeE2E (real Compose UI) | Theming (2026-12-27): fixed accents FF9241 (primary) / 5CBFBB (secondary) in light + dark schemes; dynamic color off by default (accents survive on API 31+) |
+| ScreenshotsE2E (JVM compose, NATIVE pixels) | F-Droid store screenshots — tooling, not a regression check: skips unless `SCREENSHOTS=1` (`SHOT_DIR=` redirects); seeds 4 demo chats (1:1, group, link, channel post) through the REAL pipeline, walks list → chat (send via RemoteInput + standing draft) → settings, draws PNGs straight into `fastlane/metadata/android/en-US/images/phoneScreenshots/`; blank-render guard asserts content |
 | DirectorIdsTest (JVM unit) | Audit fix (2026-12-25): per-conversation shade-notification ids are stable, distinct, and never 1/2 (reservation-free sequential ids instead of hashCode()); actual shade behavior device-manual (Notifications 5) |
 | PlatformIconsE2E (real Compose UI) | Source apps (2026-12-26): bar has NO source button before its package is installed; after a fake PM install + pause/resume cycle "Open WhatsApp" appears WITHOUT a process restart (sourceApps StateFlow); captured chat opens showing "Open in app". Badge/icon rendering itself device-manual (Robolectric resolves no PM icons) |
 | AppIconComposableTest (JVM compose) | AppIcon paths (2026-12-26): resolvable icon renders as Image with the given description (no fallback); null icon OR null package renders the fallback |
@@ -101,6 +103,7 @@ capture on real WhatsApp/Telegram/Signal packages' notification shapes.
 * Chat bubble (added 2026-12-24)
 1. [X] Long-press a message in an open chat → its text is on the clipboard (+"Copied" toast).
 2. [X] Message containing a URL → URL underlined in the bubble; tap opens it in the browser/app (tapping device-manual).
+3. [ ] Accent pass (2026-12-27): outgoing bubbles teal (`secondary`), incoming unchanged; send circle turns orange (`primary`) only while the draft is non-blank, grey-tonal when empty; main-screen bottom bar filled `secondary` (teal) with glyphs in `onSecondary` (adapts light/dark; real app logos untouched). All device-manual (colors only).
 
 * Chat debug info (added 2026-12-26)
 1. [ ] Bridged chat → top-bar ⓘ → debug sheet shows the notification-bridge state: bound convKeys with seen counts, extraction branch (style/inbox/extras), raw sender per routed message (null = the "You" merge), lastRouted + windows, process start. AUTOMATED: DebugInfoE2E (content + presence); sheet layout/copy-to-clipboard on a real screen is device-manual — capture "Copy snapshot" output into ISSUES.org when reporting dup/ghost bugs.

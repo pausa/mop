@@ -82,8 +82,11 @@ fun ConversationsScreen(
         bottomBar = {
             // One-handed: launcher icons inline (no expand step); order flips via the
             // "Settings entry at bottom-left" setting (default: Settings left, apps right).
-            BottomAppBar {
+            // Bar itself in the secondary accent; contentColor follows via contentColorFor() =
+            // onSecondary (M3 picks the right foreground per light/dark).
+            BottomAppBar(containerColor = MaterialTheme.colorScheme.secondary) {
                 val settingsIcon: @Composable () -> Unit = {
+                    // Glyphs inherit onSecondary; real app-icon bitmaps keep their colors.
                     IconButton(onClick = onOpenSettings) {
                         Icon(Icons.Filled.Settings, contentDescription = "Settings")
                     }

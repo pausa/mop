@@ -11,13 +11,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
-private val LightColors = lightColorScheme(primary = Color(0xFF2E7D32), secondary = Color(0xFF455A64))
-private val DarkColors = darkColorScheme(primary = Color(0xFF81C784), secondary = Color(0xFF90A4AE))
+// ACCENTS: main FF9241, secondary 5CBFBB — everything else stays the stock M3 light/dark scheme
+private val LightColors = lightColorScheme(primary = Color(0xFFFF9241), secondary = Color(0xFF5CBFBB))
+private val DarkColors = darkColorScheme(primary = Color(0xFFFF9241), secondary = Color(0xFF5CBFBB))
 
 @Composable
 fun MasterOfPuppetsTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    // off: Material You wallpaper colors would hide the fixed accents (ISSUES.org "theme configurable"
+    // tracks a user-facing toggle to re-enable)
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val scheme = when {

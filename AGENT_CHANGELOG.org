@@ -1,5 +1,61 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-27 — Bottom bar filled with secondary accent
+
+- =ConversationsScreen=: =BottomAppBar(containerColor = secondary)= — the whole bar
+  is teal now; glyphs (Settings + app-icon fallback) inherit =onSecondary= through
+  =contentColorFor()=, so foreground adapts to light/dark automatically. Explicit
+  per-icon tints from the first pass removed; real app-icon bitmaps still keep
+  their brand colors. Chat bubble/send changes untouched; suite green.
+* 2026-12-27 — Secondary accent refined: 027560 → 5CBFBB
+
+- User picked a lighter teal after seeing the first pass on device. Updated
+  =Theme.kt= (light + dark =secondary=), =ThemeE2E= expectation, ISSUES.org /
+  TESTS.org accent mentions. Everything else (bubbles, send, bar glyphs) reads
+  =colorScheme.secondary= unchanged.
+- Risk carried: stock =onSecondary= is white in light mode → white-on-5CBFBB
+  bubble text may be low contrast; custom =onSecondary= in =Theme.kt= is the fix
+  if the device pass confirms it.
+* 2026-12-27 — Accent pass: secondary + primary where M3 defaults ignore them
+
+- Why: M3 components read =secondaryContainer= / =surfaceVariant=, never =secondary=
+  itself — the teal accent (user-set =027560=) appeared nowhere on screen.
+- =ChatScreen=: outgoing bubbles =primary=→=secondary= (text/timestamp =onPrimary=→
+  =onSecondary=); send =FilledTonalIconButton= gets =primary=/=onPrimary= colors only
+  while the draft is non-blank (idle keeps the M3 tonal default via =copy()=).
+- =ConversationsScreen= bottom bar: Settings + app-icon-fallback glyphs tinted
+  =secondary= (real app-icon bitmaps ignore tint, brands untouched). M3 =IconButton=
+  has no =tint= — applied per-=Icon=.
+- Visual only, no behavior change; suite green. Device-manual check: TESTS.org
+  "Chat bubble 3".
+* 2026-12-27 — F-Droid screenshot generator
+
+- =ScreenshotsE2E= (JVM, Robolectric =GraphicsMode.NATIVE=): renders real pixels
+  headlessly — no emulator needed; feasibility probed first (=captureToImage=/PixelCopy
+  stalls under Robolectric ⇒ draws the window =decorView= into a =Canvas= directly).
+- Seeds 4 demo chats through the REAL notification pipeline (1:1, group with senders,
+  a URL chat, a Telegram-style channel post), walks list → Anna chat (send delivered
+  via RemoteInput, new message arrives while open, standing draft in the composer) →
+  settings; captures 3 PNGs directly into
+  =fastlane/metadata/android/en-US/images/phoneScreenshots/= (F-Droid layout).
+- Gated: skips unless =SCREENSHOTS=1= (=SHOT_DIR= redirects output); blank-render
+  guard asserts the export is content. Synthetic chats only ⇒ nothing real leaks
+  into the listing. Icon for the listing still missing (=ISSUES.org= backlog).
+- Collateral: fixed =ThemeE2E= compile break (user's in-flight file —
+  =MaterialTheme.colorScheme= is a compositional read, assertions moved inside the
+  themed =setContent= content); theme behavior/test intent unchanged.
+
+* 2026-12-27 — Theme: fixed accents FF9241 / 97E5E8
+
+- =Theme.kt=: primary =0xFFFF9241=, secondary =0xFF97E5E8= in BOTH =lightColorScheme=
+  and =darkColorScheme=; every other color untouched (stock M3 light/dark).
+- =dynamicColor= default now =false= — Material You wallpaper colors would hide the
+  fixed accents on API 31+. The =dynamicColor= parameter stays; a user-facing toggle
+  to re-enable it is noted in the =ISSUES.org= "make theme configurable" item.
+- New =ThemeE2E= asserts the accents read back from =colorScheme= in light + dark and
+  with dynamic-color default (compositional read, so assertions live inside the themed
+  content); TESTS.org coverage table updated.
+
 * 2026-12-27 — Chat composer: Reddit/Teams-style 2-line input
 
 - =ChatScreen.InputBar= re-layout (no API/state changes): one rounded container

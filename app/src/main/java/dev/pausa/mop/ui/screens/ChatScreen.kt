@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.Mood
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -273,7 +274,7 @@ private fun MessageBubble(msg: Message) {
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     Surface(
         shape = bubbleShape(msg.direction),
-        color = if (outgoing) colors.primary else colors.surfaceVariant,
+        color = if (outgoing) colors.secondary else colors.surfaceVariant,
         modifier = Modifier
             .padding(horizontal = 12.dp)
             .widthIn(max = 320.dp)
@@ -303,12 +304,12 @@ private fun MessageBubble(msg: Message) {
                 text,
                 onTextLayout = { layout = it },
                 style = MaterialTheme.typography.bodyLarge,
-                color = if (outgoing) colors.onPrimary else colors.onSurfaceVariant,
+                color = if (outgoing) colors.onSecondary else colors.onSurfaceVariant,
             )
             Text(
                 fmtTime(msg.timestamp),
                 style = MaterialTheme.typography.labelSmall,
-                color = if (outgoing) colors.onPrimary.copy(alpha = 0.7f) else colors.onSurfaceVariant.copy(alpha = 0.7f),
+                color = if (outgoing) colors.onSecondary.copy(alpha = 0.7f) else colors.onSurfaceVariant.copy(alpha = 0.7f),
                 modifier = Modifier.align(Alignment.End),
             )
         }
@@ -376,8 +377,18 @@ private fun InputBar(
                             }
                         }
                     }
-                    // Primary action: filled tonal circle so Send reads at a glance even when idle.
-                    FilledTonalIconButton(onClick = onSend, enabled = draft.isNotBlank()) {
+                    // Primary action: filled tonal circle; accent (primary) only while a draft exists.
+                    val defaultColors = IconButtonDefaults.filledTonalIconButtonColors()
+                    FilledTonalIconButton(
+                        onClick = onSend,
+                        enabled = draft.isNotBlank(),
+                        colors = if (draft.isNotBlank())
+                            defaultColors.copy(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                            )
+                        else defaultColors,
+                    ) {
                         Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send")
                     }
                 }

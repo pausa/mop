@@ -27,5 +27,8 @@
     with (toggle && !blacklist) + SettingsScreen UI. Reply machinery is app-agnostic already.
 - [ ] add notification blacklist
 - [ ] make theme configurable (system, dark, light)
+  - include a toggle to re-enable Material You dynamic color (disabled since
+    2026-12-27 so the fixed accents FF9241 / 5CBFBB always show; Theme.kt keeps
+    the =dynamicColor= parameter, default false)
 - [ ] preview for links in chats
 - [ ] file attachments
