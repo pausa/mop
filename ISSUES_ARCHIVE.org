@@ -28,6 +28,20 @@ behavior rebreaks.
   If replies still fail: logcat "NotificationBridge"; suspect stale PendingIntent (post
   app-update/reboot) → open the chat in WhatsApp, let it repost. Phase-1 limit: after restart with
   notification NOT in shade, replies only after next message.
+- [X] notifications not intercepted while device sleeps (only on wake-up) — commit `ef0b12e`
+  (2026-12-26/27). Root cause: NLS binder callbacks deferred while the process is frozen in Doze;
+  onListenerConnected snapshot re-capture delivers the backlog at wake (keep that path). Fixes:
+  (1) battery-optimization exemption row ("Run while device sleeps", REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+  (2) DirectorService FGS type dataSync → remoteMessaging (API 34). SleepCaptureE2E (intent +
+  manifest FGS type). Verify after overnight run: check exemption granted; no `post pkg=` until wake
+  burst = ROM-specific process killer (dontkillmyapp.com); `post` live but no MOP notification =
+  Director side.
+- [X] telegram channel posts not captured — fallback chain in styleMessages
+  (MessagingStyle → InboxStyle EXTRA_TEXT_LINES → extrasText EXTRA_BIG_TEXT/EXTRA_TEXT) already
+  handled it; pinned by CaptureAndDedupE2E regression test, commit `127844b`.
+- [X] message received while its conversation is open still marked unread — commit `b3e1c55`.
+  Cause: unread = timestamp > lastOpened[convId] but ChatScreen didn't re-mark on live growth;
+  ChatScreen now re-marks when messagesFor grows while resumed.
 - [X] replyAction cache evicted per posted notification — commit `29834c6`: replace-or-evict, sends
   iterate candidates across all convKeys merged under one convId, newest first. Superseded by the
   (3) fix above.
@@ -51,3 +65,38 @@ behavior rebreaks.
   PendingIntents cannot survive process restart (system-server handles), so persistence only wins
   for reply-after-dismissal; phase-2 plugin (TDLib / signal-cli / Baileys) is the real cure.
   Housekeeping: demote per-notification "post pkg=..." INFO log to debug once confidence settles.
+- [X] gif browser (tenor dead) → KLIPY picker — commits `4c6d769` + `2c5f646`. Tenor API no longer
+  available; KLIPY key-gated sheet, GIFs sent as links (phase-1); coil-gif decoders registered in
+  the app-wide image loader for animated previews; MopGif diagnostics.
+- [X] prune NotificationBus.sentByMe slowly — commit `f44b6b6` (2026-12-25 audit). markSent now
+  sweeps entries older than ECHO_WINDOW_MS; behavior unchanged, lookups were window-bound anyway.
+- [X] DirectorService notification ids could collide — commit `f44b6b6` (2026-12-25 audit).
+  Per-conversation shade ids are now stable sequential ints from a companion map (never 1/2 =
+  summary/persistent), so hashCode collisions are impossible. DirectorIdsTest; shade behavior
+  device-manual (TESTS.org Notifications 5).
+- [X] bottom-bar source apps stale after install/uninstall — commit `ca33ea9`. sourceApps became a
+  StateFlow refreshed at init, on package add/remove broadcasts, and on chat screen resume;
+  PlatformIconsE2E "install while running" test pins it.
+- [X] notification clutter: remove original notification when intercepted — commit `b3e1c55`.
+  Settings toggle (SecureStore) plumbed into NotificationBusService.onPosted, which already cancels
+  when capture succeeds; caveat: cancellation hides reply-actions + shade copy.
+- [X] platform icons — commits `ca33ea9`. Conversation-row avatar carries a 16 dp bottom-right
+  badge with the source app's launcher icon (contentDescription = app name); no badge when icon
+  can't resolve. Device look test manual.
+- [X] conversations persist platform — commit `f44b6b6`. Was: merge by TITLE only, so WhatsApp
+  "Alice" and Telegram "Alice" collapsed into one conversation. Fix: merge key (title,
+  sourcePackage), convKey namespaced per package; a "if duplicates on wake appear" watch item lives
+  in the sleep-capture entry above. Old chats.json rows may hold cross-platform histories — delete
+  once manually.
+- [X] "open in external app" button with custom icon per platform — commit `ca33ea9`. Input-row
+  button renders the source app's launcher icon via shared AppIcon composable, OpenInNew glyph only
+  as fallback.
+- [X] links in messages tappable — commit `b3e1c55`. `linkified()` (Linkify WEB_URLS → URLSpan)
+  annotates bubble text; bubble tap → ACTION_VIEW on the annotation target.
+  ChatBubbleUiE2E (render+annotation; tap device-manual).
+- [X] long-tap on a message copies its contents — commit `b3e1c55`. Bubble combinedClickable +
+  long-press menu → LocalClipboardManager (pattern of the reply-failure dialog).
+- [X] chat debug info sheet — commit `144ffc8`. Bridge snapshot (convKeys/via/sender) + copy-out,
+  for reporting issues without logcat access.
+- [X] KLIPY API key shown plaintext in settings — commit `3678958`. Status row + masked
+  replace-only dialog (key never displayed, only its presence).
