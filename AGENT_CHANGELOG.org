@@ -1,5 +1,18 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-27 — F-Droid RFP scan: pin Gradle distribution checksum
+
+- fdroiddata bot scan (RFP #5153) flagged one item: =gradle/wrapper/gradle-wrapper.properties=
+  downloaded the Gradle distribution without =distributionSha256Sum= (supply-chain
+  hardening). Added the SHA-256 for gradle-8.7-bin.zip, verified against
+  services.gradle.org's published =.sha256=.
+- No code touched; sandbox builds call =gradle= directly, wrapper file unused there.
+- Wrapper verified end-to-end: generated =gradlew= + =gradle-wrapper.jar= (repo previously
+  shipped properties only), =./gradlew --version= downloaded gradle-8.7-bin.zip and
+  validated the pinned sha; full incremental =compileDebugKotlin testDebugUnitTest
+  assembleDebug= green through the wrapper. gradlew + jar untracked — commit them so
+  F-Droid sees a complete wrapper.
+
 * 2026-12-27 — F-Droid packaging groundwork
 
 - =LICENSE= file: GPL-3.0 full text from gnu.org (README's =TODO License= resolved to
