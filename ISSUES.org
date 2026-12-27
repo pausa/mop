@@ -25,7 +25,6 @@
 - [ ] support all notifications that have a reply action
   - maybe toggle in settings + blacklist; RESUME: replace NotificationBus.SUPPORTED_PACKAGES gate
     with (toggle && !blacklist) + SettingsScreen UI. Reply machinery is app-agnostic already.
-- [ ] telegram only, the reply quotes the last message (not sure if fixable)
 - [ ] add notification blacklist
 - [ ] make theme configurable (system, dark, light)
 - [ ] preview for links in chats

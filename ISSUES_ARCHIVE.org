@@ -70,6 +70,11 @@ behavior rebreaks.
   the app-wide image loader for animated previews; MopGif diagnostics.
 - [X] prune NotificationBus.sentByMe slowly — commit `f44b6b6` (2026-12-25 audit). markSent now
   sweeps entries older than ECHO_WINDOW_MS; behavior unchanged, lookups were window-bound anyway.
+- [X] telegram replies quote the last message — WONTFIX in phase-1 (accepted 2026-12-27).
+  Root cause: the reply-to target is chosen inside Telegram's own receiver (RemoteInput carries
+  only the text; another app's PendingIntent is opaque). Can't even experiment: Telegram merges
+  same-chat notifications into one inbox-style notification, so per-notification reply actions
+  don't exist. Real fix only via phase-2 TDLib (explicit reply_to_msg_id / plain send).
 - [X] DirectorService notification ids could collide — commit `f44b6b6` (2026-12-25 audit).
   Per-conversation shade ids are now stable sequential ints from a companion map (never 1/2 =
   summary/persistent), so hashCode collisions are impossible. DirectorIdsTest; shade behavior
