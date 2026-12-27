@@ -35,9 +35,11 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Mood
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -54,6 +56,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -312,6 +315,14 @@ private fun MessageBubble(msg: Message) {
     }
 }
 
+/**
+ * Composer, Reddit/Teams-style: one rounded container (M3 search-bar anatomy) holding a
+ * flat 2-line text field that grows while typing (max 5, then scrolls) with the action
+ * row pinned below it. New compose actions join the bottom row's left side.
+ *
+ * "Open in app" is a conversation-level action, not a compose action — it stays in this
+ * row anyway: one-handed rule = every interactive element below the top bar (ISSUES.org).
+ */
 @Composable
 private fun InputBar(
     draft: String,
@@ -323,37 +334,54 @@ private fun InputBar(
     onSend: () -> Unit,
     onOpenInApp: () -> Unit,
 ) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.Bottom,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        // Secondary actions embedded next to the input (thumb zone, one-handed);
-        // the icon is the source app's own (generic fallback when it can't load).
-        if (sourcePackage != null) {
-            IconButton(onClick = onOpenInApp) {
-                AppIcon(sourcePackage, iconLoader, "Open in app") {
-                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open in app")
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Column {
+                TextField(
+                    value = draft,
+                    onValueChange = onDraftChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("Message") },
+                    minLines = 1,
+                    maxLines = 5,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = { onSend() }),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                    ),
+                )
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(start = 4.dp, end = 12.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    // Secondary actions, thumb zone; the icon is the source app's own
+                    // (generic fallback when it can't load).
+                    Row {
+                        if (sourcePackage != null) {
+                            IconButton(onClick = onOpenInApp) {
+                                AppIcon(sourcePackage, iconLoader, "Open in app") {
+                                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open in app")
+                                }
+                            }
+                        }
+                        if (showGif) {
+                            IconButton(onClick = onGif) {
+                                Icon(Icons.Filled.Mood, contentDescription = "GIF")
+                            }
+                        }
+                    }
+                    // Primary action: filled tonal circle so Send reads at a glance even when idle.
+                    FilledTonalIconButton(onClick = onSend, enabled = draft.isNotBlank()) {
+                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send")
+                    }
                 }
             }
-        }
-        if (showGif) {
-            IconButton(onClick = onGif) {
-                Icon(Icons.Filled.Mood, contentDescription = "GIF")
-            }
-        }
-        TextField(
-            value = draft,
-            onValueChange = onDraftChange,
-            modifier = Modifier.weight(1f),
-            placeholder = { Text("Message") },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-            keyboardActions = KeyboardActions(onSend = { onSend() }),
-        )
-        IconButton(onClick = onSend, enabled = draft.isNotBlank()) {
-            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send")
         }
     }
 }

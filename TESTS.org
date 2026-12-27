@@ -96,6 +96,7 @@ capture on real WhatsApp/Telegram/Signal packages' notification shapes.
 3. [X] "Open in app" now lives in the input row (left of the text field), not the top bar; top bar is title + back only.
 4. [X] IME "Send" action on the text field delivers the reply without aiming at the send button.
 5. [X] Auto-scroll: reading older history in an open chat, sending a message jumps the list back to the newest (automated in UiE2E); a new arrival while caught up at the bottom stays visible without scrolling (device confirm).
+6. [ ] Chat composer re-layout (2026-12-27): one rounded container with a flat 2-line text field (grows while typing, max 5 then scrolls) and the action row pinned below it — left: Open in app (conversation-level action, kept in the composer for one-handed reach) + GIF, right: filled-tonal Send circle, disabled while the draft is empty. IME send must still deliver (automated in OneHandedUiE2E).
 
 * Chat bubble (added 2026-12-24)
 1. [X] Long-press a message in an open chat → its text is on the clipboard (+"Copied" toast).

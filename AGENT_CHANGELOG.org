@@ -1,5 +1,22 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-27 — Chat composer: Reddit/Teams-style 2-line input
+
+- =ChatScreen.InputBar= re-layout (no API/state changes): one rounded container
+  (=surfaceContainerHigh=, 24 dp shape — M3 search-bar anatomy) holding a flat,
+  transparent =TextField= with =minLines=2, maxLines=5= (grows while typing, then
+  scrolls) and the action row pinned below it.
+- Action row: left = secondary actions (Open in app, GIF) — new compose actions
+  join here going forward; right = =FilledTonalIconButton= send (reads as the
+  primary action; disabled-while-blank preserved). Icons moved out of the text
+  line, so the row no longer crowds as features are added.
+- Note kept in code + TESTS.org: "Open in app" is a conversation-level action
+  but stays in the composer row — one-handed rule (every interactive element
+  below the top bar, ISSUES.org).
+- Content descriptions unchanged ⇒ existing E2E assertions (open-in-app below
+  the message list, Send/IME delivery) still pass; manual check added
+  (TESTS.org One-handed 6).
+
 * 2026-12-27 — Settings: KLIPY API key never displayed/copyable (replace-only)
 
 - Privacy fix (device request): the row previously bound the live key to a plain
