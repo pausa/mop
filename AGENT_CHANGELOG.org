@@ -1,5 +1,12 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-27 — Release v0.1.1: version bump + changelog
+
+- =versionCode= 2, =versionName= 0.1.1 in =app/build.gradle.kts= (tag v0.1.1 must match the
+  version the build reports, or the F-Droid scan flags a mismatch).
+- =fastlane/metadata/android/en-US/changelogs/2.txt=: build-hardening release notes.
+- Build green (compile + unit tests + assemble, all incremental/up-to-date).
+
 * 2026-12-27 — F-Droid RFP scan: pin Gradle distribution checksum
 
 - fdroiddata bot scan (RFP #5153) flagged one item: =gradle/wrapper/gradle-wrapper.properties=

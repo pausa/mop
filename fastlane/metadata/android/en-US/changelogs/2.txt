@@ -1,0 +1,5 @@
+Build-hardening release: fixes flagged in the F-Droid packaging scan.
+
+• Gradle wrapper is now complete (gradlew + wrapper jar) and pins the Gradle
+  distribution with a SHA-256 checksum (supply-chain protection)
+• No functional changes
