@@ -26,6 +26,10 @@ class ThemeE2E {
     private fun assertAccents() {
         assertEquals(Color(0xFFFF9241), MaterialTheme.colorScheme.primary)
         assertEquals(Color(0xFF5CBFBB), MaterialTheme.colorScheme.secondary)
+        // accent backgrounds are bright → foreground must stay dark in BOTH themes
+        // (stock dark onPrimary is the purple baseline #381E72 — the visible-bug guard)
+        assertEquals(Color(0xFF1B1B1B), MaterialTheme.colorScheme.onPrimary)
+        assertEquals(Color(0xFF1B1B1B), MaterialTheme.colorScheme.onSecondary)
     }
 
     @Test

@@ -1,5 +1,16 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-27 — Fix: purple foreground on accent backgrounds in dark mode
+
+- Root cause: =lightColorScheme=/=darkColorScheme= default palettes are the M3
+  baseline (purple-toned). We overrode =primary=/=secondary= only, so =onPrimary=
+  (dark baseline: =#381E72= purple) reached accent-background elements — visible
+  on the orange send circle in dark mode; light baseline on-accent colors are
+  white/unnoticeable.
+- Fix: =Theme.kt= sets =onPrimary=/=onSecondary==#1B1B1B in BOTH schemes (accents
+  are bright → dark foreground ≈10:1 contrast light + dark). Also resolves the
+  carried white-on-5CBFBB bubble-text risk in light mode.
+- =ThemeE2E= guards the two on-accent slots; suite green.
 * 2026-12-27 — Bottom bar filled with secondary accent
 
 - =ConversationsScreen=: =BottomAppBar(containerColor = secondary)= — the whole bar
