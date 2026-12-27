@@ -71,6 +71,11 @@
 - Gated: skips unless =SCREENSHOTS=1= (=SHOT_DIR= redirects output); blank-render
   guard asserts the export is content. Synthetic chats only ⇒ nothing real leaks
   into the listing. Icon for the listing still missing (=ISSUES.org= backlog).
+- Dark theme: =ScreenshotsE2EDark= subclasses with =-night= qualifiers (Robolectric
+  applies the subclass =@Config=; night must precede density in the qualifier
+  string); night detection reshuffles output to 04–06 *-dark.png so a single run
+  produces both variants:
+  =SCREENSHOTS=1 gradle testDebugUnitTest --tests "*ScreenshotsE2E*"=.
 - Collateral: fixed =ThemeE2E= compile break (user's in-flight file —
   =MaterialTheme.colorScheme= is a compositional read, assertions moved inside the
   themed =setContent= content); theme behavior/test intent unchanged.

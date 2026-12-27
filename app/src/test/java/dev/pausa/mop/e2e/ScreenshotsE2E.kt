@@ -1,5 +1,6 @@
 package dev.pausa.mop.e2e
 
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -37,7 +38,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @Config(application = TestApp::class, sdk = [34], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ScreenshotsE2E : MopE2E() {
+open class ScreenshotsE2E : MopE2E() {
 
     @get:Rule
     val ui = createAndroidComposeRule<MainActivity>()
@@ -66,20 +67,24 @@ class ScreenshotsE2E : MopE2E() {
             ui.onAllNodesWithText(t).fetchSemanticsNodes().isNotEmpty() == exists
         }
 
-    /** Draw the current window state to a PNG in the Fastlane screenshots directory. */
-    private fun capture(name: String) {
+    /** Draw the current window state to a PNG in the Fastlane screenshots directory.
+     *  Night configuration shifts the number (01–03 light / 04–06 dark) and adds "-dark". */
+    private fun capture(no: Int, name: String) {
+        val night = (app.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        val file = "%02d-%s%s.png".format(if (night) no + 3 else no, name, if (night) "-dark" else "")
         val decor = ui.activity.window.decorView
         val bmp = Bitmap.createBitmap(decor.width, decor.height, Bitmap.Config.ARGB_8888)
         decor.draw(Canvas(bmp))
         val dir = File(System.getenv("SHOT_DIR") ?: "../fastlane/metadata/android/en-US/images/phoneScreenshots")
         dir.mkdirs()
-        val out = File(dir, name)
+        val out = File(dir, file)
         out.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         // Blank-render guard: NATIVE graphics off (annotation lost) would draw ~nothing.
         val px = IntArray(bmp.width * bmp.height)
         bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
-        assertTrue("blank render capturing $name", px.distinct().size > 20)
-        println("SHOT ${out.absolutePath} ${bmp.width}x${bmp.height}")
+        assertTrue("blank render capturing $file", px.distinct().size > 20)
+        println("SHOT night=$night ${out.absolutePath} ${bmp.width}x${bmp.height}")
     }
 
     @Test
@@ -109,7 +114,7 @@ class ScreenshotsE2E : MopE2E() {
         waitUntilText(anna)
 
         // 01 — conversations list with unread badges
-        capture("01-conversations.png")
+        capture(1, "conversations")
 
         // -- open Anna's chat: history + a sent reply + a standing draft ------------
         ui.onNodeWithText(anna).performClick()
@@ -124,7 +129,7 @@ class ScreenshotsE2E : MopE2E() {
         waitUntilText("Maybe grab dinner first?") // draft visible in the composer
 
         // 02 — chat screen with bubbles, the 2-line composer with its action row
-        capture("02-chat.png")
+        capture(2, "chat")
 
         // 03 — settings (platforms + API keys)
         ui.onNodeWithContentDescription("Back").performClick()
@@ -132,6 +137,12 @@ class ScreenshotsE2E : MopE2E() {
         ui.onNodeWithContentDescription("Settings").performClick()
         waitUntilText("Platforms")
 
-        capture("03-settings.png")
+        capture(3, "settings")
     }
 }
+
+/** Dark-variant capture: same flow, night qualifiers; files land as 04–06 *-dark.png. */
+@RunWith(AndroidJUnit4::class)
+@Config(application = TestApp::class, sdk = [34], qualifiers = "w411dp-h891dp-night-420dpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ScreenshotsE2EDark : ScreenshotsE2E()
