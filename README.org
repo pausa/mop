@@ -126,8 +126,9 @@ after restart, unread badges, delete/reply flows through the real Compose UI.
 - Follow the code style (`ktlint` for Kotlin, `detekt` for static analysis).
 - Submit a Pull Request with a clear description.
 
-* TODO License
-GPL, need to add more details and maybe a licence file
+* License
+
+GPL-3.0-or-later — the full text lives in the =LICENSE= file at the repository root.
 
 * Acknowledgements
 - Emacs Org‑mode manual: [[https://orgmode.org/manual/][orgmode.org/manual]]

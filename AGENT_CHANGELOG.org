@@ -1,5 +1,14 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-27 — F-Droid packaging groundwork
+
+- =LICENSE= file: GPL-3.0 full text from gnu.org (README's =TODO License= resolved to
+  "GPL-3.0-or-later" per user choice); README License section updated.
+- Fastlane metadata texts for the store listing (=fastlane/metadata/android/en-US/=):
+  =title.txt=, =short_description.txt=, =full_description.txt= (bridge-first pitch,
+  permissions + status sections), =changelogs/1.txt= for versionCode 1 (0.1.0).
+- No code touched; build check remains green (text/resources outside =src=).
+
 * 2026-12-27 — App icon: Eurasian jay (Garrulus glandarius)
 
 - First real icon (was manifest-default robot; ISSUES.org backlog). Adaptive icon,

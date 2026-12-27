@@ -1,0 +1,6 @@
+First public snapshot (0.1.0).
+
+• Notification bridge: read and reply to WhatsApp, Telegram and Signal messages from one unified conversation list
+• Conversations, chat, contacts and settings screens (light and dark themes)
+• Credential storage via Android Keystore where needed
+• App icon, deep links (mop://) into individual chats

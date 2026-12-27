@@ -1,0 +1,19 @@
+MasterOfPuppets brings chats from WhatsApp, Telegram, Signal and other messengers into one lightweight conversation list — without asking for your credentials.
+
+<b>How it works</b>
+A notification bridge captures incoming messages from the messaging apps already on your phone. Replies are sent by the source apps themselves through their own notification "reply" action: no passwords, no extra logins, the source apps keep working exactly as before.
+
+<b>Highlights</b>
+• Unified conversation list and chat view across platforms
+• Reply from MasterOfPuppets via the source app's notification action
+• Add or remove platforms via configuration (notification bridge included)
+• Secure credential storage where needed (Android Keystore)
+• Light and dark themes
+
+<b>Permissions</b>
+Notification access is required so the bridge can read messaging notifications and reply through them. A battery-optimization exemption keeps background delivery reliable while the phone sleeps.
+
+<b>Status</b>
+Early release — the notification bridge (WhatsApp, Telegram, Signal) is the first platform; more integration modes are planned.
+
+MasterOfPuppets is free software licensed under the GNU General Public License v3.0 or later.
