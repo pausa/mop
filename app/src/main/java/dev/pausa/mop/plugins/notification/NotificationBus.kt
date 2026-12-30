@@ -105,7 +105,14 @@ object NotificationBus {
     // but may go stale after source app updates/reboots (hence the fallbacks).
     private val replyActions = ConcurrentHashMap<String, Notification.Action>()
     private val contentIntents = ConcurrentHashMap<String, PendingIntent>()
-    private val seen = ConcurrentHashMap<String, MutableSet<StyleMsg>>()
+    /** Per-convKey dedup: (sender, text) → last REAL message ts of the pair
+     *  (0 = seen only as a post-timed summary copy). Replaced a Set<StyleMsg> that
+     *  retained only the current post's content: alternating WhatsApp shapes —
+     *  individual style post (stable real ts) vs summary copy ("Sender: text",
+     *  ts = postTime, drifting every repost) — each erased the other's entries, so
+     *  every repost re-routed the whole chat history. Pairs are shape-independent:
+     *  summary lines parse to their style sibling's (sender, text) pair. */
+    private val seen = ConcurrentHashMap<String, LinkedHashMap<DedupKey, Long>>()
     private val loggedUnsupported = ConcurrentHashMap.newKeySet<String>()
 
     // WhatsApp (only) re-posts the conversation notification with the just-sent
@@ -223,10 +230,7 @@ object NotificationBus {
             Log.w(TAG, "no messages extracted pkg=$pkg conv=$convKey extras=${n.extras.keySet().joinToString()}")
             return false
         }
-        val fresh = seenFor(convKey).let { set ->
-            set.retainAll(all.toSet())
-            all.filter { set.add(it) }
-        }
+        val fresh = all.filter { recordSeen(convKey, it, sbn.postTime) }
         val isCall = sbn.notification.category == Notification.CATEGORY_CALL
         if (fresh.isEmpty()) {
             Log.d(TAG, "nothing fresh pkg=$pkg conv=$convKey")
@@ -310,7 +314,47 @@ object NotificationBus {
         sbn.notification.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
             ?: sbn.notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
 
-    private fun seenFor(convKey: String): MutableSet<StyleMsg> = seen.getOrPut(convKey) { ConcurrentHashMap.newKeySet() }
+    /** One message: false (deduped) when its pair was seen and, for entries with a
+     *  real send ts, not newer than [RESEND_WINDOW_MS] past the pair's stored ts
+     *  (genuine same-text re-sends must pass). Summary copies have no real time
+     *  (message ts == sbn.postTime): they only dedup and never extend the pair's ts,
+     *  so their real style sibling always stays fresh. Cap guards memory. */
+    private fun recordSeen(convKey: String, m: StyleMsg, postTime: Long): Boolean {
+        val realTs = m.timestamp.takeIf { it != postTime } ?: 0L
+        val key = if (m.sender.isNullOrBlank()) splitSender(m.text).let { (s, t) -> DedupKey(s, t) }
+            else DedupKey(m.sender, m.text)
+        val map = seenFor(convKey)
+        return synchronized(map) {
+            val stored = map[key]
+            val fresh = stored == null || (realTs > 0 && realTs > stored + RESEND_WINDOW_MS)
+            when {
+                stored == null -> {
+                    map[key] = realTs
+                    if (map.size > MAX_SEEN) map.remove(map.keys.first())
+                }
+                realTs > stored -> map[key] = realTs
+            }
+            fresh
+        }
+    }
+
+    /** "Sender: text" summary lines parse to (sender, rest) so they dedup against
+     *  the style sibling of the same message; anything else stays (null, text). */
+    private fun splitSender(text: String): Pair<String?, String> =
+        SENDER_LINE.matchEntire(text)?.let { it.groupValues[1] to it.groupValues[2] } ?: (null to text)
+
+    private val SENDER_LINE = Regex("(?s)^([^:\\n]{1,50}): (.+)$")
+
+    private data class DedupKey(val sender: String?, val text: String)
+
+    private fun seenFor(convKey: String): LinkedHashMap<DedupKey, Long> =
+        seen.computeIfAbsent(convKey) { LinkedHashMap() }
+
+    /** Genuine re-send grace: an identical (sender, text) newer than this past the
+     *  pair's last real ts counts as new; reposts carry the original ts → deduped. */
+    private const val RESEND_WINDOW_MS = 5_000L
+
+    private const val MAX_SEEN = 64
 
     private const val MAX_STYLE_HISTORY = 20
 }

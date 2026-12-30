@@ -1,5 +1,32 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-30 — Fix: WhatsApp group repost loop duplicated old messages
+
+- Root cause (user device log; related ISSUES repro "single→inbox"): WhatsApp
+  posts every group message twice — an individual MessagingStyle post (stable
+  real per-message ts) plus ~2s later a summary copy under the SAME convKey
+  ("Sender: text" via extras/inbox lines, ts = postTime, drifting per repost).
+  The old layer-1 dedup (=Set<StyleMsg>= removed entries not in the current
+  post) let the two shapes erase each other's entries, so every repost —
+  seconds or minutes apart — re-routed the whole chat history.
+- Fix in =NotificationBus= (dedup layer 1 rebuilt, ~40 lines):
+  - seen is now a per-convKey map =(sender, text) → last real message ts=
+    (capped at 64 pairs, drop-oldest; no retain-to-current-post);
+  - summary copies parse "Sender: text" to the style sibling's pair and carry
+    no real time (message ts == postTime): they dedup but never extend a
+    pair's ts, so the real sibling always stays fresh;
+  - genuine repeated texts still land when newer than 5s past the pair's last
+    real ts (=RESEND_WINDOW_MS=; same tradeoff as before — the
+    identical-consecutive-texts test keeps passing).
+- E2E added: =whatsapp group reposts individual style and summary copies under
+  one key without duplicates= in CaptureAndDedupE2E — 4 members alternating
+  individual/summary posts, then a minutes-later summary repost (no-op), then
+  a genuine repeat >5s (lands). Fixture texts/names anonymized (public repo).
+- Scope deliberately not touched: cross-convKey dedup (Telegram bundled
+  summaries arriving under a different convKey than the individual post still
+  dedup only via layer 2, last-message-only) — remaining half of the ISSUES
+  entry.
+- Build green: compileDebugKotlin + testDebugUnitTest (all) + assembleDebug.
 * 2026-12-27 — Release v0.1.1: version bump + changelog
 
 - =versionCode= 2, =versionName= 0.1.1 in =app/build.gradle.kts= (tag v0.1.1 must match the

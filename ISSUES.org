@@ -1,10 +1,19 @@
 * bugs
 - [ ] duplication when a notification goes from single to inbox-style (hard to reproduce)
-  - RESUME: dedup chain = NotificationBus.seen (per convKey, memory) → plugin lastTexts[convId]
-    (per title-merged id) → recordMessage takeLast(5) text+timestamp+direction. Single→Inbox
-    transition changes convKey (individual vs summary) but title may stay the same → merges into
-    same convId → re-scan "fresh" under new convKey. Suspects: postTime drift breaking StyleMsg
-    equality; lastTexts guard only checks the LAST text.
+  - RESUME (2026-12-30): device log nailed one half — WhatsApp posts every group message as
+    an individual style post AND a summary copy under the SAME convKey ("Sender: text" lines,
+    ts = postTime, drifting per repost); the old set-dedup (retainAll to the current post's
+    content) let the two shapes erase each other's entries → whole history re-routed on every
+    repost, seconds or minutes apart. FIXED in layer 1: per-convKey (sender,text)→last-real-ts
+    pair map; summary copies normalized to their style sibling's pair and never fresh once
+    seen (CaptureAndDedupE2E "whatsapp group reposts ... one key without duplicates",
+    AGENT_CHANGELOG 2026-12-30). REMAINS the cross-convKey half: a summary under a DIFFERENT
+    convKey than the individual post (bundled Telegram, single→inbox transitions) still dedups
+    only via plugin lastRouted (last message, 5s grace) — mid-history lines can still re-route
+    once per shape.
+  - chain remains: NotificationBus.seen (per convKey, memory) → plugin lastRouted[convId] →
+    recordMessage takeLast(5) text+timestamp+direction. Suspects: postTime drift breaking
+    StyleMsg equality; lastRouted guard only checks the LAST text.
 - [ ] whatsapp: if a notification is not dismissed, sent messages are duplicated in the "You" discussion
   - in-thread echo fixed (commit `5f54c30`); REMAINING: stale-notification cascade — the old
     notification (pre-reply, MessagingStyle last message sender==null → title merged as "You") keeps

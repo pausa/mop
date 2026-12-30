@@ -51,6 +51,35 @@ class CaptureAndDedupE2E : MopE2E() {
         eventually { conversations().firstOrNull { it.title == t } },
     ) { "conversation '$t' not captured" }
 
+    /** WhatsApp-group style individual post: MessagingStyle with per-message send ts. */
+    private fun groupPost(title: String, shortcutId: String, vararg msgs: Triple<String, String, Long>) {
+        post(WHATSAPP, shortcutId) {
+            val style = NotificationCompat.MessagingStyle(Person.Builder().setName("You").build())
+                .setConversationTitle(title)
+            msgs.forEach { (sender, text, ts) ->
+                style.addMessage(text, ts, Person.Builder().setName(sender).build())
+            }
+            setStyle(style)
+        }
+    }
+
+    /** WhatsApp group summary copies: "Sender: text" via plain extras vs inbox lines. */
+    private fun summaryText(title: String, shortcutId: String, text: String) {
+        post(WHATSAPP, shortcutId) {
+            setContentTitle(title)
+            setContentText(text)
+        }
+    }
+
+    private fun summaryLines(title: String, shortcutId: String, lines: List<String>) {
+        val inbox = NotificationCompat.InboxStyle()
+        lines.forEach { inbox.addLine(it) }
+        post(WHATSAPP, shortcutId) {
+            setContentTitle(title)
+            setStyle(inbox)
+        }
+    }
+
     // Capture 1, 5, 6
     @Test
     fun `whatsapp chat captured once, no duplicates, preview tracks latest`() {
@@ -142,6 +171,54 @@ class CaptureAndDedupE2E : MopE2E() {
         }
         eventually { messagesOf(conv.id).lastOrNull()?.text?.takeIf { it == "long channel post body" } }
         assertEquals(listOf("regular channel post", "long channel post body"), messagesOf(conv.id).map { it.text })
+    }
+
+    // Regression (2026-12-30 ISSUES repro): WhatsApp posts every group message twice —
+    // an individual MessagingStyle post (real, stable per-message ts) and ~2s later a
+    // summary copy under the SAME convKey ("Sender: text" extras/inbox lines, ts =
+    // postTime, drifted per repost). The old dedup (Set<StyleMsg> retain-ed to the
+    // current post's content) let the two shapes erase each other's entries, routing
+    // the whole history again after every repost. New pair map: summary copies parse
+    // to their style sibling's (sender, text) and never count as fresh once seen.
+    @Test
+    fun `whatsapp group reposts individual style and summary copies under one key without duplicates`() {
+        val t = title("Group Chat")
+        val key = "group-key-$ns"
+        val t1 = 1_700_000_000_000L // stable per-message send ts, like real WhatsApp posts
+        val t2 = t1 + 170_000
+        val t3 = t1 + 330_000
+        val t4 = t1 + 360_000
+
+        fun history(freshCount: Int) = buildList {
+            add(Triple("Alex", "hello all", t1))
+            if (freshCount > 1) add(Triple("Bea", "thanks folks", t2))
+            if (freshCount > 2) add(Triple("Carl", "on my way", t3))
+            if (freshCount > 3) add(Triple("Dora", "see you later", t4))
+        }
+        fun linesOf(history: List<Triple<String, String, Long>>) =
+            history.map { (s, text, _) -> "$s: $text" }
+
+        // every member arrives as: individual style post + summary copy of the same content
+        for (i in 1..4) {
+            groupPost(t, key, *history(i).toTypedArray())
+            if (i == 1) summaryText(t, key, linesOf(history(i)).first())
+            else summaryLines(t, key, linesOf(history(i)))
+        }
+
+        // thread keeps exactly the 4 texts (each once); nothing new from the reposts
+        val conv = conv(t)
+        eventually { if (messagesOf(conv.id).size == 4) true else null }
+        assertEquals(listOf("hello all", "thanks folks", "on my way", "see you later"), messagesOf(conv.id).map { it.text })
+        assertEquals(1, conversations().count { it.title == t })
+
+        // a summary repost of the whole history minutes later adds nothing
+        summaryLines(t, key, linesOf(history(4)))
+        eventually { if (messagesOf(conv.id).size == 4) true else null }
+
+        // a GENUINE repeat of the same text > 5s later still lands (re-send grace)
+        groupPost(t, key, *(history(4) + Triple("Alex", "hello all", t1 + 500_000)).toTypedArray())
+        eventually { if (messagesOf(conv.id).size == 5) true else null }
+        assertEquals("hello all", messagesOf(conv.id).last().text)
     }
 
     // Capture 3 (regression: Signal's null-remoteInputs "mark as read" action NPE'd extraction)
