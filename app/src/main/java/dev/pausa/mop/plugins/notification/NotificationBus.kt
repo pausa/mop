@@ -314,15 +314,37 @@ object NotificationBus {
         sbn.notification.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
             ?: sbn.notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
 
-    /** One message: false (deduped) when its pair was seen and, for entries with a
-     *  real send ts, not newer than [RESEND_WINDOW_MS] past the pair's stored ts
+    /** One message: false (deduped) when it was seen and, for entries with a
+     *  real send ts, not newer than [RESEND_WINDOW_MS] past the stored ts
      *  (genuine same-text re-sends must pass). Summary copies have no real time
-     *  (message ts == sbn.postTime): they only dedup and never extend the pair's ts,
+     *  (message ts == sbn.postTime): they only dedup and never extend the stored ts,
      *  so their real style sibling always stays fresh. Cap guards memory. */
     private fun recordSeen(convKey: String, m: StyleMsg, postTime: Long): Boolean {
         val realTs = m.timestamp.takeIf { it != postTime } ?: 0L
-        val key = if (m.sender.isNullOrBlank()) splitSender(m.text).let { (s, t) -> DedupKey(s, t) }
-            else DedupKey(m.sender, m.text)
+        if (m.sender.isNullOrBlank()) splitSender(m.text).let { (s, t) ->
+            // Prefixed summaries dedup on their parsed (sender, text) pair (below).
+            // UNPREFIXED copies (WhatsApp re-posts a just-routed style message as plain
+            // extras text, sender null, ts = postTime, often >5s later) carry no author
+            // info, so they key on TEXT alone: any same-text entry in the map is a copy
+            // of it. A copy always has realTs == 0, so text-matching cannot make a named
+            // sibling fresh — it only ever swallows more copies. shortcut: copy-before-
+            // style ordering and cross-convKey copies still duplicate; revisit only if
+            // dups resurface in another shape (ISSUES.org "duplication").
+            if (s != null) return recordPair(convKey, DedupKey(s, t), realTs)
+            val map = seenFor(convKey)
+            return synchronized(map) {
+                val hit = map.keys.any { it.text == m.text }
+                if (!hit) {
+                    map[DedupKey(null, m.text)] = realTs
+                    if (map.size > MAX_SEEN) map.remove(map.keys.first())
+                }
+                !hit
+            }
+        }
+        return recordPair(convKey, DedupKey(m.sender, m.text), realTs)
+    }
+
+    private fun recordPair(convKey: String, key: DedupKey, realTs: Long): Boolean {
         val map = seenFor(convKey)
         return synchronized(map) {
             val stored = map[key]

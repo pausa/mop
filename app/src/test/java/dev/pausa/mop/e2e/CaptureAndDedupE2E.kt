@@ -221,6 +221,31 @@ class CaptureAndDedupE2E : MopE2E() {
         assertEquals("hello all", messagesOf(conv.id).last().text)
     }
 
+    // Regression (2026-12-31 device log "still some duplicates, especially with
+    // whatsapp"): WhatsApp re-posts a just-routed style message as an UNPREFIXED
+    // extras-text copy (sender null, ts = postTime, seconds later — beyond the plugin's
+    // 5s lastRouted grace). Unprefixed copies must dedup on TEXT alone against the
+    // convKey's seen map; the next genuine style message must still land.
+    @Test
+    fun `whatsapp unprefixed extras-text copy of a routed style message dedupes`() {
+        val t = title("Antonella")
+        val key = "antonella-key-$ns"
+        val t1 = System.currentTimeMillis() - 900_000
+
+        groupPost(t, key, Triple("Eve", "see you at the park", t1))
+        val conv = conv(t)
+        assertEquals(listOf("see you at the park"), messagesOf(conv.id).map { it.text })
+
+        // copy ~15s later: postTime ts, no sender prefix (dups beyond REPOST_GRACE too)
+        summaryText(t, key, "see you at the park")
+        eventually { if (messagesOf(conv.id).size == 1) true else null }
+
+        groupPost(t, key, Triple("Eve", "thanks for the update", t1 + 30_000))
+        eventually { if (messagesOf(conv.id).size == 2) true else null }
+        assertEquals(listOf("see you at the park", "thanks for the update"), messagesOf(conv.id).map { it.text })
+        assertEquals(1, conversations().count { it.title == t })
+    }
+
     // Capture 3 (regression: Signal's null-remoteInputs "mark as read" action NPE'd extraction)
     @Test
     fun `signal notification with non-reply action still captured`() {

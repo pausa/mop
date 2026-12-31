@@ -1,5 +1,25 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-31 — Fix: WhatsApp unprefixed extras-text copy re-routed a fresh message
+
+- Device log: a named style post (real ts) re-posted ~15s later by WhatsApp as an
+  UNPREFIXED extras-text copy (sender null, ts = postTime, no "Sender: " prefix)
+  routed twice — layer-1 pair key = (sender, text) treated (null, text) as a fresh
+  pair, and the plugin's 5s lastRouted grace didn't reach the 15s gap.
+- Fix: =NotificationBus.recordSeen= — sender-less messages that can't parse a
+  "Sender: text" prefix now dedup on TEXT alone against the convKey's seen map
+  (any same-text entry ⇒ copy). Copies never carry a real ts (realTs=0 → can never
+  be fresh), so the widening can only swallow copies, never named messages;
+  repeated unprefixed texts were already permanently deduped before.
+- shortcut comment in code: copy-before-style ordering + cross-convKey copies
+  stay open (ISSUES.org, swallow trade-off documented).
+- Test: =CaptureAndDedupE2E.whatsapp unprefixed extras-text copy of a routed style
+  message dedupes= (style post + 15s copy = 1 message; next genuine style message
+  still lands). ISSUES.org / TESTS.org coverage updated.
+- New directive in AGENTS.md: automated-test data is anonymous — generic names/texts
+  only, never content lifted from bug reports, logs or screenshots (shape yes, data no);
+  the new test's fixtures renamed accordingly.
+
 * 2026-12-30 — Fix: WhatsApp group repost loop duplicated old messages
 
 - Root cause (user device log; related ISSUES repro "single→inbox"): WhatsApp

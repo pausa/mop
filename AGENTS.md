@@ -27,6 +27,10 @@
   JVM E2E suite (`app/src/test/java/dev/pausa/mop/e2e/`, blackbox via Robolectric; extend
   the harness rather than poking internals); keep TESTS.org's "Automated coverage" table
   in sync with what each test class covers
+- test data stays anonymous: fixture/synthetic conversations use generic names ("Alice",
+  "Bob") and generic message texts — never real contact names, message texts, or ids
+  lifted from bug reports, device logs, or screenshots; only the bug's SHAPE goes into
+  the test (comes from where, which shape order), not the reproducing data itself
 - "archive issues": when the user says this, move every `[X]` item from `ISSUES.org` to
   `ISSUES_ARCHIVE.org` (dated log; compact each entry to claim + commit + one-line root-cause note,
   enough to troubleshoot regressions) and leave `ISSUES.org` with the open items only

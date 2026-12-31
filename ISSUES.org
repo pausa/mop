@@ -14,6 +14,15 @@
   - chain remains: NotificationBus.seen (per convKey, memory) → plugin lastRouted[convId] →
     recordMessage takeLast(5) text+timestamp+direction. Suspects: postTime drift breaking
     StyleMsg equality; lastRouted guard only checks the LAST text.
+  - RESUME (2026-12-31): device log nailed a THIRD shape under the same convKey — a just-routed
+    style message re-posted ~15s later as an UNPREFIXED extras-text copy (sender null, ts =
+    postTime, beyond the plugin's 5s lastRouted grace) re-routed once. FIXED in layer 1:
+    unprefixed copies key on TEXT alone against the seen map (they never carry a real ts so
+    they can't be fresh; CaptureAndDedupE2E "whatsapp unprefixed extras-text copy ... dedupes",
+    AGENT_CHANGELOG 2026-12-31). REMAINS: cross-convKey half (summary under a DIFFERENT convKey
+    than the individual post still dedups only via plugin lastRouted, mid-history lines can
+    re-route once per shape), and copy-BEFORE-style ordering same-key (fixing it would swallow
+    loose-first genuine re-sends — trade-off, only pursue if dups resurface).
 - [ ] whatsapp: if a notification is not dismissed, sent messages are duplicated in the "You" discussion
   - in-thread echo fixed (commit `5f54c30`); REMAINING: stale-notification cascade — the old
     notification (pre-reply, MessagingStyle last message sender==null → title merged as "You") keeps
