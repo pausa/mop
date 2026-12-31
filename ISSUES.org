@@ -31,6 +31,12 @@
     history has sender==null AND a same-sender chat exists.
 
 * improvements
+- [ ] link previews: optional microlink API key (backlog idea) — the current fallback is
+  KEYLESS free tier: 5 req/day/IP (https://microlink.io/docs/api/basics/rate-limit), so
+  on a link-heavy day bot-walled cards (Reddit etc.) silently stop — direct og fetches
+  unaffected. A free key (dashboard.microlink.io, account needed) is 2,000 req/mo;
+  wire-up is the KLIPY-key pattern: settings row + =api_key= param on the microlink
+  call (=LinkPreviews.microlink=).
 - [ ] chats.json loads synchronously on the main thread at app start (audit 2026-12-25)
   - fine while the snapshot is capped (500 msgs/chat); revisit only if cold start feels slow.
 - [ ] more one-handed polish (backlog):
@@ -48,6 +54,6 @@
   - include a toggle to re-enable Material You dynamic color (disabled since
     2026-12-27 so the fixed accents FF9241 / 5CBFBB always show; Theme.kt keeps
     the =dynamicColor= parameter, default false)
-- [ ] preview for links in chats
+- [X] preview for links in chats (2026-12-31: og:title/og:image via https fetch, bare domains canonicalized http→https, bot-walled sites/Reddit via keyless microlink.io fallback (5 req/day/IP), private-IP guard, in-memory cache, =LinkPreviewE2E=; card in =ChatScreen=; TESTS.org chat-bubble 4)
 - [ ] file attachments
 - [ ] take avatar from notification image

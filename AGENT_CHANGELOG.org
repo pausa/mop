@@ -1,5 +1,31 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-31 — Feature: link previews in chats (+ microlink fallback for bot-walled sites)
+
+- =core/LinkPreview.kt= (new): pure =parse()= (og:title/twitter:title + <title>,
+  og:image/twitter:image decoded and made absolute) and =fetch()= (https-only GET,
+  5s timeouts, 256KB read cap, private/loopback/link-local hosts rejected — no SSRF
+  probes), in-memory cache =get()= = one fetch per URL per session. Deliberately
+  NOT in Message/chats.json — previews are fetch-time only, schema untouched.
+- Bare-domain fix (same day): Linkify annotates bare domains with =http://= and the
+  initial https-only gate killed their cards; =toHttps()= canonicalizes =(?i)^https?://
+  → https:// (single gate in =get()= + =fetch()=, cache keyed on the https form).
+- Reddit shape (probed from sandbox: www ⇒ JS shell without meta, old ⇒ login
+  redirect, .json/api ⇒ 403): unfetchable at source without a browser. Fallback
+  added on the same day: when the direct fetch yields no og:image, ONE keyless call
+  to https://api.microlink.io/?url=… (UA upgraded to mobile Chrome, shared
+  =httpGet=; failures/429 keep the direct result). Free tier = 5 req/day/IP;
+  optional-API-key idea to backlog (ISSUES.org improvements).
+- Extension path for attachment previews: PreviewCard is reusable, and the card is
+  one more item in the bubble's Column — attachments will append their own item +
+  reuse the card; no coupling decisions on this change affect them.
+- Tests: =LinkPreviewE2E= (JVM: og win + relative-image absolutize, <title> fallback,
+  no-meta ⇒ null, toHttps canonicalization, microlink body parse success/error/empty/
+  invalid ⇒ null); =ChatBubbleUiE2E= pins the Linkify http://-annotation contract.
+  Real-network fetches incl. Reddit cards device-manual (TESTS.org chat-bubble 4).
+- Skipped on purpose (lazy): preview persistence across restarts, per-account API
+  key, debounced mass fetches, favicon fallbacks, video previews.
+
 * 2026-12-31 — Fix: WhatsApp unprefixed extras-text copy re-routed a fresh message
 
 - Device log: a named style post (real ts) re-posted ~15s later by WhatsApp as an

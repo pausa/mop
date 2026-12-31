@@ -56,4 +56,12 @@ class ChatBubbleUiE2E : MopE2E() {
         assertTrue("URL annotation expected", anns.isNotEmpty())
         assertEquals(msg.substringAfter("see ").substringBefore(" for"), anns.first().item)
     }
+
+    @Test
+    fun `bare domain message gets an http-scheme link annotation (feeds preview fetch)`() {
+        val msg = "see youtube.com now"
+        val anns = linkified(msg).getStringAnnotations("URL", 0, msg.length)
+        assertEquals("youtube.com", anns.first().item.removePrefix("http://"))
+        assertEquals("http://youtube.com", anns.first().item)
+    }
 }

@@ -59,6 +59,14 @@ credentials, no protocols — we piggyback on what the phone already shows.
 - Setup: enable the =notification= platform and grant "System notification
   access" from the in-app Settings screen.
 - Persistence: conversations and messages survive restarts (=chats.json= in app storage).
+- Link previews: messages containing a web link get a fetched card (og:image +
+  title) under the bubble text (=core/LinkPreview.kt=, in-memory cache). Any
+  clickable web link fetches — bare domains (Linkify gives them http://) and
+  uppercase schemes are canonicalized to https first; no cleartext fetch. Private/
+  loopback hosts are never fetched; dead links or meta-less pages show no card.
+  Bot-walled sites (e.g. Reddit) fall back to one keyless call to api.microlink.io
+  (free tier 5 req/day/IP; URLs without og-meta go to microlink — third-party sees
+  them). No preview persistence — fetch-time only.
 - Identity: conversations are keyed by (package, notification shortcut id, else
   chat title); some drift is accepted for now.
 - Fallback: each chat has an "open in app" button (exact conversation when the
