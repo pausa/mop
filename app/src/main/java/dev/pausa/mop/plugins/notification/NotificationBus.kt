@@ -2,8 +2,11 @@ package dev.pausa.mop.plugins.notification
 
 import android.app.Notification
 import android.app.PendingIntent
+import android.app.Person
 import android.graphics.Bitmap
+import android.graphics.drawable.Icon
 import android.net.Uri
+import android.os.Build
 import android.os.Parcelable
 import android.content.Context
 import android.content.Intent
@@ -12,6 +15,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.graphics.drawable.toBitmap
 import dev.pausa.mop.core.Conversation
 import dev.pausa.mop.core.ConversationId
 import dev.pausa.mop.core.Message
@@ -60,6 +64,8 @@ data class Routed(
     /** Call notification (CATEGORY_CALL): never creates a conversation, only
      *  reports into the existing chat of the same title. */
     val isCall: Boolean = false,
+    /** Contact/group picture the source app shared (bitmap extract); null = unsupported. */
+    val avatar: Bitmap? = null,
 )
 
 /**
@@ -209,9 +215,10 @@ object NotificationBus {
     }
 
     /** Listener-side extraction + dedup + action caching, invoked per posted notification.
+     *  [context] is the listener's (null in the JVM harness) — picture decoding needs it.
      *  Returns true when the notification carries only own-echo content and should
      *  be cancelled from the shade (WhatsApp self-echo after RemoteInput replies). */
-    internal fun onPosted(sbn: StatusBarNotification): Boolean {
+    internal fun onPosted(context: Context?, sbn: StatusBarNotification): Boolean {
         val pkg = sbn.packageName
         if (pkg !in SUPPORTED_PACKAGES) {
             if (loggedUnsupported.add(pkg)) Log.d(TAG, "unsupported pkg=$pkg (not intercepted)")
@@ -256,8 +263,53 @@ object NotificationBus {
             Log.d(TAG, "self-echo suppressed pkg=$pkg conv=$convKey (${fresh.size} msgs)")
             return true
         }
-        emit(Routed(pkg, convKey, title, real, via, isCall))
+        emit(Routed(pkg, convKey, title, real, via, isCall, avatarOf(context, sbn)))
         return cancelWhenCaptured && !isCall
+    }
+
+    /** Conversation picture, where the app shares one: largeIcon extra (Bitmap or
+     *  framework Icon) first, else the newest style message's sender Person icon —
+     *  what the shade paints top-left (Telegram posts pictures there, WhatsApp 1:1s).
+     *  Read from the FRAMEWORK android.messages array directly: the compat extractor
+     *  re-wraps persons and loses nested bitmaps. Other shapes/absent → null = letter.
+     *  Deduped re-posts carry no avatar ride at all: picture-less chats only update
+     *  once a NEW message routes (no churn from re-posts). */
+    @Suppress("DEPRECATION") // getParcelable getters are the stable platform API
+    private fun avatarOf(context: Context?, sbn: StatusBarNotification): Bitmap? {
+        val li = sbn.notification.extras.getParcelable<Parcelable>(Notification.EXTRA_LARGE_ICON)
+        val bmp = li?.let { decodeIcon(context, it) }
+            ?: senderIconOf(sbn)?.let { decodeIcon(context, it) }
+        Log.d(TAG, "avatar: extra=${li?.javaClass?.simpleName ?: "<none>"} → ${bmp?.let { "${it.width}x${it.height}px" } ?: "null"} pkg=${sbn.packageName} ctx=${context != null}")
+        return bmp
+    }
+
+    private fun decodeIcon(context: Context?, icon: Any): Bitmap? = when (icon) {
+        is Bitmap -> icon
+        is Icon -> runCatching { icon.loadDrawable(context)?.toBitmap() }
+            .onFailure { Log.w(TAG, "avatar: icon decode failed", it) }
+            .getOrNull()
+        else -> null
+    }
+
+    /** Newest style message's sender person icon: reads the FRAMEWORK android.messages
+     *  array directly (the shade's own source). Two live shapes: framework Message
+     *  objects (framework-posted style), Bundle envelope with the framework Person
+     *  object under "sender_person" (compat-posted style — real apps). The compat
+     *  extractor's person re-wrap loses nested bitmaps — do NOT route through it.
+     *  No Person in pre-28 messages → null. */
+    @Suppress("DEPRECATION")
+    private fun senderIconOf(sbn: StatusBarNotification): Any? {
+        val msgs = sbn.notification.extras.getParcelableArray(Notification.EXTRA_MESSAGES) ?: return null
+        for (i in msgs.indices.reversed()) {
+            val icon = when (val m = msgs[i]) {
+                is Notification.MessagingStyle.Message ->
+                    if (Build.VERSION.SDK_INT >= 28) m.senderPerson?.icon else null
+                is Bundle -> (m.get("sender_person") as? Person)?.icon
+                else -> null
+            }
+            if (icon != null) return icon
+        }
+        return null
     }
 
     /** Open the source chat for a conversation; layered fallbacks. Returns null on success,
@@ -413,11 +465,14 @@ class NotificationBusService : NotificationListenerService() {
     override fun onListenerConnected() {
         // Re-capture reply/open PendingIntents from currently active notifications;
         // our in-memory caches start empty after (re)bind / process restart.
-        activeNotifications.forEach { sbn -> runCatching { NotificationBus.onPosted(sbn) } }
+        activeNotifications.forEach { sbn -> runCatching { NotificationBus.onPosted(busContext(), sbn) } }
     }
 
+    /** null-safe app context: JVM tests fire the entry point without attach(). */
+    private fun busContext(): Context? = runCatching { applicationContext }.getOrNull()
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        val cancelEchoOnly = runCatching { NotificationBus.onPosted(sbn) }
+        val cancelEchoOnly = runCatching { NotificationBus.onPosted(busContext(), sbn) }
             .onFailure { Log.w(TAG, "extraction failed", it) }
             .getOrDefault(false)
         if (cancelEchoOnly) runCatching { cancelNotification(sbn.key) }
@@ -518,6 +573,14 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
         }
         val convId = existing?.id ?: "$id:${r.convKey}"
         NotificationBus.bindConvKey(convId, r.convKey)
+        // Avatar: snapshot this batch's picture (stable per-conversation name, overwritten
+        // on updates); a picture-less batch keeps the previous one. Write failures keep
+        // the old avatar too — the letter fallback only ever shows for never-imaged chats.
+        val avatarPath = r.avatar?.let { path ->
+            avatarFile(convId, path).also {
+                Log.d(NotificationBus.TAG, "avatar: route conv=$convId → path=${it ?: "<write failed>"}")
+            }
+        } ?: existing?.avatarPath
         val lastSeen = lastRouted[convId]
         val fresh = r.newMessages.filter { m ->
             !(lastSeen != null && m.text == lastSeen.first && m.timestamp <= lastSeen.second + REPOST_GRACE_MS)
@@ -534,6 +597,7 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
                 lastMessage = marked.last().text,
                 lastTimestamp = marked.last().timestamp,
                 sourcePackage = r.pkg,
+                avatarPath = avatarPath,
             )).sortedByDescending { it.lastTimestamp ?: 0L }
         }
         marked.forEachIndexed { i, m ->
@@ -582,6 +646,20 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
         return snap?.absolutePath ?: att.toString()
     }
 
+    /** Conversation avatar: stable per-conversation file (filesDir/avatars), overwritten
+     *  when the app reposts an updated picture; scaled small (list shows ~40dp) + JPEG-85.
+     *  On failure null → the UI falls back to the initial letter. */
+    private suspend fun avatarFile(convId: String, bmp: Bitmap): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            val dir = File(context.filesDir, AVATAR_DIR).apply { mkdirs() }
+            val s = 120f / maxOf(bmp.width, bmp.height)
+            val scaled = if (s < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * s).toInt(), (bmp.height * s).toInt(), true) else bmp
+            File(dir, "${convId.replace(Regex("[^A-Za-z0-9._-]"), "_")}.jpg").apply {
+                outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+            }.absolutePath
+        }.getOrNull()
+    }
+
     /** Plain-text debug snapshot for the in-chat sheet (bug reports straight from the
     *  phone; duplication = two bound keys / ghost "You" chat = sender=<null> lines). */
     fun debug(convId: String): String {
@@ -610,6 +688,8 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
         const val ID = "notification"
 
         private const val ATTACHMENT_DIR = "attachments"
+
+        private const val AVATAR_DIR = "avatars"
 
         /** Reposts carrying timestamps up to this much after the last routed message are
          * duplicates of it (cross-convKey copies, drifted re-emits); genuine re-sends of

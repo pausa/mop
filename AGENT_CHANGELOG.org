@@ -1,5 +1,72 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-31 — Fix: Telegram-shape avatars (device round 3, person-icon path restored)
+
+- Device logcat: Telegram posts show =avatar: extra=<none>→ null= — NO largeIcon at all;
+  the shaded avatar is the per-message sender =Person.icon= (my round-1 removal took
+  that branch away based on Robolectric+compat-extractor bitmap loss — wrong conclusion:
+  the loss is in the compat =PersonCompat= re-wrap, not the data; the shade paints from
+  exactly these framework persons).
+- =NotificationBus.senderIconOf()= reads the FRAMEWORK =android.messages= array directly
+  (what the shade uses): two live shapes — framework =Message= objects (framework-posted
+  style) and Bundle envelopes carrying the framework =Person= under ="sender_person"
+  (compat-posted style = every supported app). Decodes like largeIcon (=loadDrawable+
+  =toBitmap=); recorded as sender picture (groups show the newest sender — accepted).
+- =MopE2E= harness: inject the test app as service base context (=mBase=) — the listener
+  never gets one on Robolectric, so =Icon.loadDrawable= NPE'd; now the person path is
+  verified in-JVM too.
+- CaptureAndDedupE2E +1: "sender person icon without largeIcon becomes the avatar
+  (Telegram shape)" — person-icon-only post → avatars/ file, decodable, wired.
+- TESTS Capture 8 updated: person-icon shape automated now; framework-Icon largeIcon
+  decode stays device-manual.
+
+* 2026-12-31 — Fix: avatars never landed on device / existing chats (round 2)
+
+- Bug report: existing chats stayed letter-only even after a NEW message arrived.
+- Root causes (two layers):
+  1. Device-side shape: apps post the largeIcon through =Notification.Builder= → the
+     shade-unbundled =EXTRA_LARGE_ICON= extra carries a framework =Icon=, NOT a =Bitmap=
+     (the Robolectric test only exercised the direct-Bitmap shape) → =as? Bitmap= null,
+     nothing captured, ever. FIX: =onPosted(context)= now receives the listener's context;
+     =avatarOf= decodes =Icon= via =loadDrawable(context)?.toBitmap()= (resource/uri
+     picture shapes also decode now, they ride the same =Icon= class), Bitmap shape kept.
+  2. Messenger layer: =AppContainer.recordMessage= only re-merged plugin listings for
+     BRAND-NEW conversations — an avatar update on an already-listed chat never reached
+     the merged conversation listing (=touchConversation= kept the old null-avatar copy).
+     FIX: rebuild the merged listing on every message arrival (cheap in-memory merge,
+     guarded by an inequality check).
+- Endorsed semantics (user 2026-12-31): chats without an avatar stay letter-only until
+  their NEXT incoming message (a deduped re-post of the same message carries no avatar
+  ride; no churn from re-posts). Pinned by a test: letter stays across a picture-carrying
+  dedup repost; the following fresh message with a picture lands it on the existing chat.
+- CaptureAndDedupE2E +1 ("deduped repost with picture keeps the letter avatar until a new
+  message"); TESTS Capture 8 reshaped accordingly; framework-Icon decoding device-manual.
+
+* 2026-12-31 — Feature: chat avatars from the notification picture
+
+- =plugins/notification/NotificationBus.kt=: =Routed.avatar= — the capture layer digs the
+  conversation picture out of the source app's notification where one is shared: the
+  largeIcon =Bitmap= extra (the contact/group picture the shade paints). Only the bitmap
+  shape is supported (framework Icon lacks a public bitmap getter, uri/resource pictures
+  are skipped, "where supported"); null elsewhere.
+- companion: =avatarFile()= snapshots it per conversation into =filesDir/avatars/<convId>.jpg
+  (name sanitized, ≤120px, JPEG-85, overwritten when the app reposts an updated picture);
+  picture-less batches keep the previous avatar.
+- =core/Model.kt=: =Conversation.avatarPath: String?= (null when the app shared no picture)
+  — rides chats.json like the other nullable fields (old files round-trip).
+- =ui/screens/ConversationsScreen.kt=: =Avatar= renders the captured picture (cropped
+  circle) instead of the initial letter when a path exists; missed/undecodable file falls
+  back to the letter; source-app badge unchanged.
+- CaptureAndDedupE2E (+1, harness post() gained a post-build =mutate= hook): the large-icon
+  bitmap extra snapshots into filesDir/avatars with a decodable file → TESTS Capture 8;
+  real-app picture rendering device-manual. Person-icon pictures (MessagingStyle =Person=)
+  are NOT read — Robolectric loses nested person bitmaps in extraction, and the largeIcon
+  path already covers what a human sees in the shade (km: extract never returns those on
+  the JVM; if a device shows letter-only avatars, revisit extracting =Person.icon=).
+- AGENTS.md: new "check-ins" directive — tasks looking >~5min get a strategy check-in first.
+- shortcut: no cleanup of avatars/ on conversation delete (file is overwritten on the next
+  picture-carrying post; sweep only if the dir ever grows out of hand).
+
 * 2026-12-31 — Feature: photo attachments from capture notifications render in chats
 
 - =core/Model.kt=: =Message.attachment: String?= (path in app storage, or raw uri string

@@ -2,6 +2,8 @@ package dev.pausa.mop.e2e
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
 import androidx.core.graphics.drawable.IconCompat
@@ -12,6 +14,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 private const val WHATSAPP = "com.whatsapp"
 private const val TELEGRAM = "org.telegram.messenger"
@@ -472,6 +475,83 @@ class CaptureAndDedupE2E : MopE2E() {
         chatPost(WHATSAPP, t, "Grace" to "brand new")
         val again = conv(t)
         assertEquals(listOf("brand new"), messagesOf(again.id).map { it.text })
+    }
+
+    // Capture 8 (avatars 2026-12-31): the notification's picture (large icon extra = the
+    // contact/group picture the shade paints) snapshots into the conversation
+    @Test
+    fun `notification picture becomes the conversation avatar`() {
+        val t = title("Alice")
+        post(WHATSAPP, "av-$ns", mutate = {
+            it.extras.putParcelable(
+                android.app.Notification.EXTRA_LARGE_ICON,
+                Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888),
+            )
+        }) {
+            val style = NotificationCompat.MessagingStyle(Person.Builder().setName("You").build())
+                .setConversationTitle(t)
+            style.addMessage("hi", System.currentTimeMillis(), Person.Builder().setName("Alice").build())
+            setStyle(style)
+        }
+        val c = conv(t)
+        val file = File(requireNotNull(c.avatarPath) { "no avatar captured" })
+        assertTrue("avatars dir", file.parentFile?.name == "avatars" && file.exists())
+        requireNotNull(BitmapFactory.decodeFile(file.absolutePath)) { "avatar file not decodable" }
+    }
+
+    @Test
+    fun `deduped repost with picture keeps the letter avatar until a new message`() {
+        val t = title("Carol")
+        val pic = Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888)
+
+        fun postWithPic(text: String, shortcutId: String) = post(WHATSAPP, shortcutId, mutate = {
+            it.extras.putParcelable(android.app.Notification.EXTRA_LARGE_ICON, pic)
+        }) {
+            val style = NotificationCompat.MessagingStyle(Person.Builder().setName("You").build())
+                .setConversationTitle(t)
+            style.addMessage(text, System.currentTimeMillis(), Person.Builder().setName("Carol").build())
+            setStyle(style)
+        }
+
+        post(WHATSAPP, "carol-start-$ns") {
+            val style = NotificationCompat.MessagingStyle(Person.Builder().setName("You").build())
+                .setConversationTitle(t)
+            style.addMessage("hi", System.currentTimeMillis(), Person.Builder().setName("Carol").build())
+            setStyle(style)
+        }
+        val c = conv(t)
+        assertEquals(null, c.avatarPath) // picture-less batch → letter avatar
+
+        // Endorsed semantics (2026-12-31): the SAME message re-posted with a picture
+        // (dedup → nothing fresh) is NO avatar ride — keeps the letter.
+        val repost = postWithPic("hi", "carol-start-$ns")
+        assertTrue(conversations().firstOrNull { it.title == t }?.avatarPath == null)
+
+        // fresh message + picture → avatar lands
+        postWithPic("second", "carol-start-$ns")
+        eventually { if (conversations().firstOrNull { it.title == t }?.avatarPath != null) true else null }
+        assertTrue(messagesOf(c.id).size == 2)
+        val file = File(conversations().firstOrNull { it.title == t }!!.avatarPath!!)
+        requireNotNull(BitmapFactory.decodeFile(file.absolutePath)) { "avatar not decodable" }
+    }
+
+    @Test
+    fun `sender person icon without largeIcon becomes the avatar (Telegram shape)`() {
+        val t = title("Dana")
+        post(TELEGRAM, "dana-$ns") {
+            val style = NotificationCompat.MessagingStyle(Person.Builder().setName("You").build())
+                .setConversationTitle(t)
+            style.addMessage(
+                "ciao",
+                System.currentTimeMillis(),
+                Person.Builder().setName("Dana").setIcon(IconCompat.createWithBitmap(Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888))).build(),
+            )
+            setStyle(style)
+        }
+        val c = conv(t)
+        val file = File(requireNotNull(c.avatarPath) { "no avatar captured" })
+        assertTrue("avatars dir", file.parentFile?.name == "avatars" && file.exists())
+        requireNotNull(BitmapFactory.decodeFile(file.absolutePath)) { "avatar file not decodable" }
     }
 
     companion object {

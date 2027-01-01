@@ -146,9 +146,10 @@ class Messenger(
                 current + (msg.conversationId to (list + msg))
             }
         }
-        if (_conversations.value.none { it.id == msg.conversationId }) {
-            scope.launch { rebuildConversations() }
-        }
+        // Re-merge plugin listings on EVERY message: avatar/preview updates of an
+        // already-listed conversation must reach this listing too (previously only
+        // brand-new conversations re-merged — avatars landed for new chats only).
+        scope.launch { rebuildConversations() }
         touchConversation(msg)
         persist()
     }
@@ -201,6 +202,11 @@ class Messenger(
         val merged = mergeConversations(listed, chatStore.snapshot.value.conversations)
             .filterNot { c -> (_deleted.value[c.id] ?: 0L) >= (c.lastTimestamp ?: 0L) }
         if (merged != _conversations.value) {
+            // dbg: pinpoint avatar propagation into the listing (strip after diagnosis)
+            val oldById = _conversations.value.associateBy { it.id }
+            merged.forEach { m ->
+                if (m.avatarPath != oldById[m.id]?.avatarPath) Log.d(TAG, "avatar: listing ${m.id} ${oldById[m.id]?.avatarPath} → ${m.avatarPath}")
+            }
             _conversations.value = merged
             persist()
         }

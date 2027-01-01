@@ -15,6 +15,8 @@
   to prompt which one to tackle
 - work flow: before implementing anything, summarise the approach in chat and wait
   for the user's approval; do not touch code before that
+- check-ins: if a task looks like it will run longer than ~5 minutes, check in with
+  the user first with the strategy to go forward (before continuing it)
 - manual test checklist lives in `TESTS.org` (user keeps statuses) — whenever we fix a bug,
   add or update the matching check there
 - repository memory is the human-curated files themselves (README.org, AGENTS.md,

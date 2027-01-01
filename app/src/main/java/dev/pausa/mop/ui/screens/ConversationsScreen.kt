@@ -42,9 +42,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import android.graphics.BitmapFactory
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.text.style.TextAlign
@@ -124,6 +126,7 @@ fun ConversationsScreen(
                     ConversationRow(
                         conversation = conv,
                         iconLoader = viewModel::appIcon,
+                        avatarPath = conv.avatarPath,
                         // Show the real source app name when we know the package, else the plugin name
                         platformName = conv.sourcePackage?.let { viewModel.sourceAppName(it) }
                             ?: platformNameById[conv.platformId] ?: conv.platformId,
@@ -162,6 +165,7 @@ fun ConversationsScreen(
 private fun ConversationRow(
     conversation: Conversation,
     iconLoader: (String) -> Drawable?,
+    avatarPath: String?,
     platformName: String,
     unread: Int,
     onClick: () -> Unit,
@@ -174,6 +178,7 @@ private fun ConversationRow(
         leadingContent = {
             Avatar(
                 initial = conversation.title.firstOrNull()?.uppercase() ?: "?",
+                avatarPath = avatarPath,
                 platformPkg = conversation.sourcePackage,
                 platformName = platformName,
                 iconLoader = iconLoader,
@@ -232,17 +237,32 @@ internal fun AppIcon(
     else fallback()
 }
 
-/** Circle with the conversation's initial; bottom-end platform badge (source-app icon) when bridged. */
+/** Avatar: the notification's contact/group picture when captured, else the initial;
+ *  bottom-end platform badge (source-app icon) when bridged. */
 @Composable
-private fun Avatar(initial: String, platformPkg: String?, platformName: String, iconLoader: (String) -> Drawable?) {
+private fun Avatar(
+    initial: String,
+    avatarPath: String?,
+    platformPkg: String?,
+    platformName: String,
+    iconLoader: (String) -> Drawable?,
+) {
+    // Small (≤120px) snapshot; a missing/undecodable file simply falls back to the letter.
+    val photo = remember(avatarPath) {
+        avatarPath?.let { BitmapFactory.decodeFile(it)?.asImageBitmap() }
+            ?.also { } ?: avatarPath?.let { android.util.Log.w("Avatar", "decode failed: $it"); null }
+    }
     Box {
         Surface(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(40.dp),
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(initial, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onPrimary)
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                photo?.let {
+                    Image(it, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                }
+                    ?: Text(initial, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onPrimary)
             }
         }
         AppIcon(platformPkg, iconLoader, platformName, fallback = {}, modifier = Modifier.align(Alignment.BottomEnd).size(16.dp))

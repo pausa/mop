@@ -22,6 +22,9 @@ data class Conversation(
     val lastTimestamp: Long? = null,
     /** Package of the source app (bridged conversations); used by "open in app". */
     val sourcePackage: String? = null,
+    /** Contact/group picture from the notification (path in app storage); null = not
+     *  shared by the source app, the UI falls back to the initial letter. Persisted. */
+    val avatarPath: String? = null,
 )
 
 enum class MessageDirection { INCOMING, OUTGOING }

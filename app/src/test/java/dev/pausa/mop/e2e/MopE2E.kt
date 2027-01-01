@@ -76,7 +76,11 @@ abstract class MopE2E {
         runCatching { ReflectionHelpers.getField<CoroutineScope>(ownedApp.container.messenger, "scope").cancelJob() }
     }
     private val service: NotificationBusService =
-        Robolectric.buildService(NotificationBusService::class.java).get()
+        Robolectric.buildService(NotificationBusService::class.java).get().also {
+            // Robolectric never hands the listener a base context; give it the test app so
+            // picture decoding (framework Icon.loadDrawable) has Resources.
+            ReflectionHelpers.setField(it, "mBase", app)
+        }
 
     /** Unique namespace per test instance. */
     protected val ns = UUID.randomUUID().toString().takeLast(8)
@@ -96,16 +100,19 @@ abstract class MopE2E {
 
     // -- "phone" side: the real notification pipeline entry ------------------
 
-    /** Post a notification through the listener exactly like the system would. */
+    /** Post a notification through the listener exactly like the system would; [mutate]
+     *  tweaks the built Notification directly (extras-level shapes outside the builder API). */
     protected fun post(
         pkg: String,
         shortcutId: String? = null,
+        mutate: (Notification) -> Unit = {},
         build: NotificationCompat.Builder.() -> Unit = {},
     ) {
         val n = NotificationCompat.Builder(app, "mop.e2e")
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .apply(build)
             .build()
+            .apply(mutate)
         if (shortcutId != null) setShortcutId(n, shortcutId)
         val id = ids.incrementAndGet()
         val sbn = newSbn(pkg, id, n, clock.incrementAndGet())
