@@ -2,6 +2,9 @@ package dev.pausa.mop.plugins.notification
 
 import android.app.Notification
 import android.app.PendingIntent
+import android.graphics.Bitmap
+import android.net.Uri
+import android.os.Parcelable
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -17,6 +20,7 @@ import dev.pausa.mop.core.MessageId
 import dev.pausa.mop.core.PlatformId
 import dev.pausa.mop.core.PlatformPlugin
 import dev.pausa.mop.core.localId
+import java.io.File
 import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -33,9 +37,17 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** One message extracted from a source app's notification. */
-data class StyleMsg(val sender: String?, val text: String, val timestamp: Long)
+data class StyleMsg(
+    val sender: String?,
+    val text: String,
+    val timestamp: Long,
+    /** Image attachment of the post: [Uri] or [Bitmap] (photo messages). Carried raw to
+     *  the plugin, which snapshots it to app storage before emitting the [Message]. */
+    val attachment: Any? = null,
+)
 
 /** A routed notification: only the messages that were not seen before (dedup deltas). */
 data class Routed(
@@ -279,7 +291,7 @@ object NotificationBus {
 
     internal const val TAG = "NotificationBridge"
 
-    @Suppress("DEPRECATION") // getSender() is the fallback when no Person was attached
+    @Suppress("DEPRECATION") // getSender()/getParcelable getters are the stable platform API
     /** Returns the extraction branch label ("messaging-style" / "inbox-lines" /
      *  "extras-text", also recorded per message for the debug sheet) with the messages. */
     private fun styleMessages(style: NotificationCompat.MessagingStyle?, sbn: StatusBarNotification): Pair<String, List<StyleMsg>> {
@@ -291,11 +303,12 @@ object NotificationBus {
                     sender = m.person?.name?.toString() ?: m.sender?.toString(),
                     text = m.text?.toString().orEmpty(),
                     timestamp = m.timestamp.takeIf { it > 0 } ?: post,
+                    attachment = m.dataUri, // photo messages (Telegram) ride per-message
                 )
             }
             ?.filter { it.text.isNotEmpty() }
             .orEmpty()
-        if (fromStyle.isNotEmpty()) return "messaging-style" to fromStyle.takeLast(MAX_STYLE_HISTORY)
+        if (fromStyle.isNotEmpty()) return "messaging-style" to withPicture(sbn, fromStyle.takeLast(MAX_STYLE_HISTORY))
 
         // Bundled summaries (e.g. Telegram group/multi-group posts) use InboxStyle lines.
         val lines = sbn.notification.extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
@@ -303,11 +316,21 @@ object NotificationBus {
             ?.map { it.toString() }
             ?.filter { it.isNotBlank() }
             .orEmpty()
-        if (lines.isNotEmpty()) return "inbox-lines" to lines.takeLast(MAX_STYLE_HISTORY).map { StyleMsg(null, it, post) }
+        if (lines.isNotEmpty()) return "inbox-lines" to withPicture(sbn, lines.takeLast(MAX_STYLE_HISTORY).map { StyleMsg(null, it, post) })
 
         // Last resort: single big/text content.
         val text = extrasText(sbn) ?: return "extras-text" to emptyList()
-        return "extras-text" to listOf(StyleMsg(null, text, post))
+        return "extras-text" to withPicture(sbn, listOf(StyleMsg(null, text, post)))
+    }
+
+    /** The shade renders the big picture for the notification's newest message; attach
+     *  it there (messaging-style already carries per-message dataUri — only fill gaps). */
+    private fun withPicture(sbn: StatusBarNotification, msgs: List<StyleMsg>): List<StyleMsg> {
+        val pic = sbn.notification.extras.getParcelable<Parcelable>(Notification.EXTRA_PICTURE) // Bitmap or Uri
+            ?.takeIf { it is Bitmap || it is Uri }
+        if (pic == null || msgs.isEmpty()) return msgs
+        val last = msgs.last()
+        return if (last.attachment == null) msgs.dropLast(1) + last.copy(attachment = pic) else msgs
     }
 
     private fun extrasText(sbn: StatusBarNotification): String? =
@@ -524,9 +547,39 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
                     text = m.text,
                     direction = MessageDirection.INCOMING,
                     timestamp = s.timestamp,
+                    attachment = attachmentPath(s.attachment),
                 ),
             )
         }
+    }
+
+    /** Snapshot a raw notification attachment ([Uri] or [Bitmap]) into filesDir: the
+     *  source app's content:// uri loses read permission when the shade clears, and
+     *  chats.json must survive restarts. On failure (or unknown type) fall back to the
+     *  original as a string; the bubble just renders nothing for unresolvable models.
+     *  shortcut: attachments have no disk GC — bounded only by the 500-msg/chat cap;
+     *  sweep the dir when storage ever becomes an issue (ISSUES.org "file attachments"). */
+    private suspend fun attachmentPath(att: Any?): String? {
+        if (att == null) return null
+        val snap: File? = withContext(Dispatchers.IO) {
+            runCatching {
+                val dir = File(context.filesDir, ATTACHMENT_DIR).apply { mkdirs() }
+                when (att) {
+                    is Uri -> {
+                        val f = File(dir, "att-${UUID.randomUUID()}")
+                        val copied = context.contentResolver.openInputStream(att)?.use { ins ->
+                            f.outputStream().use { ins.copyTo(it) }
+                        } != null
+                        if (copied) f else f.delete().let { null }
+                    }
+                    is Bitmap -> File(dir, "att-${UUID.randomUUID()}.jpg").apply {
+                        outputStream().use { att.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+                    }
+                    else -> null
+                }
+            }.getOrNull()
+        }
+        return snap?.absolutePath ?: att.toString()
     }
 
     /** Plain-text debug snapshot for the in-chat sheet (bug reports straight from the
@@ -555,6 +608,8 @@ class NotificationBusPlugin(private val context: Context) : PlatformPlugin {
 
     companion object {
         const val ID = "notification"
+
+        private const val ATTACHMENT_DIR = "attachments"
 
         /** Reposts carrying timestamps up to this much after the last routed message are
          * duplicates of it (cross-convKey copies, drifted re-emits); genuine re-sends of

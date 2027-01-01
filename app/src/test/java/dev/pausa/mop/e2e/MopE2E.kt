@@ -81,7 +81,12 @@ abstract class MopE2E {
     /** Unique namespace per test instance. */
     protected val ns = UUID.randomUUID().toString().takeLast(8)
     private val ids = AtomicInteger(0)
-    private val clock = AtomicLong(System.currentTimeMillis())
+    // Offset into the past: NotificationBus dedup keys on "message ts == postTime means
+    // no real send ts (summary copy)". The harness samples both around wall-now, and on
+    // a busy/slow JVM they collide on the same ms → a REAL message stores as a copy
+    // (realTs sentinel 0) and any later same-text post re-routes as fresh. postTime is
+    // never re-sampled, so a fixed offset keeps style ts != postTime for every post.
+    private val clock = AtomicLong(System.currentTimeMillis() - 60_000L)
 
     /** Distinct conversation title for this test (e.g. `title("Alice")`). */
     protected fun title(name: String) = "$name $ns"

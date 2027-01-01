@@ -56,4 +56,24 @@
     the =dynamicColor= parameter, default false)
 - [X] preview for links in chats (2026-12-31: og:title/og:image via https fetch, bare domains canonicalized http→https, bot-walled sites/Reddit via keyless microlink.io fallback (5 req/day/IP), private-IP guard, in-memory cache, =LinkPreviewE2E=; card in =ChatScreen=; TESTS.org chat-bubble 4)
 - [ ] file attachments
+  - DONE phase 1 (2026-12-31): incoming IMAGE attachments — Telegram MessagingStyle
+    per-message `dataUri` and big-picture `EXTRA_PICTURE` (Bitmap or Uri) attach to the
+    NEWEST style message of the post, snapshot to `filesDir/attachments/att-*` (source
+    `content://` uris die with the shade; chats.json must survive restarts), fallback to
+    the raw uri string when the snapshot fails; bubble renders via AsyncImage.
+    REMAINS: outgoing attachments (share-sheet stopgap per README), multi-photo posts
+    (one post = one picture, the newest), non-image attachments ignored, and no disk GC
+    for `attachments/` (bounded only by the 500-msg/chat cap — sweep when storage is an
+    issue). e2e: `send-photo.sh` (Telegram).
+  - RESUME flake (2026-12-31, sandbox, ROOT-CAUSED): CaptureAndDedupE2E "whatsapp chat
+    captured once..." flaked ~30% of full-suite runs after the attachment tests lengthened
+    the suite (1-CPU sandbox). Probe evidence: the re-post's copied "first message" routed
+    fresh — layer-1 had stored realTs=0 for the ORIGINAL. Mechanism: realTs sentinel
+    ("timestamp == postTime ⇒ summary copy, no real ts"); MopE2E samples style ts and
+    postTime both around wall-now and on a slow JVM they collide on the same ms → the
+    ORIGINAL stores as ts-less; any later repost (real ts) is >0+5s ⇒ fresh ⇒ dup.
+    FIXED in the harness: MopE2E postTime clock initialized 60s in the past (style ts
+    sampled after start can never equal postTime). Sender-side product shape unchanged:
+    real apps send msg ts minutes older than the post; a same-ms collision is an
+    ms-precision coincidence, not a shape WhatsApp produces.
 - [ ] take avatar from notification image

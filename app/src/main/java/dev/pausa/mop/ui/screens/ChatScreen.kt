@@ -372,6 +372,20 @@ private fun MessageBubble(msg: Message) {
             },
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
+            msg.attachment?.let {
+                // Photo (etc.) captured from the source notification; the composer text is
+                // often a localized placeholder ("Foto"), so the image is the real body.
+                Spacer(Modifier.height(6.dp))
+                AsyncImage(
+                    model = it,
+                    contentDescription = "Attachment",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 220.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+                )
+            }
             Text(
                 text,
                 onTextLayout = { layout = it },

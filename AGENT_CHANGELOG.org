@@ -1,5 +1,36 @@
 #+TITLE: Agent Changelog
 
+* 2026-12-31 — Feature: photo attachments from capture notifications render in chats
+
+- =core/Model.kt=: =Message.attachment: String?= (path in app storage, or raw uri string
+  as fallback; null = text-only). Serialized with chats.json (old files round-trip via
+  =ignoreUnknownKeys=).
+- =plugins/notification/NotificationBus.kt=: =StyleMsg.attachment= — MessagingStyle
+  per-message =dataUri= (Telegram photo posts) plus the big-picture extra
+  (EXTRA_PICTURE, Bitmap or Uri) attached to the NEWEST style message (what the shade
+  paints big) for all three extraction branches. =attachmentPath()= in the plugin
+  snapshots the raw attachment (Uri stream copy / JPEG-compress bitmap) into
+  =filesDir/attachments/att-*= BEFORE emitting the Message — the source app's =content://=
+  permission dies with the shade and chats.json must survive restarts; on failure falls
+  back to the uri string (bubble renders nothing).
+- =ui/screens/ChatScreen.kt=: bubble shows the attachment (AsyncImage, capped 220dp) above
+  the text — for photo posts the text is a localized placeholder ("Foto") so the image is
+  the actual body.
+- PhotoAttachmentE2E (new): Telegram-shaped dataUri post and WhatsApp-shaped EXTRA_PICTURE post
+  both snapshot into filesDir/attachments, repost of the same notification keeps 1 message,
+  later plain texts stay attachment-less. TESTS chat-bubble 5; UI rendering device-manual.
+- e2e/send-photo.sh (new): Telegram =sendPhoto= (local file or URL, optional caption/chat id)
+  to publish a real photo; README e2e block updated.
+- shortcut: no disk GC for =attachments/= (bounded only by the 500-msg/chat cap), one
+  picture per post (newest), outgoing attachments untouched — ISSUES.org "file attachments".
+- Known sandbox flake ROOT-CAUSED + FIXED: the pre-existing CaptureAndDedupE2E dedup test
+  flaked ~30% of full-suite runs on this 1-CPU sandbox once the suite grew (post)
+  notification message ts sampled in the SAME ms as the harness postTime → layer-1 dedup
+  stored it in the "post-timed copy" bucket (realTs=0) → any later repost counted fresh →
+  dup. MopE2E postTime clock now starts 60s in the past, so style ts can never equal
+  postTime (probe: `first message` realTs=0 stored=null-map={}; 5/5 suite runs green after
+  the fix, ~30% flake rate before).
+
 * 2026-12-31 — Feature: link previews in chats (+ microlink fallback for bot-walled sites)
 
 - =core/LinkPreview.kt= (new): pure =parse()= (og:title/twitter:title + <title>,

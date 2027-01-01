@@ -34,4 +34,7 @@ data class Message(
     val text: String,
     val direction: MessageDirection,
     val timestamp: Long = Instant.now().toEpochMilli(),
+    /** Renderable image attachment (path in app storage, or uri string when the
+     *  snapshot failed); null = text-only. Persisted with the message. */
+    val attachment: String? = null,
 )
